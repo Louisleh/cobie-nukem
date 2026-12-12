@@ -20,6 +20,7 @@ func _key(key: Key) -> void:
 
 func _run() -> void:
 	if OS.get_environment("COBIE_TEST_SAVE_ROOT").is_empty():
+		push_error("Use an isolated test save root for input diagnostics.")
 		quit(1)
 		return
 	var ui := preload("res://scenes/debug/input_diagnostics.tscn").instantiate() as InputDiagnosticsScreen

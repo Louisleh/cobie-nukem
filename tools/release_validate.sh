@@ -76,10 +76,18 @@ else
 fi
 run_godot_test res://tests/run_tests.gd
 run_godot_test res://tests/unit/input_system_test.gd
-run_godot_test res://tests/unit/input_setup_test.gd
+# Some fixtures require an explicit slot in addition to the runner's isolated HOME.
+run_with_test_slot() (
+  local isolated_slots
+  isolated_slots="$(mktemp -d)"
+  trap 'rm -rf "$isolated_slots"' EXIT
+  COBIE_TEST_SAVE_ROOT="$isolated_slots" run_godot_test "$1"
+)
+run_with_test_slot res://tests/unit/input_setup_test.gd
 run_godot_test res://tests/unit/hud_mouse_routing_test.gd
 run_godot_test res://tests/unit/pointer_capture_phase_test.gd
 run_godot_test res://tests/unit/touch_hud_layout_test.gd
+run_godot_test res://tests/unit/touch_gesture_test.gd
 run_godot_test res://tests/unit/audio_warning_budget_test.gd
 run_godot_test res://tests/unit/runtime_pipeline_prewarmer_test.gd
 run_godot_test res://tests/unit/mac_release_particles_test.gd
@@ -165,11 +173,7 @@ run_godot_test res://tests/integration/checkpoint_physics_test.gd
 # These fixtures deliberately simulate write failure or cold Continue. Give
 # each invocation its own empty disk directory as well as the runner's HOME.
 for fixture in raincheck afterlight blue_hour_route bluehour_venue bluehour_landmarks bluehour_horizons salmon_checkpoint_save_failure salmon_checkpoint_clock salmon_route_safety salmon_tunnel_fork salmon_walker_retry salmon_lab_hatch salmon_ball_return; do
-  (
-    isolated_slots="$(mktemp -d)"
-    trap 'rm -rf "$isolated_slots"' EXIT
-    COBIE_TEST_SAVE_ROOT="$isolated_slots" run_godot_test "res://tests/integration/${fixture}_test.gd"
-  )
+  run_with_test_slot "res://tests/integration/${fixture}_test.gd"
 done
 run_godot_test res://tests/integration/salmon_navigation_asset_test.gd
 run_godot_test res://tests/integration/salmon_bridge_collision_test.gd

@@ -45,23 +45,34 @@ static func apply_touch(hud: CanvasLayer, viewport_size: Vector2, boss_visible: 
 	(hud.get_node(^"%CobiePortrait") as Control).hide()
 	var health_tag := bar.get_node(^"HealthTag") as Label
 	var armor_tag := bar.get_node(^"ArmorTag") as Label
+	var health_value := hud.get_node(^"%HealthLabel") as Label
 	health_tag.text = "HP"
+	# Derive compact labels from the user's scaled count, not their last
+	# layout pass. Repeated rotations must not compound the font scale.
+	var points := clampi(roundi(health_value.get_theme_font_size("font_size") * 0.66), 8, 12)
+	for item: Label in [health_tag, armor_tag, hud.get_node(^"%AccessLabel"), hud.get_node(^"%WeaponLabel"), hud.get_node(^"%ReloadHint")]:
+		item.add_theme_font_size_override("font_size", points)
 	var ammo_width := 115.0
 	var weapon_width := 111.0
 	var right := width - 12.0
 	var weapon_left := right - ammo_width - weapon_width
-	var access_left := 174.0
+	# Grow the two vital readouts into the extra space on wide phones.
+	# Keep a clear lane under each number for the segmented meter.
+	var slot := clampf(floorf(width * 0.17), 82.0, 128.0)
+	var value_height := bar_height - 5.0
+	var access_left := 10.0 + 2.0 * slot
 	var cells: Dictionary[Label, Rect2] = {
-		health_tag: Rect2(12.0, 0.0, 18.0, bar_height),
-		hud.get_node(^"%HealthLabel"): Rect2(32.0, 0.0, 46.0, bar_height),
-		armor_tag: Rect2(80.0, 0.0, 46.0, bar_height),
-		hud.get_node(^"%ArmorLabel"): Rect2(128.0, 0.0, 46.0, bar_height),
+		health_tag: Rect2(10.0, 0.0, 28.0, value_height),
+		health_value: Rect2(38.0, 0.0, slot - 32.0, value_height),
+		armor_tag: Rect2(10.0 + slot, 0.0, 28.0, value_height),
+		hud.get_node(^"%ArmorLabel"): Rect2(38.0 + slot, 0.0, slot - 32.0, value_height),
 		hud.get_node(^"%AccessLabel"): Rect2(access_left, 0.0, weapon_left - access_left - 4.0, bar_height),
 		hud.get_node(^"%WeaponLabel"): Rect2(weapon_left, 0.0, weapon_width, bar_height * 0.52),
 		hud.get_node(^"%ReloadHint"): Rect2(weapon_left, bar_height * 0.52, weapon_width, bar_height * 0.48),
-		hud.get_node(^"%AmmoLabel"): Rect2(right - ammo_width, 0.0, ammo_width, bar_height),
+		hud.get_node(^"%AmmoLabel"): Rect2(right - ammo_width, 0.0, ammo_width, value_height),
 	}
 	for label: Label in cells:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_apply_control_rect(label, cells[label])
 
