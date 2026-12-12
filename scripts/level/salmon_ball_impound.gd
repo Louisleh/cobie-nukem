@@ -11,7 +11,7 @@ var _rotors: Array[Node3D] = []
 var _jaws: Array[Node3D] = []
 var _reduced := false
 var _elapsed := 0.0
-var _ribbon := preload("res://scripts/level/blue_hour_ribbon.gd").new()
+@onready var _ribbon := preload("res://scripts/level/blue_hour_ribbon.gd").new()
 
 
 static func dress_carrier(body: Node3D) -> void:
