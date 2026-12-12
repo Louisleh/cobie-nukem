@@ -8,6 +8,17 @@ RC3 includes cumulative reviewed a8 repairs plus the HUD mouse-routing fix; publ
 
 This file distinguishes confirmed product limitations from unperformed validation. Update it for every release candidate; do not silently convert “not tested” into “passed.”
 
+## WCB-SC1 local review hold — 2026-11-11
+
+- Final local review source `7d20dc6` passes the corrected full release/export gate. Its separately exported **debug-template Mac** passes actual menu-to-game, input, death/retry, menu return and clean shutdown; Web passes desktop and simulated touch flow checks, with one autoplay warning and browser timing limitations retained. The release-template Mac archive remains held. `outputs/salmon-overnight-20261111/review.html` links the exact isolated launcher, receipts and final evidence. This is a local review candidate; the save incident below still blocks acceptance.
+- **Save preservation failed during agent UI testing.** An initial packaged launch rejected an unsupported CLI option; subsequent UI attachment launched the app without its isolated-save environment. The older save reader rejected an existing version-7 campaign, then a collectible write overwrote it as version 6. Original bytes were not captured and have not been recovered. The test-generated file and an older version-5 backup are preserved under `outputs/salmon-overnight-20261111/rollback/`; the owner explicitly authorized restoring that older backup on November 12. Its exact 700 bytes (schema 5, completed Salmon Creek and Rain City) are now restored to the default campaign slot and byte-verified. See `older-backup-restoration.json`; the original version-7 data remains unrecovered. See `save-incident.json` and the buildout log. Do not describe this sprint as preserving all user saves.
+- SaveManager now refuses writes when either the live file or backup has a future schema, before any file mutation. Tests verify exact live/backup/temp preservation. The local candidate launcher uses a separate `review-saves` directory. This prevents the reproduced overwrite path; it does not recover the lost version-7 data.
+- The earlier `f9a9cbb` package is rejected: Godot resource conversion omitted packed-array values despite passing source tests. Explicit packed-array constructors, fresh conversion caches, and probes of both shipped PCKs repair this in `0b80c4d`.
+- Earlier `0b80c4d` passed source/export and native flow checks but reported particle shader/RID and zero-reference RefCounted leaks at shutdown. Later repairs and template disposition are recorded below; exit 0 alone is not a clean pass.
+- Follow-up `edc1d40` removes the reproduced threaded-loader object leaks through real main-thread warmup. Rendered focused tests and actual macOS title preflight are free of ObjectDB diagnostics. The remaining particle shader/RID diagnostic was isolated as described below. Cold resource loading can briefly stall preparation; one resource per frame is not a bound on recursive I/O time.
+- Minimal particle-only reproduction isolates the remaining shader/RID diagnostic to the matching Godot 4.7 release template: inactive and active particles reproduce it even after explicit emitter/material destruction, a released WeakRef and 60 further frames. No-material control, the editor running the same PCK, and the matching debug template are clean. Evidence is under `logs/export-repair/particle-repro/`. The local Mac review build will use the matching debug template, explicitly labeled in its receipt; the release-template artifact is retained with a failed shutdown check. This is a local review workaround, not a claim that release cleanup was repaired.
+- The original Blender facility kit, measured eight-direction Walker atlas, committed charge/recovery, bridge/shoulder guards and exactly-once reward flow are integrated. Regular enemies/portrait and geometric environments still have mixed visual styles; the Walker's reaction row remains front-only. Human visual approval, weapon feel, mix listening, humor, 12–20-minute first-play pacing and physical device checks remain open. The 75-second recorded scripted-input completion does not establish these judgments.
+
 ## October 2 feedback candidate gates
 
 - Rain City remains `BETA`; Terminal Use, the complete ordinary mission/finale and human combat readability are unverified on the current candidate. Staged production contact/damage tests pass, but do not prove historical ordinary shots hit.
@@ -94,6 +105,10 @@ This file distinguishes confirmed product limitations from unperformed validatio
 ## Reporting policy
 
 Open Blocker/Critical defects cannot ship. Any Major issue retained for a candidate must be added here with its owner-approved disposition and workaround. Automated tests, browser automation, and debug-assisted route checks must not be described as a human full playthrough.
+
+### Private local.6 • Raincheck
+
+Use the review launcher for this candidate. Its separate empty profile will not show an installed campaign. Browser profiles must use a separate origin. The current timings measure scripted input and deliberately omit recording from performance trials. A long frame during active play or a post-ready browser freeze remains an open performance issue. Physical flight stick, touch comfort, photosensitivity, listening, pacing, manual discovery and an unassisted first run remain open. All four later missions retain beta status.
 
 ## September 29/30 gauntlet continuation — current limits
 

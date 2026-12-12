@@ -1,0 +1,1381 @@
+{
+  "asset_id": "salmon_creek_walker_foundry",
+  "schema_version": 2,
+  "source": "res://assets/source/blender/salmon_creek_walker.blend",
+  "source_script": "res://tools/blender/build_salmon_walker_atlas.py",
+  "runtime_atlas": "res://assets/sprites/enemies/atlases/salmon_creek_walker_foundry.png",
+  "authoring": "Project-original Blender geometry and materials; no third-party assets or generated imagery",
+  "blender_version": "5.2.0 LTS",
+  "renderer": "Cycles CPU, 32 samples, denoising, seed 237",
+  "grid": [
+    8,
+    8
+  ],
+  "cell_size": [
+    256,
+    256
+  ],
+  "atlas_size": [
+    2048,
+    2048
+  ],
+  "direction_order": [
+    "front",
+    "front_left",
+    "left",
+    "back_left",
+    "back",
+    "back_right",
+    "right",
+    "front_right"
+  ],
+  "direction_yaw_degrees": [
+    0,
+    45,
+    90,
+    135,
+    180,
+    225,
+    270,
+    315
+  ],
+  "pose_rows": [
+    "idle",
+    "locomotion_a",
+    "locomotion_b",
+    "telegraph",
+    "attack",
+    "stagger",
+    "milestone",
+    "death"
+  ],
+  "reaction_orientation": "eight directional views in every reaction row",
+  "reaction_pose_aliases": {
+    "alert": "telegraph",
+    "hurt": "stagger"
+  },
+  "opaque_alpha_threshold": 128,
+  "opaque_frame_height": 217,
+  "feet_baseline_px": 235,
+  "feet_baseline_convention": "exclusive bottom edge, measured from top of cell",
+  "intended_world_height": 4.6,
+  "pixel_size": 0.02119815668202765,
+  "sprite_position_y": 2.2682027649769583,
+  "camera": {
+    "projection": "orthographic",
+    "ortho_scale_m": 5.5,
+    "position_m": [
+      0,
+      -12,
+      2.3
+    ],
+    "target_m": [
+      0,
+      0,
+      2.3
+    ],
+    "fixed_for_all_frames": true
+  },
+  "lighting": "Sunset key, blue fill and twin amber and cyan rims; transparent film; no ground mesh",
+  "filter": "linear_mipmap",
+  "alpha_mode": "alpha_cut_discard",
+  "compression": "lossless",
+  "mipmaps": true,
+  "animation_fps": 7.0,
+  "far_animation_fps": 2.5,
+  "gait_changed_pixels_over_10_rgb": [
+    13238,
+    14872,
+    7422,
+    11823,
+    9552,
+    12488,
+    7415,
+    14470
+  ],
+  "source_sha256": "19d72a3688c9e645425669e6487a477880a88a4c6e01b3d41370c0c1b8ff3a54",
+  "source_script_sha256": "b39d0df796d48ce86b6a3bcb91d75537ea2db3618c51653f1c5936794cfaa384",
+  "atlas_sha256": "8a01fd3fb283f62e2a8d63a3ac7ffbf44bb7681359425ac685d50d1d607536cf",
+  "frames": [
+    {
+      "index": 0,
+      "row": 0,
+      "column": 0,
+      "state": "idle",
+      "direction": "front",
+      "opaque_bbox_xyxy_exclusive": [
+        49,
+        18,
+        207,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        48,
+        17,
+        208,
+        236
+      ],
+      "sha256_rgba": "6392569830e0bf279bf18caf7244177bb684abb94c467b9bd0212042822c688a"
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "column": 1,
+      "state": "idle",
+      "direction": "front_left",
+      "opaque_bbox_xyxy_exclusive": [
+        61,
+        18,
+        211,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        60,
+        17,
+        212,
+        236
+      ],
+      "sha256_rgba": "0e45a25dbf86c8af90ed0dc86e40ff0c385ba9aa2eca3f1c8f295b395545b871"
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "column": 2,
+      "state": "idle",
+      "direction": "left",
+      "opaque_bbox_xyxy_exclusive": [
+        76,
+        18,
+        196,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        75,
+        17,
+        197,
+        236
+      ],
+      "sha256_rgba": "609d29bdadebc1b16567f19bcc5ca011ae09e5831d60c0e15f5d98a05da27d4f"
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "column": 3,
+      "state": "idle",
+      "direction": "back_left",
+      "opaque_bbox_xyxy_exclusive": [
+        61,
+        18,
+        211,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        60,
+        17,
+        212,
+        236
+      ],
+      "sha256_rgba": "0d74f28d6c825826c6c802c6fa2a5bc9c3198d30f2905837843aca0b7baf3581"
+    },
+    {
+      "index": 4,
+      "row": 0,
+      "column": 4,
+      "state": "idle",
+      "direction": "back",
+      "opaque_bbox_xyxy_exclusive": [
+        49,
+        18,
+        207,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        48,
+        17,
+        208,
+        236
+      ],
+      "sha256_rgba": "c34e847d59808062a9f50bfd1ebe84b317a00967e9ef0c57f4a17220877b76e6"
+    },
+    {
+      "index": 5,
+      "row": 0,
+      "column": 5,
+      "state": "idle",
+      "direction": "back_right",
+      "opaque_bbox_xyxy_exclusive": [
+        45,
+        18,
+        195,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        44,
+        17,
+        196,
+        236
+      ],
+      "sha256_rgba": "0c6d094500f977c0826b3a3d34f5354fa27657aabda67920f992300ba19e428a"
+    },
+    {
+      "index": 6,
+      "row": 0,
+      "column": 6,
+      "state": "idle",
+      "direction": "right",
+      "opaque_bbox_xyxy_exclusive": [
+        60,
+        18,
+        180,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        59,
+        17,
+        181,
+        236
+      ],
+      "sha256_rgba": "1a1622361ed6c550ef6cf7f43a3a552473e702821a373e591e9ae5bd8291d9ea"
+    },
+    {
+      "index": 7,
+      "row": 0,
+      "column": 7,
+      "state": "idle",
+      "direction": "front_right",
+      "opaque_bbox_xyxy_exclusive": [
+        45,
+        18,
+        195,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        44,
+        17,
+        196,
+        236
+      ],
+      "sha256_rgba": "6ca8e1f09e46d14a974ee56eb9e29a9626a93cde6c945085d0aea570f9c341ba"
+    },
+    {
+      "index": 8,
+      "row": 1,
+      "column": 0,
+      "state": "locomotion_a",
+      "direction": "front",
+      "opaque_bbox_xyxy_exclusive": [
+        49,
+        18,
+        207,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        48,
+        17,
+        208,
+        236
+      ],
+      "sha256_rgba": "d7994214f3ca561a3d7caa48eadae1474edb27c1bf3574d07935010ab03a20ce"
+    },
+    {
+      "index": 9,
+      "row": 1,
+      "column": 1,
+      "state": "locomotion_a",
+      "direction": "front_left",
+      "opaque_bbox_xyxy_exclusive": [
+        61,
+        18,
+        211,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        60,
+        17,
+        212,
+        236
+      ],
+      "sha256_rgba": "68550ff492f2159327edebdc1a9a39ef3c58bb61051b5a880ce35e3e8569020a"
+    },
+    {
+      "index": 10,
+      "row": 1,
+      "column": 2,
+      "state": "locomotion_a",
+      "direction": "left",
+      "opaque_bbox_xyxy_exclusive": [
+        76,
+        18,
+        197,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        75,
+        17,
+        198,
+        236
+      ],
+      "sha256_rgba": "0f8d26f594632133e9abc5273f22048e5af628d681d54112d44a3992885c60d9"
+    },
+    {
+      "index": 11,
+      "row": 1,
+      "column": 3,
+      "state": "locomotion_a",
+      "direction": "back_left",
+      "opaque_bbox_xyxy_exclusive": [
+        61,
+        18,
+        211,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        60,
+        17,
+        212,
+        236
+      ],
+      "sha256_rgba": "da037618d0ff530d96a59feef970bfb7527f359bfd78d2dba0d1eed712fddedc"
+    },
+    {
+      "index": 12,
+      "row": 1,
+      "column": 4,
+      "state": "locomotion_a",
+      "direction": "back",
+      "opaque_bbox_xyxy_exclusive": [
+        49,
+        18,
+        207,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        48,
+        17,
+        208,
+        236
+      ],
+      "sha256_rgba": "3c486f1f9a9eae7ff65774add76ffc62742e978a3bd0e43378b68e9f62b9d49d"
+    },
+    {
+      "index": 13,
+      "row": 1,
+      "column": 5,
+      "state": "locomotion_a",
+      "direction": "back_right",
+      "opaque_bbox_xyxy_exclusive": [
+        45,
+        18,
+        195,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        44,
+        17,
+        196,
+        236
+      ],
+      "sha256_rgba": "e4295b9e817b5d9c5e3c45f7e8605d25418dc26f1f46d0db67173d1c62a127b6"
+    },
+    {
+      "index": 14,
+      "row": 1,
+      "column": 6,
+      "state": "locomotion_a",
+      "direction": "right",
+      "opaque_bbox_xyxy_exclusive": [
+        59,
+        18,
+        180,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        58,
+        17,
+        181,
+        236
+      ],
+      "sha256_rgba": "d3c642720fc129b7088e4d3d9a9c54dfc32e9210f62576a626a28a06cc5ba3ca"
+    },
+    {
+      "index": 15,
+      "row": 1,
+      "column": 7,
+      "state": "locomotion_a",
+      "direction": "front_right",
+      "opaque_bbox_xyxy_exclusive": [
+        45,
+        18,
+        195,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        44,
+        17,
+        196,
+        236
+      ],
+      "sha256_rgba": "bd53179afdef9871c09ea7b6473544f84e40c5b2ba81c6edca7c0d6a43f1077f"
+    },
+    {
+      "index": 16,
+      "row": 2,
+      "column": 0,
+      "state": "locomotion_b",
+      "direction": "front",
+      "opaque_bbox_xyxy_exclusive": [
+        49,
+        18,
+        207,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        48,
+        17,
+        208,
+        236
+      ],
+      "sha256_rgba": "8c7abd997dfd12b78b87e4ae6eff696472572950342635667da4c8f77ccc840a"
+    },
+    {
+      "index": 17,
+      "row": 2,
+      "column": 1,
+      "state": "locomotion_b",
+      "direction": "front_left",
+      "opaque_bbox_xyxy_exclusive": [
+        61,
+        18,
+        211,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        60,
+        17,
+        212,
+        236
+      ],
+      "sha256_rgba": "3b839f72c7851ae884abeea9515750aeee7891231ffece48191aebf142783082"
+    },
+    {
+      "index": 18,
+      "row": 2,
+      "column": 2,
+      "state": "locomotion_b",
+      "direction": "left",
+      "opaque_bbox_xyxy_exclusive": [
+        76,
+        18,
+        197,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        75,
+        17,
+        198,
+        236
+      ],
+      "sha256_rgba": "6c4f2aaccd09e788966f121ac281ead2e3c58b28ea74d7f6f0009499ca2901e8"
+    },
+    {
+      "index": 19,
+      "row": 2,
+      "column": 3,
+      "state": "locomotion_b",
+      "direction": "back_left",
+      "opaque_bbox_xyxy_exclusive": [
+        61,
+        18,
+        211,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        60,
+        17,
+        212,
+        236
+      ],
+      "sha256_rgba": "a33fe3ac1f6961152f7b5ebecccd82ad55b1dfacfd8d22d81dd630fdb3032b43"
+    },
+    {
+      "index": 20,
+      "row": 2,
+      "column": 4,
+      "state": "locomotion_b",
+      "direction": "back",
+      "opaque_bbox_xyxy_exclusive": [
+        49,
+        18,
+        207,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        48,
+        17,
+        208,
+        236
+      ],
+      "sha256_rgba": "5eac9bc672b49be933f1fa5a7f3278384f8b33b8da8e47367b1eb4693bce5d13"
+    },
+    {
+      "index": 21,
+      "row": 2,
+      "column": 5,
+      "state": "locomotion_b",
+      "direction": "back_right",
+      "opaque_bbox_xyxy_exclusive": [
+        45,
+        18,
+        195,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        44,
+        17,
+        196,
+        236
+      ],
+      "sha256_rgba": "c75dbaceb4ccbadeef606ce7a4583c38df9100c476b3ebdc0ac48d2b3696135d"
+    },
+    {
+      "index": 22,
+      "row": 2,
+      "column": 6,
+      "state": "locomotion_b",
+      "direction": "right",
+      "opaque_bbox_xyxy_exclusive": [
+        59,
+        18,
+        180,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        58,
+        17,
+        181,
+        236
+      ],
+      "sha256_rgba": "98a9adf66b15f270c66642dd8dc06ab24d3b8a9eef25738163bf203e73c54d7d"
+    },
+    {
+      "index": 23,
+      "row": 2,
+      "column": 7,
+      "state": "locomotion_b",
+      "direction": "front_right",
+      "opaque_bbox_xyxy_exclusive": [
+        45,
+        18,
+        195,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        44,
+        17,
+        196,
+        236
+      ],
+      "sha256_rgba": "06e5182983803a5576ad8b299465eba76f37648b43eeb557e5b7ee6733a8391a"
+    },
+    {
+      "index": 24,
+      "row": 3,
+      "column": 0,
+      "state": "telegraph",
+      "direction": "front",
+      "opaque_bbox_xyxy_exclusive": [
+        46,
+        29,
+        210,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        45,
+        28,
+        210,
+        236
+      ],
+      "sha256_rgba": "558200b8a5031e94aff3c934b9a4afe7fa112c6470b595f7e0a77a29bf5a7c1f"
+    },
+    {
+      "index": 25,
+      "row": 3,
+      "column": 1,
+      "state": "telegraph",
+      "direction": "front_left",
+      "opaque_bbox_xyxy_exclusive": [
+        64,
+        29,
+        210,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        63,
+        28,
+        211,
+        236
+      ],
+      "sha256_rgba": "ea5cea6d8c5563b0ce902bddc2bdc016c16bd9aaccc18f05d5a1ded74c816df8"
+    },
+    {
+      "index": 26,
+      "row": 3,
+      "column": 2,
+      "state": "telegraph",
+      "direction": "left",
+      "opaque_bbox_xyxy_exclusive": [
+        78,
+        29,
+        204,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        77,
+        28,
+        205,
+        236
+      ],
+      "sha256_rgba": "7efd858752967741e48f607114e3fda497afee0c6f4e5a632a582600d8325e54"
+    },
+    {
+      "index": 27,
+      "row": 3,
+      "column": 3,
+      "state": "telegraph",
+      "direction": "back_left",
+      "opaque_bbox_xyxy_exclusive": [
+        64,
+        29,
+        210,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        63,
+        28,
+        211,
+        236
+      ],
+      "sha256_rgba": "01233f29f97987fe224d3ce4e27a3076d043b0001650756061ab052bc7c15105"
+    },
+    {
+      "index": 28,
+      "row": 3,
+      "column": 4,
+      "state": "telegraph",
+      "direction": "back",
+      "opaque_bbox_xyxy_exclusive": [
+        46,
+        29,
+        210,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        45,
+        28,
+        210,
+        236
+      ],
+      "sha256_rgba": "18e59544bdee16e84b601e946aea3aa33f21cc64aa2536faebc269d8a23b3f2c"
+    },
+    {
+      "index": 29,
+      "row": 3,
+      "column": 5,
+      "state": "telegraph",
+      "direction": "back_right",
+      "opaque_bbox_xyxy_exclusive": [
+        46,
+        29,
+        192,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        45,
+        28,
+        193,
+        236
+      ],
+      "sha256_rgba": "f87e8c50412fd70f943ba7c9460dbe6019ecf5468e235ebb5023ae90f2348ea8"
+    },
+    {
+      "index": 30,
+      "row": 3,
+      "column": 6,
+      "state": "telegraph",
+      "direction": "right",
+      "opaque_bbox_xyxy_exclusive": [
+        52,
+        29,
+        178,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        51,
+        28,
+        179,
+        236
+      ],
+      "sha256_rgba": "b2116d8731028aa4e24fc7a28d3d0fd5daa0c49daf898d50c04ac7985652e945"
+    },
+    {
+      "index": 31,
+      "row": 3,
+      "column": 7,
+      "state": "telegraph",
+      "direction": "front_right",
+      "opaque_bbox_xyxy_exclusive": [
+        46,
+        29,
+        192,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        45,
+        28,
+        193,
+        236
+      ],
+      "sha256_rgba": "20180e2e3e5f34e7523fde8bdf321359c795e695a6327f85a58af753c805558d"
+    },
+    {
+      "index": 32,
+      "row": 4,
+      "column": 0,
+      "state": "attack",
+      "direction": "front",
+      "opaque_bbox_xyxy_exclusive": [
+        42,
+        22,
+        214,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        41,
+        20,
+        215,
+        236
+      ],
+      "sha256_rgba": "338d697316637b4de862b63a3413c06cadfc03e0504cdcddb3d28c78eb0ed347"
+    },
+    {
+      "index": 33,
+      "row": 4,
+      "column": 1,
+      "state": "attack",
+      "direction": "front_left",
+      "opaque_bbox_xyxy_exclusive": [
+        59,
+        22,
+        220,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        58,
+        20,
+        221,
+        236
+      ],
+      "sha256_rgba": "60f071b22e77f0282d44e65d1e04a029eae1b59f3e7ab264c42c603b19ab8430"
+    },
+    {
+      "index": 34,
+      "row": 4,
+      "column": 2,
+      "state": "attack",
+      "direction": "left",
+      "opaque_bbox_xyxy_exclusive": [
+        72,
+        22,
+        192,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        71,
+        20,
+        193,
+        236
+      ],
+      "sha256_rgba": "1b8efbdb616873958b71b899ec3f1d81f9de240a4510657acb24e9a3a9e19ed9"
+    },
+    {
+      "index": 35,
+      "row": 4,
+      "column": 3,
+      "state": "attack",
+      "direction": "back_left",
+      "opaque_bbox_xyxy_exclusive": [
+        59,
+        22,
+        220,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        58,
+        20,
+        221,
+        236
+      ],
+      "sha256_rgba": "0981d01f7cd82549225cc047611b235ed4707415fb1f955a4fd4a49bd2188546"
+    },
+    {
+      "index": 36,
+      "row": 4,
+      "column": 4,
+      "state": "attack",
+      "direction": "back",
+      "opaque_bbox_xyxy_exclusive": [
+        42,
+        22,
+        214,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        41,
+        20,
+        215,
+        236
+      ],
+      "sha256_rgba": "fa8d61267adc7ea7b11a586906f74ee987e14c82f774f9cb14a5d9e832e74e05"
+    },
+    {
+      "index": 37,
+      "row": 4,
+      "column": 5,
+      "state": "attack",
+      "direction": "back_right",
+      "opaque_bbox_xyxy_exclusive": [
+        36,
+        22,
+        197,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        35,
+        20,
+        198,
+        236
+      ],
+      "sha256_rgba": "73de2f3d18c28237fd5595bbc43693d355e323cf86255f604be60cc6c25fa2fe"
+    },
+    {
+      "index": 38,
+      "row": 4,
+      "column": 6,
+      "state": "attack",
+      "direction": "right",
+      "opaque_bbox_xyxy_exclusive": [
+        64,
+        22,
+        184,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        63,
+        21,
+        185,
+        236
+      ],
+      "sha256_rgba": "8447e78c2dfb3498ad9dd914709402a96901bad25b5c39af606a6586afb9fae1"
+    },
+    {
+      "index": 39,
+      "row": 4,
+      "column": 7,
+      "state": "attack",
+      "direction": "front_right",
+      "opaque_bbox_xyxy_exclusive": [
+        36,
+        22,
+        197,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        35,
+        20,
+        198,
+        236
+      ],
+      "sha256_rgba": "ff30d9ab6a7b0a47d1aad0014259e05b920c8549287ecb54daac711c236a41ab"
+    },
+    {
+      "index": 40,
+      "row": 5,
+      "column": 0,
+      "state": "stagger",
+      "direction": "front",
+      "opaque_bbox_xyxy_exclusive": [
+        54,
+        41,
+        211,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        53,
+        40,
+        212,
+        236
+      ],
+      "sha256_rgba": "b2785c52640916569b875865af1bf1e83083355184bf2b1e0d1bc59043e85f38"
+    },
+    {
+      "index": 41,
+      "row": 5,
+      "column": 1,
+      "state": "stagger",
+      "direction": "front_left",
+      "opaque_bbox_xyxy_exclusive": [
+        69,
+        41,
+        218,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        68,
+        40,
+        219,
+        236
+      ],
+      "sha256_rgba": "2a7f526292ffd037d9ea799e6eb415bc4303764ea4d755044a4ac6491ad78440"
+    },
+    {
+      "index": 42,
+      "row": 5,
+      "column": 2,
+      "state": "stagger",
+      "direction": "left",
+      "opaque_bbox_xyxy_exclusive": [
+        82,
+        41,
+        211,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        81,
+        40,
+        212,
+        236
+      ],
+      "sha256_rgba": "fcc175d38083cd50aebe5664612d7afed021ab62859d2b4afc8530e18276ccfd"
+    },
+    {
+      "index": 43,
+      "row": 5,
+      "column": 3,
+      "state": "stagger",
+      "direction": "back_left",
+      "opaque_bbox_xyxy_exclusive": [
+        63,
+        41,
+        212,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        62,
+        40,
+        213,
+        236
+      ],
+      "sha256_rgba": "700c29557a5da889f6765089a209e3753b0a89890f49573e236f55265b13ee81"
+    },
+    {
+      "index": 44,
+      "row": 5,
+      "column": 4,
+      "state": "stagger",
+      "direction": "back",
+      "opaque_bbox_xyxy_exclusive": [
+        45,
+        41,
+        202,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        44,
+        40,
+        203,
+        236
+      ],
+      "sha256_rgba": "5ce7e0c1980b64e2ee5c3c29cc911d994e507347c538b76c2cb179b193756f5d"
+    },
+    {
+      "index": 45,
+      "row": 5,
+      "column": 5,
+      "state": "stagger",
+      "direction": "back_right",
+      "opaque_bbox_xyxy_exclusive": [
+        38,
+        41,
+        187,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        37,
+        40,
+        188,
+        236
+      ],
+      "sha256_rgba": "f9362223e697937b61ad2559de15844c0d94e3a80b52db4541498502dbc31e01"
+    },
+    {
+      "index": 46,
+      "row": 5,
+      "column": 6,
+      "state": "stagger",
+      "direction": "right",
+      "opaque_bbox_xyxy_exclusive": [
+        45,
+        41,
+        174,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        44,
+        40,
+        175,
+        236
+      ],
+      "sha256_rgba": "fda2165e1bfa2abad1846c89e63f44da2ceadd74d1fd96366bf9eeb3dfdc2f94"
+    },
+    {
+      "index": 47,
+      "row": 5,
+      "column": 7,
+      "state": "stagger",
+      "direction": "front_right",
+      "opaque_bbox_xyxy_exclusive": [
+        44,
+        41,
+        193,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        43,
+        40,
+        194,
+        236
+      ],
+      "sha256_rgba": "533885ad91ebb8d7e33644f6147223bfe3f98eb5cfbfdd0e54ba8315fdbec008"
+    },
+    {
+      "index": 48,
+      "row": 6,
+      "column": 0,
+      "state": "milestone",
+      "direction": "front",
+      "opaque_bbox_xyxy_exclusive": [
+        49,
+        25,
+        207,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        48,
+        24,
+        208,
+        236
+      ],
+      "sha256_rgba": "50c434d0f6db22b383b10371b78ae13f275c39e44f22d0a03982b037fd241c34"
+    },
+    {
+      "index": 49,
+      "row": 6,
+      "column": 1,
+      "state": "milestone",
+      "direction": "front_left",
+      "opaque_bbox_xyxy_exclusive": [
+        59,
+        25,
+        208,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        57,
+        24,
+        210,
+        236
+      ],
+      "sha256_rgba": "971425ea5008cf25e6c431f111aaa582e42e24f5c12737acb2dba46e8914c299"
+    },
+    {
+      "index": 50,
+      "row": 6,
+      "column": 2,
+      "state": "milestone",
+      "direction": "left",
+      "opaque_bbox_xyxy_exclusive": [
+        72,
+        25,
+        192,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        71,
+        24,
+        193,
+        236
+      ],
+      "sha256_rgba": "39b009e5262a1c4d7ebc6c046e0938b87d8e07027027488eaa12d17b9e9ee839"
+    },
+    {
+      "index": 51,
+      "row": 6,
+      "column": 3,
+      "state": "milestone",
+      "direction": "back_left",
+      "opaque_bbox_xyxy_exclusive": [
+        59,
+        25,
+        208,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        57,
+        24,
+        210,
+        236
+      ],
+      "sha256_rgba": "e9a6072ca20fa0896e7a8bf1176d850b0ce1f71ffbc78b46ccb45ca55a1984ed"
+    },
+    {
+      "index": 52,
+      "row": 6,
+      "column": 4,
+      "state": "milestone",
+      "direction": "back",
+      "opaque_bbox_xyxy_exclusive": [
+        49,
+        25,
+        207,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        48,
+        24,
+        208,
+        236
+      ],
+      "sha256_rgba": "9a0ac3414f386e59cef480f4a2dd71a8f76600890c5d37fd133810e9cd2cddfc"
+    },
+    {
+      "index": 53,
+      "row": 6,
+      "column": 5,
+      "state": "milestone",
+      "direction": "back_right",
+      "opaque_bbox_xyxy_exclusive": [
+        48,
+        25,
+        197,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        47,
+        24,
+        198,
+        236
+      ],
+      "sha256_rgba": "5f4fcf06b9baf905f0e29d193ceb8bd37efc2201ac95349f983c1d44cb2a61ea"
+    },
+    {
+      "index": 54,
+      "row": 6,
+      "column": 6,
+      "state": "milestone",
+      "direction": "right",
+      "opaque_bbox_xyxy_exclusive": [
+        64,
+        25,
+        184,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        63,
+        24,
+        185,
+        236
+      ],
+      "sha256_rgba": "efe1c945d38ef433a796516269c3597365d75a7757accc641720365d472f459e"
+    },
+    {
+      "index": 55,
+      "row": 6,
+      "column": 7,
+      "state": "milestone",
+      "direction": "front_right",
+      "opaque_bbox_xyxy_exclusive": [
+        48,
+        25,
+        197,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        47,
+        24,
+        198,
+        236
+      ],
+      "sha256_rgba": "caf5e46a69df1637ce7561ec8ad35a3edce0dd75f3be6a0d798c9bdfe571de3c"
+    },
+    {
+      "index": 56,
+      "row": 7,
+      "column": 0,
+      "state": "death",
+      "direction": "front",
+      "opaque_bbox_xyxy_exclusive": [
+        53,
+        73,
+        211,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        52,
+        72,
+        212,
+        236
+      ],
+      "sha256_rgba": "061560e69186d245116175995515133dcccde4c3e0e660aea23a512f139ae54b"
+    },
+    {
+      "index": 57,
+      "row": 7,
+      "column": 1,
+      "state": "death",
+      "direction": "front_left",
+      "opaque_bbox_xyxy_exclusive": [
+        58,
+        73,
+        209,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        57,
+        72,
+        210,
+        236
+      ],
+      "sha256_rgba": "c851a1eb972059dc990cd4dcbbbf436561b81ab312dae9dda1989cbc6c438fc6"
+    },
+    {
+      "index": 58,
+      "row": 7,
+      "column": 2,
+      "state": "death",
+      "direction": "left",
+      "opaque_bbox_xyxy_exclusive": [
+        57,
+        73,
+        176,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        56,
+        72,
+        177,
+        236
+      ],
+      "sha256_rgba": "5a53602d668edf77239f955fb957bb425c2ffbb21c7df6bd39d9f62435b8354e"
+    },
+    {
+      "index": 59,
+      "row": 7,
+      "column": 3,
+      "state": "death",
+      "direction": "back_left",
+      "opaque_bbox_xyxy_exclusive": [
+        41,
+        73,
+        204,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        40,
+        72,
+        205,
+        236
+      ],
+      "sha256_rgba": "3761a7f9e922d917fd3c98a462ba9ca6924ea6b7e5175a9f871026cb0f57c0fe"
+    },
+    {
+      "index": 60,
+      "row": 7,
+      "column": 4,
+      "state": "death",
+      "direction": "back",
+      "opaque_bbox_xyxy_exclusive": [
+        45,
+        73,
+        203,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        44,
+        72,
+        204,
+        236
+      ],
+      "sha256_rgba": "41ed66da6ae734d095c5478c77442d81576ae6605767a0fce482fb087cf2ed1c"
+    },
+    {
+      "index": 61,
+      "row": 7,
+      "column": 5,
+      "state": "death",
+      "direction": "back_right",
+      "opaque_bbox_xyxy_exclusive": [
+        47,
+        73,
+        198,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        46,
+        72,
+        199,
+        236
+      ],
+      "sha256_rgba": "659b6258c526b2771e19e150f92f51ca3e26afd1c8b0ca913fc3a294ace34ccf"
+    },
+    {
+      "index": 62,
+      "row": 7,
+      "column": 6,
+      "state": "death",
+      "direction": "right",
+      "opaque_bbox_xyxy_exclusive": [
+        80,
+        73,
+        199,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        80,
+        72,
+        200,
+        236
+      ],
+      "sha256_rgba": "21b7db01db7eb7bb45bb06235fb3a3f7bdaeb9157e5bd93cdf23688e5b61247b"
+    },
+    {
+      "index": 63,
+      "row": 7,
+      "column": 7,
+      "state": "death",
+      "direction": "front_right",
+      "opaque_bbox_xyxy_exclusive": [
+        52,
+        73,
+        215,
+        235
+      ],
+      "alpha_bbox_xyxy_exclusive": [
+        51,
+        72,
+        216,
+        236
+      ],
+      "sha256_rgba": "d1f12168ac9d6936971718eabf5fab82d3321f8835a51d158a456b22d923da73"
+    }
+  ]
+}

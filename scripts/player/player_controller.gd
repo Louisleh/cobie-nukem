@@ -53,7 +53,7 @@ var _head_base_position := Vector3.ZERO
 var _zoomies_remaining := 0.0
 var _wheel_switch_time_ms := -1000
 var _run_toggled := false
-var _jump_requested := false
+var _jump_remaining := 0.0
 var _touch_move := Vector2.ZERO
 var _touch_look := Vector2.ZERO
 var _touch_aim := TouchAimRuntime.new()
@@ -81,7 +81,7 @@ func _ready() -> void:
 	add_to_group(&"damageable_player")
 	_impact_effects = PlayerImpactEffects.new()
 	add_child(_impact_effects)
-	_apply_feel_profile()
+	PlayerRuntimeSettings.apply_feel(self, feel_profile)
 	_base_mouse_sensitivity = mouse_sensitivity
 	_base_head_bob_amount = head_bob_amount
 	_touch_aim.profile = touch_aim_profile
@@ -97,6 +97,7 @@ func _ready() -> void:
 		var game_state := get_node_or_null("/root/GameState")
 		if game_state != null: game_state.record_damage(amount, source)
 	)
+	add_child(preload("res://scripts/player/forepaw.gd").new())
 	for child in weapon_mount.get_children():
 		if child is WeaponBase:
 			var weapon := child as WeaponBase
@@ -133,7 +134,7 @@ func _input(event: InputEvent) -> void:
 		return
 	match PlayerInputAdapter.event_action(input_manager, event):
 		&"jump":
-			_jump_requested = true
+			_jump_remaining = maxf(0.001, feel_profile.jump_buffer_seconds if feel_profile != null else 0.12)
 			get_viewport().set_input_as_handled(); return
 		&"run":
 			if PlayerInputAdapter.run_mode(self) == "toggle":
@@ -162,7 +163,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			restart_requested.emit()
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var relative: Vector2 = event.relative.limit_length(180.0)
+		var relative := PlayerInputAdapter.captured_motion(event)
 		rotate_y(-relative.x * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x - relative.y * mouse_sensitivity, deg_to_rad(-max_look_degrees), deg_to_rad(max_look_degrees))
 	if action == &"fire_primary":
@@ -198,17 +199,19 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * gravity_scale * environment_gravity * delta
 		if _movement_environment != null:
 			velocity.y = maxf(velocity.y, -_movement_environment.terminal_fall_speed)
-	if _jump_requested:
-		if _coyote_remaining > 0.0:
+	if _jump_remaining > 0.0:
+		if is_on_floor() or _coyote_remaining > 0.0:
 			var jump_scale := _movement_environment.multiplier(_movement_environment.jump_multiplier, _movement_environment_mode) if _movement_environment != null else 1.0
 			velocity.y = jump_velocity * jump_scale
 			_coyote_remaining = 0.0
-		_jump_requested = false
+			_jump_remaining = 0.0
+		else:
+			_jump_remaining = maxf(0.0, _jump_remaining - delta)
 	var input := Vector2.ZERO
 	if input_manager != null:
 		input = input_manager.get_vector("strafe_left", "strafe_right", "move_forward", "move_backward")
 	if _touch_move.length_squared() > input.length_squared(): input = _touch_move
-	var wish_direction := (global_basis * Vector3(input.x, 0.0, input.y)).normalized()
+	var wish_direction := global_basis * Vector3(input.x, 0.0, input.y).limit_length(1.0)
 	var run_mode := PlayerInputAdapter.run_mode(self)
 	var running: bool = _run_toggled if run_mode == "toggle" else (input_manager != null and input_manager.get_action_pressed(&"run"))
 	var movement_profile := _surface_profile(_ground_surface()) if is_on_floor() else null
@@ -221,8 +224,13 @@ func _physics_process(delta: float) -> void:
 	var target_velocity := wish_direction * target_speed
 	var air_scale := _movement_environment.multiplier(_movement_environment.air_control_multiplier, _movement_environment_mode) if _movement_environment != null else 1.0
 	var acceleration := air_acceleration * air_scale if not is_on_floor() else (ground_acceleration * acceleration_scale if input.length_squared() > 0.0 else ground_deceleration * deceleration_scale)
-	velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
-	velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
+	var horizontal := Vector2(velocity.x, velocity.z)
+	var desired := Vector2(target_velocity.x, target_velocity.z)
+	if is_on_floor() and horizontal.dot(desired) < 0.0:
+		acceleration *= feel_profile.reversal_multiplier if feel_profile != null else 1.75
+	horizontal = horizontal.move_toward(desired, acceleration * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.y
 	_apply_keyboard_look(delta)
 	_apply_touch_stick_look(delta)
 	move_and_slide()
@@ -256,16 +264,20 @@ func set_touch_look(value: Vector2) -> void:
 	if _touch_look == Vector2.ZERO:
 		_touch_aim.reset()
 func clear_touch_input() -> void:
+	_jump_remaining = 0.0
 	_touch_move = Vector2.ZERO
 	_touch_look = Vector2.ZERO
 	_touch_aim.reset()
 func configure_movement_environment(profile: MovementEnvironmentProfile) -> void:
 	_movement_environment = profile
 func begin_external_transport() -> void:
+	_jump_remaining = 0.0
+	_coyote_remaining = 0.0
 	_external_transport_active = true
 	velocity = Vector3.ZERO
 	_touch_move = Vector2.ZERO
 func end_external_transport() -> void:
+	_jump_remaining = 0.0
 	_external_transport_active = false
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
@@ -280,8 +292,7 @@ func _on_setting_changed(section: StringName, _key: StringName, _value: Variant)
 	if section in [&"gameplay", &"video", &"accessibility"]:
 		PlayerRuntimeSettings.apply(self, get_node_or_null("/root/SettingsManager"))
 func apply_touch_look(relative: Vector2) -> void:
-	# Compatibility shim. Gameplay touch controls use set_touch_look() so aiming
-	# advances in physics ticks instead of depending on drag-event frequency.
+	# Touch controls use set_touch_look() to advance aim in physics ticks.
 	if is_dead: return
 	rotate_y(-relative.x * mouse_sensitivity * _touch_look_scale)
 	head.rotation.x = clampf(head.rotation.x - relative.y * mouse_sensitivity * _touch_look_scale, deg_to_rad(-max_look_degrees), deg_to_rad(max_look_degrees))
@@ -293,6 +304,10 @@ func restore_full() -> void:
 	health_armor.restore_full()
 func respawn(at_position: Vector3, protection_seconds := 1.5) -> void:
 	_external_transport_active = false
+	_jump_remaining = 0.0
+	_coyote_remaining = 0.0
+	_head_bob_time = 0.0
+	head.position = _head_base_position
 	global_position = at_position
 	reset_physics_interpolation()
 	velocity = Vector3.ZERO
@@ -367,6 +382,16 @@ func select_weapon_slot(index: int) -> bool:
 		return false
 	select_weapon(index)
 	return true
+func finish_spawn_equip() -> void:
+	if weapons.is_empty():
+		return
+	var selected := _queued_weapon_index if _queued_weapon_index >= 0 else current_weapon_index
+	_queued_weapon_index = -1
+	for index in weapons.size():
+		weapons[index].finish_spawn_equip(index == selected)
+	_activate_weapon(selected)
+
+
 func _process_weapon_selection_queue() -> void:
 	if _queued_weapon_index < 0 or not _weapon_selection_initialized or weapons.is_empty():
 		return
@@ -440,7 +465,9 @@ func _apply_keyboard_look(delta: float) -> void:
 func _update_head_bob(delta: float, input_amount: float) -> void:
 	if is_on_floor() and input_amount > 0.05 and head_bob_amount > 0.0:
 		_head_bob_time += delta * head_bob_speed * (velocity.length() / walk_speed)
-		head.position.y = _head_base_position.y + sin(_head_bob_time) * head_bob_amount
+		var stride := clampf(Vector2(velocity.x, velocity.z).length() / walk_speed, 0.0, 1.0)
+		var height := _head_base_position.y + sin(_head_bob_time) * head_bob_amount * stride
+		head.position.y = lerpf(head.position.y, height, 1.0 - exp(-30.0 * delta))
 	else:
 		head.position.y = move_toward(head.position.y, _head_base_position.y, delta * 0.3)
 func _update_interaction_prompt() -> void:
@@ -471,18 +498,3 @@ func _on_died(source: Node) -> void:
 	collision_shape.disabled = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	died.emit(source)
-func _apply_feel_profile() -> void:
-	if feel_profile == null: return
-	walk_speed = feel_profile.walk_speed
-	run_speed = feel_profile.run_speed
-	ground_acceleration = feel_profile.ground_acceleration
-	ground_deceleration = feel_profile.ground_deceleration
-	air_acceleration = feel_profile.air_acceleration
-	jump_velocity = feel_profile.jump_velocity
-	mouse_sensitivity = feel_profile.mouse_sensitivity
-	_touch_look_scale = feel_profile.touch_sensitivity_scale
-	max_look_degrees = feel_profile.max_look_degrees
-	head_bob_amount = feel_profile.head_bob_amount
-	head_bob_speed = feel_profile.head_bob_speed
-	floor_snap_length = feel_profile.floor_snap
-	floor_constant_speed = feel_profile.constant_slope_speed

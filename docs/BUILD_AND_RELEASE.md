@@ -79,6 +79,24 @@ CI does not notarize, claim physical hardware testing, perform a gameplay feel a
 
 ## Release evidence
 
+### WCB-SC1 isolated local review
+
+Local review packages are staged as `builds/SalmonCreek-Local-<source-sha>/` with `BUILD-RECEIPT.json`, Web files, a macOS archive/app, and `Launch Salmon Creek.command`. Use the launcher so campaign writes go to that candidate's `review-saves` directory. Application preferences still use the existing preferences; back them up before tests that change settings. Do not launch the `.app` directly for automated review.
+
+Run the launcher directly, without `--path`: the release executable rejects that option. Before attaching UI automation, confirm that the isolated process actually started. UI app lookup can launch a stopped app without the launcher's environment; after Quit, confirm exit through process inspection or app inventory instead of looking up the app again.
+
+Capture **combined stdout/stderr** as well as any Godot `--log-file`. Shutdown diagnostics may appear only on stderr. A zero exit code or clean engine log alone does not establish a clean runtime. The release validator clears converted-resource caches and runs `tools/run_exported_contract.sh` against both actual PCKs; source resource checks do not replace those probes.
+
+The WCB-SC1 save incident and runtime review holds are recorded in `KNOWN_ISSUES.md` and `WORLD_CLASS_BUILDOUT_LOG.md`. A staged package is not authorization to publish, overwrite an installed build, or claim human/device acceptance.
+
+The frozen `7d20dc6` local package uses the matching Godot 4.7 debug template for macOS because a minimal particle-only reproduction isolates a shutdown diagnostic to the release template. The window identifies itself as DEBUG; no remote debugger or development bridge is enabled. The Web package remains a release export, and `macos-release-hold/` preserves the failed release-native artifact. Reproduce the additional Mac export with:
+
+```bash
+bash tools/run_godot_safe.sh --timeout 900 -- --headless --path . --export-debug macOS builds/macos-local-debug/CobieNukem.zip
+```
+
+The debug PCK also passes `tools/validate_export_pack.py` and `tools/run_exported_contract.sh`; actual packaged UI/combined-output verification is recorded separately. This local workaround does not clear the release-template shutdown gate.
+
 For a release candidate, record in release notes:
 
 - commit and game version;

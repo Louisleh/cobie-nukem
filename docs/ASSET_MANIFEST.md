@@ -4,6 +4,16 @@ Every committed visual, audio, font, model, texture, and shader asset must have 
 
 | Path | Description | Source/creator | License or permission | Modifications | Verification |
 | --- | --- | --- | --- | --- | --- |
+| `assets/source/blender/salmon_rain_shelter.blend` | Editable parks shed roof, jambs, field sign frame and interior practicals | Blender 5.2.0 LTS, tools/blender/build_salmon_rain_shelter.py | Original to Cobie Nukem | Unbatched metre-scale parts, no linked libraries, original paw seal. Excluded from Godot import. | SHA-256 `d044ce3501ac12816ad350b02bc18d8a2c9dc4c3fd4a0b0790cb34ed10b62c78` |
+| `assets/models/environment/salmon_rain_shelter.glb` | Salmon rain shelter GLB | Same Blender source, consolidated per material | Original to Cobie Nukem | World origin pivot, identity transforms, Y-up metres, seven opaque surfaces, 2,400 triangles, unit normals checked. Automatic mesh LOD, no cast shadows, added lights, collision or navigation. Existing damp cedar map on supports. | SHA-256 `4c9dac748e4b38b5b33f989f3852b416c18c9dc281ee1dd9b1912f2a458bdc15` |
+| `assets/materials/salmon_creek/field_rain.gdshader` | Wet pitch with view-dependent broken lamp reflections | Hand-authored Godot 4.7 spatial shader | Original to Cobie Nukem | Three tiled samples of the existing wet turf texture, no screen pass or realtime reflections. | SHA-256 `7b1d038bc212a296c9b7e3ec4705da42a721ee8db25fbac9b48c185f9dece0e2` |
+| `assets/materials/salmon_creek/field_rain.tres` | Pitch material | Godot resource | Original to Cobie Nukem | Reuses wet_turf.png with mipmapped filtering. No new texture allocation. | SHA-256 `db7c99e4deb5d908d4800d9bd3870ea4f533f99e5b563e283e602535ff62a614` |
+| `assets/materials/salmon_creek/shed_shutter.gdshader` | Moving painted steel shutter with ribbing and kick plate | Hand-authored Godot 4.7 spatial shader | Original to Cobie Nukem | Local coordinates follow the moving door without extra geometry. | SHA-256 `6c306ca81b9c185b04730159133814d091a38c6b0fa6fec22d289842c79fbe92` |
+| `assets/materials/salmon_creek/shed_shutter.tres` | Shed shutter material | Godot resource | Original to Cobie Nukem | Only the mesh on the existing field gate receives this material. | SHA-256 `a2fd78abdefccddd0ac544fdc59a735928e6af48324100fb415245c5d83ca88c` |
+| `assets/audio/source/build_salmon_impound_sound.py` | Clamp, rubber squeak and spring release generator | Python standard library, project _render helper | Original to Cobie Nukem | Seed 19612, original synthesis, no captured recordings. | SHA-256 `64469ec4300a07317f3d8bb3724e1bfcb32a3cc07ac7ea9b015a35fcf8c236ff` |
+| `assets/audio/set_pieces/salmon_facility/ball_grab.wav` | Salmon Creek ball impound cue | build_salmon_impound_sound.py | Original to Cobie Nukem | 0.54 s mono PCM, 44.1 kHz, single spatial SFX voice attached to grab event. | SHA-256 `2157e2ebbd15f7f59aa1f003f71195199c8f788d47e6a17d49b3cc0a326fba63` |
+| `assets/materials/salmon_creek/field_rain.gdshader.uid` | Stable shader identifier | Godot editor 4.7 | Project metadata | No runtime art | Import check |
+| `assets/materials/salmon_creek/shed_shutter.gdshader.uid` | Stable shader identifier | Godot editor 4.7 | Project metadata | No runtime art | Import check |
 | `assets/sprites/enemies/atlases/PROVENANCE.md` | Source, generation, processing, layout, and hash record for the production enemy atlases | Original documentation authored for this project on 2026-07-13 | Project-original | Records identity references, generation constraints, chroma-key processing, import contract, and final hashes | Source-inspectable; asset/IP scan requires exact coverage |
 | `assets/sprites/enemies/atlases/leash_enforcement_drone_atlas.png` | Directional and reaction atlas for the Leash Enforcement Drone | Generated for this project with OpenAI image generation from the project-original canonical drone on 2026-07-13 | Project-original generated derivative; no third-party characters, game art, brands, or franchise material | 4×2 transparent atlas: four locomotion views plus alert, attack, hurt, and death; chroma master processed locally with matte/despill | Godot import, alpha-bound, scene, and presentation contracts pass; SHA-256 `9ac5924f9bb3af4e11abf1e5375d61e108ed1dd64c0332bb1384650af61cb8bb` |
 | `assets/sprites/enemies/atlases/mutant_groundskeeper_atlas.png` | Directional and reaction atlas for the Mutant Groundskeeper | Generated for this project with OpenAI image generation from the project-original canonical groundskeeper on 2026-07-13 | Project-original generated derivative; no third-party characters, game art, brands, or franchise material | 4×2 transparent atlas: four locomotion views plus alert, attack, hurt, and death; chroma master processed locally with matte/despill | Godot import, alpha-bound, scene, and presentation contracts pass; SHA-256 `f38c11d90dc2c11629d99026f5122298b729948227a6762c4769366fc36e5d19` |
@@ -16,12 +26,16 @@ Every committed visual, audio, font, model, texture, and shader asset must have 
 | `assets/textures/salmon_creek/utility_concrete.png` | Tunnel and utility concrete surface | Generated for this project with OpenAI image generation on 2026-07-13 | Project-original; no source photography or protected material | Equal-quadrant crop normalized to 512×512; Web-safe mipmapped import | Route/import contract passes; SHA-256 `cb5ebfeb6855cde82a30ba097eaec726f94a486542f242b652b6e05ffc23298b` |
 | `assets/textures/salmon_creek/lab_panels.png` | Compliance laboratory panel surface | Generated for this project with OpenAI image generation on 2026-07-13 | Project-original; no source photography or protected material | Equal-quadrant crop normalized to 512×512; Web-safe mipmapped import | Route/import contract passes; SHA-256 `a21d340e4831c70e6a93c51058fe26f9371c948d91a2cff803fab3eac186bb52` |
 | `assets/textures/salmon_creek/arena_plating.png` | Walker arena industrial plating surface | Generated for this project with OpenAI image generation on 2026-07-13 | Project-original; no source photography or protected material | Equal-quadrant crop normalized to 512×512; Web-safe mipmapped import | Route/import contract passes; SHA-256 `fb291e658a6bdbc6e8bf1ec7601118bfa7c6d4bd0da367dc216f96ab5a8b037f` |
-| `assets/audio/music/vancouver_exploration.wav` | Original Rain City exploration loop | Generated locally by the project-owned deterministic audio source on 2026-07-13 | Project-original; no samples, protected melody, voice, or performance | Imported WAV, mission-scoped adaptive state | Audio library/stream/hash contract passes; exact hash in `assets/audio/SHA256SUMS.txt` |
-| `assets/audio/music/vancouver_tension.wav` | Original Rain City tension loop | Generated locally by the project-owned deterministic audio source on 2026-07-13 | Project-original; no samples, protected melody, voice, or performance | Imported WAV, mission-scoped adaptive state | Audio library/stream/hash contract passes; exact hash in `assets/audio/SHA256SUMS.txt` |
-| `assets/audio/music/vancouver_combat.wav` | Original Rain City combat loop | Generated locally by the project-owned deterministic audio source on 2026-07-13 | Project-original; no samples, protected melody, voice, or performance | Imported WAV, mission-scoped adaptive state | Audio library/stream/hash contract passes; exact hash in `assets/audio/SHA256SUMS.txt` |
-| `assets/audio/music/vancouver_boss.wav` | Original Rain City finale loop | Generated locally by the project-owned deterministic audio source on 2026-07-13 | Project-original; no samples, protected melody, voice, or performance | Imported WAV, mission-scoped adaptive state | Audio library/stream/hash contract passes; exact hash in `assets/audio/SHA256SUMS.txt` |
-| `assets/audio/music/vancouver_victory.wav` | Original Rain City victory loop | Generated locally by the project-owned deterministic audio source on 2026-07-13 | Project-original; no samples, protected melody, voice, or performance | Imported WAV, mission-scoped adaptive state | Audio library/stream/hash contract passes; exact hash in `assets/audio/SHA256SUMS.txt` |
-| `assets/audio/SHA256SUMS.txt` | SHA-256 ledger for every generated production WAV | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Regenerated alongside WAV outputs | Focused contract independently asserts 60 unique streams |
+| `assets/audio/source/bluehour_score.py` | Off the Lead suite for all five missions | Local Python score, December 2026 | Original to Cobie Nukem | Five melodic charts, replies, brass solo and two-part coda | Editable note lists in sixteenths |
+| `assets/audio/source/bluehour_instruments.py` | Instrument models and circular mix | Local Python and NumPy | Original to Cobie Nukem | Oscillators, seeded noise, filters and convolution | Rendered by build_bluehour_audio.py |
+| `assets/audio/source/bluehour_foley.py` | Original weather, rooms, paws, barks and feedback design | Local Python and NumPy | Original to Cobie Nukem | Filtered noise, transients, modal resonances and formants | Rendered by build_bluehour_audio.py |
+| `assets/audio/source/build_bluehour_audio.py` | Offline renderer and verifier of 114 WAV files | Local Python and NumPy | Original to Cobie Nukem | 44.1 kHz 16-bit mono masters, import settings and ledger | Run with `--check` to compare all bytes |
+| `glob:assets/audio/music/salmon_*.wav` | Good Dog, Bad Sign, 13 phrases at 128 BPM | Off the Lead, bluehour_score.py | Original to Cobie Nukem | Four-bar QOA loops with a quiet opening theft beat | WAV ledger and mission_audio_director_test.gd |
+| `glob:assets/audio/music/vancouver_*.wav` | Last Boat Across, nine phrases at 120 BPM | Off the Lead, bluehour_score.py | Original to Cobie Nukem | Swing, electric tines and rail percussion | WAV ledger and mission_audio_director_test.gd |
+| `glob:assets/audio/music/mount_hood_*.wav` | White Pines, nine phrases at 112 BPM | Off the Lead, bluehour_score.py | Original to Cobie Nukem | Whistle, toms in threes and distant chimes | WAV ledger and mission_audio_director_test.gd |
+| `glob:assets/audio/music/ventura_*.wav` | Rip Current, nine phrases at 140 BPM | Off the Lead, bluehour_score.py | Original to Cobie Nukem | Picked surf tremolo and cymbal swells | WAV ledger and mission_audio_director_test.gd |
+| `glob:assets/audio/music/moon_*.wav` | Earth in the Rearview, nine phrases at 100 BPM | Off the Lead, bluehour_score.py | Original to Cobie Nukem | Suspended fifths and glass arpeggios | WAV ledger and mission_audio_director_test.gd |
+| `assets/audio/SHA256SUMS.txt` | SHA-256 ledger for all 200 project WAV files | Local deterministic audio generators | Original to Cobie Nukem | Regenerated with the audio masters | Check with shasum from assets/audio |
 | `assets/audio/enemies/shared/alert_01.wav` | Original imported mono SFX variation for enemies — shared — alert 01 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
 | `assets/audio/enemies/shared/alert_02.wav` | Original imported mono SFX variation for enemies — shared — alert 02 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
 | `assets/audio/enemies/shared/alert_03.wav` | Original imported mono SFX variation for enemies — shared — alert 03 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
@@ -34,20 +48,9 @@ Every committed visual, audio, font, model, texture, and shader asset must have 
 | `assets/audio/enemies/shared/hurt_01.wav` | Original imported mono SFX variation for enemies — shared — hurt 01 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
 | `assets/audio/enemies/shared/hurt_02.wav` | Original imported mono SFX variation for enemies — shared — hurt 02 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
 | `assets/audio/enemies/shared/hurt_03.wav` | Original imported mono SFX variation for enemies — shared — hurt 03 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/concrete_01.wav` | Original imported mono SFX variation for footsteps — concrete 01 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/concrete_02.wav` | Original imported mono SFX variation for footsteps — concrete 02 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/concrete_03.wav` | Original imported mono SFX variation for footsteps — concrete 03 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/metal_01.wav` | Original imported mono SFX variation for footsteps — metal 01 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/metal_02.wav` | Original imported mono SFX variation for footsteps — metal 02 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/metal_03.wav` | Original imported mono SFX variation for footsteps — metal 03 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/soil_01.wav` | Original imported mono SFX variation for footsteps — soil 01 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/soil_02.wav` | Original imported mono SFX variation for footsteps — soil 02 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/soil_03.wav` | Original imported mono SFX variation for footsteps — soil 03 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/wood_01.wav` | Original imported mono SFX variation for footsteps — wood 01 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/wood_02.wav` | Original imported mono SFX variation for footsteps — wood 02 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/footsteps/wood_03.wav` | Original imported mono SFX variation for footsteps — wood 03 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/source/README.md` | Production SFX provenance and regeneration notes | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Documents original process and non-imitation boundary | Source-inspectable |
-| `assets/audio/source/generate_production_sfx.py` | Deterministic source generator for the original production SFX tranche | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Fixed seeds, oscillators, filtered noise, envelopes; no recordings or external models | Re-renders 60 byte-distinct WAVs; Python compile and focused contract pass |
+| `glob:assets/audio/footsteps/*.wav` | Three paw contacts each on soil, timber, concrete, metal, tunnel floor, tile, arena plate, snow, wet sand and regolith | bluehour_foley.py | Original to Cobie Nukem | Staggered nails, pad, slip and release, 30 PCM one-shots | WAV ledger and imported_audio_contract_test.gd |
+| `glob:assets/audio/ui/*.wav` | Nine interface sounds and three rubber pops for saved mini balls | bluehour_foley.py | Original to Cobie Nukem | Tag, clasp, buckle, rubber and verdict stamp | WAV ledger and mission_presentation_test.gd |
+| `assets/audio/source/README.md` | Music and effects credits, source ownership and regeneration | Local production notes | Original to Cobie Nukem | Includes isolated mixer checks | Source-inspectable |
 | `assets/audio/weapons/barkshot/empty_01.wav` | Original imported mono SFX variation for weapons — barkshot — empty 01 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
 | `assets/audio/weapons/barkshot/empty_02.wav` | Original imported mono SFX variation for weapons — barkshot — empty 02 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
 | `assets/audio/weapons/barkshot/mechanical_01.wav` | Original imported mono SFX variation for weapons — barkshot — mechanical 01 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
@@ -84,21 +87,8 @@ Every committed visual, audio, font, model, texture, and shader asset must have 
 | `assets/audio/weapons/pawstol/shot_02.wav` | Original imported mono SFX variation for weapons — pawstol — shot 02 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
 | `assets/audio/weapons/pawstol/switch_01.wav` | Original imported mono SFX variation for weapons — pawstol — switch 01 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
 | `assets/audio/weapons/pawstol/switch_02.wav` | Original imported mono SFX variation for weapons — pawstol — switch 02 | Original local generator authored for Cobie Nukem, 2026-07-13 | Project-original; no third-party samples, voice models, performances, or protected-game imitation | Deterministically rendered at 44.1 kHz / 16-bit mono; Godot QOA import for Web-safe low-latency playback | SHA-256 recorded in assets/audio/SHA256SUMS.txt; imported-audio contract and Web export pass |
-| `assets/audio/ambience/salmon_exterior.wav` | Salmon Creek exterior rain, wind, and field ambience loop | Original deterministic local generator, 2026-07-13 | Project-original; no recordings or third-party samples | Periodic mono synthesis, 44.1 kHz / 16-bit; looped import | Hash manifest, audio contract, and Web export gate |
-| `assets/audio/ambience/salmon_tunnel.wav` | Salmon Creek tunnel ventilation and drainage ambience loop | Original deterministic local generator, 2026-07-13 | Project-original; no recordings or third-party samples | Periodic mono synthesis, 44.1 kHz / 16-bit; looped import | Hash manifest, audio contract, and Web export gate |
-| `assets/audio/ambience/salmon_lab.wav` | Salmon Creek laboratory machinery ambience loop | Original deterministic local generator, 2026-07-13 | Project-original; no recordings or third-party samples | Periodic mono synthesis, 44.1 kHz / 16-bit; looped import | Hash manifest, audio contract, and Web export gate |
-| `assets/audio/ambience/salmon_arena.wav` | Salmon Creek Walker arena machinery and storm ambience loop | Original deterministic local generator, 2026-07-13 | Project-original; no recordings or third-party samples | Periodic mono synthesis, 44.1 kHz / 16-bit; looped import | Hash manifest, audio contract, and Web export gate |
-| `assets/audio/ambience/vancouver_rain.wav` | Fictional Rain City exterior rain ambience loop | Original deterministic local generator, 2026-07-13 | Project-original; no recordings, protected maps, or third-party samples | Periodic mono synthesis, 44.1 kHz / 16-bit; looped import | Hash manifest, audio contract, and Web export gate |
-| `assets/audio/ambience/vancouver_terminal.wav` | Fictional Rain City terminal machinery ambience loop | Original deterministic local generator, 2026-07-13 | Project-original; no recordings or third-party samples | Periodic mono synthesis, 44.1 kHz / 16-bit; looped import | Hash manifest, audio contract, and Web export gate |
-| `assets/audio/ambience/vancouver_harbour.wav` | Fictional Rain City harbour ambience loop | Original deterministic local generator, 2026-07-13 | Project-original; no recordings or third-party samples | Periodic mono synthesis, 44.1 kHz / 16-bit; looped import | Hash manifest, audio contract, and Web export gate |
-| `assets/audio/music/salmon_exploration.wav` | Original Salmon Creek exploration music loop | Original deterministic local generator, 2026-07-13 | Project-original instrumental synthesis; no copied composition or sample | Eight-second mono adaptive layer, 44.1 kHz / 16-bit; looped import | Hash manifest, state-transition test, and Web export gate |
-| `assets/audio/music/salmon_tension.wav` | Original Salmon Creek tension music loop | Original deterministic local generator, 2026-07-13 | Project-original instrumental synthesis; no copied composition or sample | Eight-second mono adaptive layer, 44.1 kHz / 16-bit; looped import | Hash manifest, state-transition test, and Web export gate |
-| `assets/audio/music/salmon_combat.wav` | Original Salmon Creek combat music loop | Original deterministic local generator, 2026-07-13 | Project-original instrumental synthesis; no copied composition or sample | Eight-second mono adaptive layer, 44.1 kHz / 16-bit; looped import | Hash manifest, state-transition test, and Web export gate |
-| `assets/audio/music/salmon_boss.wav` | Original Salmon Creek Walker music loop | Original deterministic local generator, 2026-07-13 | Project-original instrumental synthesis; no copied composition or sample | Eight-second mono adaptive layer, 44.1 kHz / 16-bit; looped import | Hash manifest, state-transition test, and Web export gate |
-| `assets/audio/music/salmon_victory.wav` | Original Salmon Creek victory music loop | Original deterministic local generator, 2026-07-13 | Project-original instrumental synthesis; no copied composition or sample | Eight-second mono adaptive layer, 44.1 kHz / 16-bit; looped import | Hash manifest, state-transition test, and Web export gate |
-| `assets/audio/characters/cobie_bark_01.wav` | Original nonverbal Cobie celebration/bark variation 1 | Original deterministic local generator, 2026-07-13 | Project-original synthesis; no voice model, actor, quotation, or performance imitation | Short mono synthetic character cue | Hash manifest, imported-audio contract, and Web export gate |
-| `assets/audio/characters/cobie_bark_02.wav` | Original nonverbal Cobie celebration/bark variation 2 | Original deterministic local generator, 2026-07-13 | Project-original synthesis; no voice model, actor, quotation, or performance imitation | Short mono synthetic character cue | Hash manifest, imported-audio contract, and Web export gate |
-| `assets/audio/characters/cobie_bark_03.wav` | Original nonverbal Cobie celebration/bark variation 3 | Original deterministic local generator, 2026-07-13 | Project-original synthesis; no voice model, actor, quotation, or performance imitation | Short mono synthetic character cue | Hash manifest, imported-audio contract, and Web export gate |
+| `glob:assets/audio/ambience/*.wav` | 20 loops for five maps including independent outdoor weather, interiors, surf and pressure systems | bluehour_foley.py | Original to Cobie Nukem | Circular 44.1 kHz mono QOA imports with lengths offset from the music | WAV ledger and mission_audio_director_test.gd |
+| `glob:assets/audio/characters/cobie_bark_*.wav` | Three short Cobie barks | bluehour_foley.py | Original to Cobie Nukem | Moving formants, pitch drifts and a breath tail, no recordings | WAV ledger and mission_presentation_test.gd |
 | `assets/audio/characters/hound_01.wav` | Original Compliance Hound machine-vocal variation 1 | Original deterministic local generator, 2026-07-13 | Project-original synthesis; no third-party performance or protected-game imitation | Short mono positional character cue | Hash manifest, imported-audio contract, and Web export gate |
 | `assets/audio/characters/hound_02.wav` | Original Compliance Hound machine-vocal variation 2 | Original deterministic local generator, 2026-07-13 | Project-original synthesis; no third-party performance or protected-game imitation | Short mono positional character cue | Hash manifest, imported-audio contract, and Web export gate |
 | `assets/audio/characters/hound_03.wav` | Original Compliance Hound machine-vocal variation 3 | Original deterministic local generator, 2026-07-13 | Project-original synthesis; no third-party performance or protected-game imitation | Short mono positional character cue | Hash manifest, imported-audio contract, and Web export gate |
@@ -194,6 +184,237 @@ Every committed visual, audio, font, model, texture, and shader asset must have 
 | `assets/sprites/experiments/compliance_sentry/sentry_left.png` | Left directional frame for original Compliance Sentry experiment | Rendered from the project-original production-pilot Blender source | Project-original | 384×384 transparent Eevee render | Godot 4.7 texture import and resolution contract; SHA-256 `b91294ccbb216e1147396fb12333d06d7c6b220a1fb52e5800c187f6ab2cc401` |
 | `assets/sprites/experiments/compliance_sentry/sentry_hit_front.png` | Front hit-reaction frame for original Compliance Sentry experiment | Rendered from the project-original production-pilot Blender source | Project-original | 384×384 transparent Eevee render with pose offset and orange hit-flash material; non-gory | Godot 4.7 texture import and distinct-frame contract; SHA-256 `96a8895ac051ef3ab7d2d57e76ff91482001dc92ea2ceca10ef9ae7a113925df` |
 
+## WCB-SC1 Salmon Creek foundry — 2026-11-11
+
+All new geometry and materials below are project-original primitives and built-in Blender materials, authored locally with Blender 5.2.0 LTS. No external meshes, photos, logos, protected characters or map data were used. Existing manifested Salmon Creek lab-panel/arena-plating maps and the Rain City Material Maker wet-wood albedo are reused at runtime; no new downloaded textures. The facility has eight material batches, preserves existing gameplay collision/navigation, and uses source-authored meters.
+
+| Path | Description | Source/creator | License or permission | Modifications | Verification |
+| --- | --- | --- | --- | --- | --- |
+| `tools/blender/build_salmon_facility_foundry.py` | Deterministic grandstand, shed, dewatering works and impound presentation builder | Project-owned original Blender 5.2/Python source, updated 2026-11-17 | Project-original | Presentation-only with the original municipal palette | SHA-256 `c992c8ef059264b799de285a4e47f71e6ab5c38e43f7a343479f730c9a12b75c`. See WCB-SC1 ledger for candidate evidence. |
+| `assets/source/blender/salmon_creek_facility_foundry.blend` | 679 individually editable facility objects with mesh UVs and live bevels | Project-owned original Blender 5.2/Python source, updated 2026-11-17 | Project-original | Presentation-only with the original municipal palette | SHA-256 `55f4344b6f2d1a34f38ecb73a80746d043417a5312dc0c47f36c94cc6f5ff658`. See WCB-SC1 ledger for candidate evidence. |
+| `assets/models/environment/salmon_creek_facility_foundry.glb` | Runtime kit with 22,380 triangles in eight single-surface batches | Project-owned original Blender 5.2/Python source, updated 2026-11-17 | Project-original | Presentation-only with eight original materials and no embedded textures or UV0 | SHA-256 `b778138ed54761fdc14049a69a09e9a5a427e540706bb95a569be83e052f4976`. See WCB-SC1 ledger for candidate evidence. |
+| `tools/blender/build_salmon_walker_atlas.py` | Deterministic original Walker model, fixed-camera renderer and atlas packer | Project-owned deterministic Blender/Python source, updated 2026-11-17 | Project-original | Presentation-only; original municipal salmon/cream/ochre palette | SHA-256 `b2d061b129ecbbc585d7e9feb8233b15d0440ad5827620defae342577b1b842b`; runtime acceptance recorded in WCB-SC1 log |
+| `assets/source/blender/salmon_creek_walker.blend` | Editable original municipal Walker source with articulated legs, grilles, hose and hazard armor | Project-owned deterministic Blender/Python source, updated 2026-11-17 | Project-original | Presentation-only; original municipal salmon/cream/ochre palette | SHA-256 `4b7a09c57a25ea8847ad9ac9478060847f2631d27edfb09ed03643cfaf45fac6`; runtime acceptance recorded in WCB-SC1 log |
+| `assets/sprites/enemies/atlases/salmon_creek_walker_foundry.png` | 2048×2048 RGBA Walker atlas, 8×8 cells of 256×256, 64 unique frames | Project-owned deterministic Blender/Python source, updated 2026-11-17 | Project-original | Presentation-only; original municipal salmon/cream/ochre palette | SHA-256 `50d1e71da2017dbcf3b275eb9af387fe0afcea9440dadb453d417ec51b8e30a3`; runtime acceptance recorded in WCB-SC1 log |
+| `assets/sprites/enemies/atlases/salmon_creek_walker_foundry.json` | Measured per-cell bounds, camera, renderer, direction/scale and hash provenance | Project-owned deterministic Blender/Python source, updated 2026-11-17 | Project-original | Presentation-only; original municipal salmon/cream/ochre palette | SHA-256 `3021a0a8cb9cb91c52835b4e6ac1f6f29f4ccf38dd156a38d529111aef4048a7`; runtime acceptance recorded in WCB-SC1 log |
+
+The lab transfer disconnect uses original Godot primitive geometry and three project-authored materials, defined in `scripts/level/salmon_lab_transfer_relay.gd` (SHA-256 `3f76e019dde5f669f0bcc26d5c7761589a45f4bbfcdb2c343ec9e23025dbe629`). It adds no imported media, external references, lights, or collision.
+
+Walker scale: fixed 256×256 cells, front idle opaque height 214 px, living feet baseline 235 px exclusive, intended height 4.6 m, pixel size 4.6/214 = 0.021495327102803736 and center height 2.3 m. Directions: front, front-left, left, back-left, back, back-right, right, front-right. Three directional rows are idle, gait A, gait B. The five additional directional rows are telegraph, attack, stagger, milestone and death. The profile maps the charge brace and other reactions to those poses. See the adjacent JSON for frame indices. Atlas import is lossless, linear mipmapped, alpha discard.
+
+New material-family bindings: `laboratory_panels` → existing Salmon Creek lab_panels; `painted_municipal_metal` and `walker_arena_metal` → existing arena_plating; `damp_timber` → existing Rain City wet-wood albedo; `utility_concrete`, `tunnel_masonry` and `wet_turf` → existing Salmon Creek concrete/turf; `field_paint` → existing opening-foundry field markings. Eight facility materials consolidate cedar, fir, oxidized steel, dark recess, bone enamel, safety amber, practical light and instrument screen. Existing source texture provenance remains authoritative. Older generated enemy atlases are retained for rollback; historical pass statements above do not establish measured opaque-frame scale. The old Walker atlas is no longer bound by its production profile.
+
+
+### November 17 pursuit, switch and reload pass
+
+| Source or runtime asset | Use in Salmon Creek | Provenance | SHA-256 |
+| --- | --- | --- | --- |
+| `assets/source/blender/salmon_impound_props.blend` | Editable Golden Ball and municipal impound drone geometry and materials | Project-original, authored locally | `21de55656b30a0584c93db21285f6a0baf0966c621c88c19809388623c81a279` |
+| `tools/blender/build_salmon_impound_props.py` | Blender builder for the felt ball, ivory seam, ducted rotors and jaws | Project-original, authored locally | `f1a2e5fb8d88214c3f24848ed1ff0e1d9b78fc60fbd69b5daadb6e0bcbf4e9ed` |
+| `assets/models/props/salmon_impound_drone.glb` | Field theft drone, visual only | Project-original, authored locally | `32dbc52cbab587b6a6812ba131e208bcd7eb8bdd6af5e1d91b610841ca02c1b8` |
+| `assets/models/props/salmon_golden_ball.glb` | Golden Ball shared by the opening and claim | Project-original, authored locally | `a970bcee75a1357465271ad01c1b074065951bf1d12196ef2db0b2883315fb75` |
+| `assets/audio/source/build_salmon_facility_audio.py` | Editable Python synthesis for the relay and Walker warning | Project-original, authored locally | `c228f7f9cb615b82cd6a40a917e872b55235a6d1a84b030b8b61da7750d024e9` |
+| `assets/audio/ambience/salmon_shed.wav` | Blue Hour roof rain and motor hum | Project-original, bluehour_foley.py | `9237c19ccac98f844a13a8784cc52db108c15d1c635660a4c05a69bbc757e456` |
+| `assets/audio/set_pieces/salmon_facility/relay.wav` | Original double-contact relay and motor sound | Project-original, authored locally | `eaeb80382e6a8794cd21dbbe4dea9468abe18a07d296ef240ee3596426929918` |
+| `scenes/weapons/pawstol.tscn` | Editable magazine body and shoe, with the existing gunmetal and brass materials | Project-original, authored locally | `3e9a846dd9344c80e1d0041c3e5c1a41d804e89514de8808ab491d262e00d44d` |
+| `assets/audio/set_pieces/salmon_facility/walker_windup.wav` | Rising mechanical warning emitted when the Walker begins its wind-up | Project-original harmonic synthesis, same facility audio source | `4502603bd6dc7daa71e77f19e627c166e4dab273d243622bc26074bcdb30cac3` |
+
+### November 17 Salmon Creek watershed
+
+The original three-depth foothill and fir silhouettes use a single vertex-colored mesh around the sports complex. The distant ridges use the storm palette from the art bible and contain no collision, textures, or light sources. The Blender builder stores an editable mesh and exports the same mesh to Godot.
+
+| Source or runtime asset | Project-original contribution | SHA-256 |
+| --- | --- | --- |
+| `tools/blender/build_salmon_creek_ridgeline.py` | Editable profiles, summit placement, seeded fir crowns and pigments | `299208df62844333b584780e4df46ee3d7ef645f1cb043aec422925c2f4ae0de` |
+| `assets/source/blender/salmon_creek_ridgeline.blend` | Editable vertex-colored watershed | `8fd821c3b3160e72aba1367cfba8ff0487ac54b657b1dd8133011e70e1133e43` |
+| `assets/models/environment/salmon_creek_ridgeline.glb` | Single-surface environment model | `61887acdce868842d1167581505fab071c75f43bec10305fe7544dc0f93a47ea` |
+| `resources/level/salmon_ridgeline_finish.tres` | Unlit vertex-color finish, authored for the Compatibility renderer | `abca32ceaf6966d11c3d4a6afa46383dbf731bf353d7e2d7f1713e75d5423507` |
+
+### November 17 arena recovery mechanism
+
+All components were authored locally for Salmon Creek. The static deck and animated blades add no gameplay collision. The original mono recording is synthesized from the listed source.
+
+| Source or runtime asset | Purpose | SHA-256 |
+| --- | --- | --- |
+| `tools/blender/build_salmon_recovery_iris.py` | Blender 5.2 builder for the cast deck, brass indices and three movable sectors | `8a3cebe1a5f82a18cb496ebc4ad0f2c993e9de52dc7f674f84fb806a1e207dc6` |
+| `assets/source/blender/salmon_recovery_iris.blend` | Editable deck and three separately named blades with original materials | `5c76cd46b1342a159a6c35b449b96560dbaad52521ff626f0e69e64d4eb72dbe` |
+| `assets/models/set_pieces/salmon_recovery_iris.glb` | Four imported mesh objects under the Golden Ball in the Walker arena | `774c03a5a47170eb411c09a8722d660644aca185a5ce2825104f4f56eacb63c8` |
+| `assets/audio/source/build_salmon_iris_sound.py` | Deterministic synthesis source for the worm gear, catches and settling ring | `306e5db313adce5687cc8e97813bf7ef0901aa1a15ab2079c488e5243561dfe7` |
+| `assets/audio/set_pieces/salmon_facility/recovery_iris.wav` | Mono, 44.1 kHz spatial release cue | `cadf325a98f3e5bc6e1da3b2ae9d3ecd2eb4b3ca5e0217d70dde8e5918113637` |
+
+## WCB-SC1 • Raincheck • local.6
+
+The table below covers original work for Louis Lehmann's private Cobie Nukem project. The repository license applies. Codex authored the geometry, rigs, vector lettering, panoramas, shaders and synthesized music for this project. The meshes, insignia and lettering use original shapes. The theme uses no recorded samples. No external models, typefaces, game art, protected characters, branded props or recordings were added. The source review and heuristic scan do not establish legal clearance for commercial use.
+
+The atlas sidecars record the editable scene, rig, still camera, render settings, eight state rows, measured bounds per frame and generation hashes. All three have 192 px square cells, eight rows, trilinear mipmaps and 8 directions from front through front left, left, back left, back, back right, right and front right. A profile sets world metres per pixel to intended height divided by opaque height. Distant actors retain all directions at 4 poses per second. The 4 by 2 sheets remain available for compatibility tests.
+
+| Actor | Opaque px | Feet baseline px | Height m | Profile |
+| --- | ---: | ---: | ---: | --- |
+| Leash Enforcement Drone | 104 | 148 | 1.16 | `resources/enemies/leash_enforcement_drone_foundry.tres` |
+| Squirrel Trooper | 128 | 160 | 0.92 | `resources/enemies/squirrel_trooper_foundry.tres` |
+| Mutant Groundskeeper | 144 | 168 | 1.85 | `resources/enemies/mutant_groundskeeper_foundry.tres` |
+
+Model scale is one metre per Blender unit. Original modules remain editable in the matching blend files. Exported surfaces use linear vertex paint and separate warm and cool emissive materials. The two facility batches share the gameplay world's origin. Ten moving parts keep their authored local pivots. The four smaller landmarks use 4,272 triangles total, with one to three surfaces per model. The supply rack has 4,304 triangles across twelve individual meshes. Runtime selects a single mesh per pickup, with a 48 m visibility limit. All new models are presentation only, shadow casting off. Existing bodies, navigation, pickup radii and gate events remain authoritative.
+
+Run each Blender generator with factory startup and disabled autoexec. Supply an output directory after the argument separator, using the script header for the named options. The appeals, supplies and landmarks generators import the adjacent facility builder. The vector generators emit the files beside their sources. Copy the finished SVGs into the brand directory. The original 128 BPM G minor theme has twelve bars, 32 kHz stereo PCM16 and a forward loop over frames [0, 720000). The menu keeps one voice on the Music bus through selection and fades it on mission entry. The new Compatibility shaders draw the storm front, stars and blue planet procedurally.
+
+| Source or runtime path | Method | SHA-256 |
+| --- | --- | --- |
+| `assets/audio/music/mud_on_the_seats.wav` | Stereo PCM · build_mud_on_the_seats.py | `725a22574b103a4954e0b32fd6bdd50c87dadc7b22709974ca14c37ee140fafb` |
+| `assets/audio/source/build_mud_on_the_seats.py` | Editable generator · Python 3 and NumPy | `25ee519c3892560b08ba72a0e23c3655a222904ddd9ff8cd4806182aac503708` |
+| `assets/brand/cobie_storm_run.svg` | Editable SVG · build_storm_run.py | `aef1de3762a3ba4d6224b0a79debfd2020becfc97c865e9a9d347a4dd11ac6b3` |
+| `assets/brand/panorama_0.svg` | Editable SVG · build_panoramas.py | `99e479e67cb8b45c68db407d708478c67481300785654cb5d62b2ff759527bf6` |
+| `assets/brand/panorama_1.svg` | Editable SVG · build_panoramas.py | `bad411bb0c1e27cafb5afdcd4e3c73b0f575716f13fc83eb64edd99581d120b5` |
+| `assets/brand/panorama_2.svg` | Editable SVG · build_panoramas.py | `1dd029a401c1f4a6853c200183f7f3996982f9f05720698046be918a54a75449` |
+| `assets/brand/panorama_3.svg` | Editable SVG · build_panoramas.py | `f61cff7489a2722a09d63ef9d50b221d8a3ce132cac7defe2e4d1b8810349c0b` |
+| `assets/brand/panorama_4.svg` | Editable SVG · build_panoramas.py | `3b4fa12e7e7063bfff3c6397fbaee88629faf83edf76fa117f5409335309beb8` |
+| `assets/materials/moon/home_planet.gdshader` | Godot 4.7 sky or spatial shader | `8ab9d90b24f1e8cdc4d3046d2cb8be1bed7d7e0a72ca8e97b3fd34524d970c49` |
+| `assets/materials/moon/home_planet.gdshader.uid` | Godot 4.7 shader identity | `820d841d713f01133d033c41e7e5ada3e6f8e73b87a65a2bf2f496ee525c91ff` |
+| `assets/materials/moon/orbit.gdshader` | Godot 4.7 sky or spatial shader | `7a0e972df5a0aff70812810634235e9a52e5c2370ba325823d1f3bac3ce9ca42` |
+| `assets/materials/moon/orbit.gdshader.uid` | Godot 4.7 shader identity | `2d8537f0351f4444dc970ed8ea4e3066a8c1f1dd2507db76a62b88c62d1c24aa` |
+| `assets/materials/salmon_creek/incoming_front.gdshader` | Godot 4.7 sky or spatial shader | `855c29424a7656656500069edc21d96e61063a3514baf0cbe2a19a0cbf0bc791` |
+| `assets/materials/salmon_creek/incoming_front.gdshader.uid` | Godot 4.7 shader identity | `a27c92dcf42892c40e9f676ecc10ac1e1a69614d8ab10ab759e3f281218a229f` |
+| `assets/models/environment/raincheck_boardwalk.glb` | Blender 5.2 LTS · build_raincheck_landmarks.py | `a7e21c7a0b9b4137e18f3e3eac322007c105f97cd538483fa77c1fcd7e0af0b9` |
+| `assets/models/environment/raincheck_chair.glb` | Blender 5.2 LTS · build_raincheck_landmarks.py | `4666804c6b8d887b5e5b30da1515d726610db3c850342ebff5fcbb1504ee14e0` |
+| `assets/models/environment/raincheck_ferry.glb` | Blender 5.2 LTS · build_raincheck_landmarks.py | `635f4e627238b55a5262e5e91e6289afd55ece170c20cc6978c8782c3a0d6a13` |
+| `assets/models/environment/raincheck_relay.glb` | Blender 5.2 LTS · build_raincheck_landmarks.py | `e3a4925e91ea3912440a2a40400a541ccd41814076ef6370569007b02235ac1e` |
+| `assets/models/environment/salmon_raincheck_appeals.glb` | Blender 5.2 LTS · build_salmon_raincheck_appeals.py | `8421d1c5a6e915c768995781d4b6cc161cf31f7cb1115d83ea8735af88ab84bc` |
+| `assets/models/environment/salmon_raincheck_facility.glb` | Blender 5.2 LTS · build_salmon_raincheck_facility.py | `97a93b7bcdd2d9c442bbb64fd63ed0d4cc28e03d3a070e75f07695ade06b44b3` |
+| `assets/models/props/raincheck_supplies.glb` | Blender 5.2 LTS · build_raincheck_supplies.py | `af0e6a82f2b87c5b9111cac925bed7fcc315ae49335eb6d317762c39fa43f075` |
+| `assets/source/blender/raincheck_boardwalk.blend` | Blender 5.2 LTS · build_raincheck_landmarks.py | `4716bdb26fda87241a1794cfb5b278cc94423e234372ff3f909e2ceeb707dc88` |
+| `assets/source/blender/raincheck_chair.blend` | Blender 5.2 LTS · build_raincheck_landmarks.py | `eb6045ff051e20397f8040ec73aa74e12943b0cee1414ed2ea114c8f1d03654d` |
+| `assets/source/blender/raincheck_ferry.blend` | Blender 5.2 LTS · build_raincheck_landmarks.py | `73ff38f8e98a80964914226aad57ab248af9f4542a4c12985075bf2891a83e35` |
+| `assets/source/blender/raincheck_relay.blend` | Blender 5.2 LTS · build_raincheck_landmarks.py | `6b5f394a20ea569e0a5aa38355f6e6b58e4b44c6204ce5a9244c04df4eec8914` |
+| `assets/source/blender/raincheck_supplies.blend` | Blender 5.2 LTS · build_raincheck_supplies.py | `54e72ec85c707c02cac20fec9a760b4102a8d672e251d0239dfe9d40a4f759ac` |
+| `assets/source/blender/salmon_creek_groundskeeper.blend` | Blender 5.2 LTS · build_salmon_groundskeeper_atlas.py | `54a55ddc8ebc99d631e6984af08397a680d15d6a8d0eff2b19a228f8babe65ff` |
+| `assets/source/blender/salmon_creek_leash_drone.blend` | Blender 5.2 LTS · build_salmon_leash_drone_atlas.py | `677a706e4a95bf74b7c5729dc62a1a6882650e70417f62b5d7df8f8c61515ba6` |
+| `assets/source/blender/salmon_creek_squirrel.blend` | Blender 5.2 LTS · build_salmon_squirrel_atlas.py | `d6f64c9d72a07e44fbb1b6fb132b9bfb4b6005bbb466e3f2a94882596d60c6ff` |
+| `assets/source/blender/salmon_raincheck_appeals.blend` | Blender 5.2 LTS · build_salmon_raincheck_appeals.py | `4ed6583ca203c80f39d89cf6f2dc46cd3c1f988793b7ad0e5f790021d59968b4` |
+| `assets/source/blender/salmon_raincheck_facility.blend` | Blender 5.2 LTS · build_salmon_raincheck_facility.py | `545b046fb598d4c103fc4e47f348200a61a532d2f224bff5c0570f26861291d5` |
+| `assets/sprites/enemies/atlases/salmon_creek_groundskeeper_foundry.json` | Blender 5.2 LTS · build_salmon_groundskeeper_atlas.py | `f8e9a3443086be85fff7723238208d1713368e3b64ab9d501e5c9594ea584568` |
+| `assets/sprites/enemies/atlases/salmon_creek_groundskeeper_foundry.png` | Blender 5.2 LTS · build_salmon_groundskeeper_atlas.py | `129d7128a0abc934813773e067d79ce91a6bfa442c7aa013c9290aa672f5b1f7` |
+| `assets/sprites/enemies/atlases/salmon_creek_leash_drone_foundry.json` | Blender 5.2 LTS · build_salmon_leash_drone_atlas.py | `33a3f5967f07fd75c0f3e3a3bfb41698f3da2ec4ffc797e00d6e30308839c91e` |
+| `assets/sprites/enemies/atlases/salmon_creek_leash_drone_foundry.png` | Blender 5.2 LTS · build_salmon_leash_drone_atlas.py | `8936e4874314cf4c2d4dc19b0acc476f9586a3ab43371bbfd6ff5ad7da948282` |
+| `assets/sprites/enemies/atlases/salmon_creek_squirrel_foundry.json` | Blender 5.2 LTS · build_salmon_squirrel_atlas.py | `d76adb870896bf16953aaf6294cc61400513b15c8390703a7e68aea97250d2df` |
+| `assets/sprites/enemies/atlases/salmon_creek_squirrel_foundry.png` | Blender 5.2 LTS · build_salmon_squirrel_atlas.py | `ec2fc5549f769a934902a6cf63047146d1c07641e2213808ee6472ec7585965f` |
+| `tools/art/build_panoramas.py` | Editable generator · Python 3 | `973b65f42c7d1d3623ab0fb8469838e1a2da7737263776c43ccf6b16ef8a5a7f` |
+| `tools/art/build_storm_run.py` | Editable generator · Python 3 | `b4239dc537d24c0761c86f3c2b1abc65a5311750b8384cfa978f96056753ed4d` |
+| `tools/blender/build_raincheck_landmarks.py` | Editable generator · Python 3 with bpy | `e672b38c0936f31b975b2286e3163c115337aee3ba7479ada91692f9a5a13b4f` |
+| `tools/blender/build_raincheck_supplies.py` | Editable generator · Python 3 with bpy | `207145d6ec2dbdbac70b078442f319c8c808ba61214a7fb7271dc478daf380b4` |
+| `tools/blender/build_salmon_groundskeeper_atlas.py` | Editable generator · Python 3 with bpy | `3461c32f57c94762ad9e311882a3a85a50725bc8ae46f0ad5374cf8f88fee182` |
+| `tools/blender/build_salmon_leash_drone_atlas.py` | Editable generator · Python 3 with bpy | `1944362f8fb77f911ed2b711a33d3102b0542de023bbc7d2bcfbb88dfb5c2956` |
+| `tools/blender/build_salmon_raincheck_appeals.py` | Editable generator · Python 3 with bpy | `7273fe149f5e8ac353b7a92d816c2c426b25e958018c1851c08e6f8ed9ad78e7` |
+| `tools/blender/build_salmon_raincheck_facility.py` | Editable generator · Python 3 with bpy | `a6a418991daec2332f6c194847e3914d4a31fb67812452193bdf214c062f0b97` |
+| `tools/blender/build_salmon_squirrel_atlas.py` | Editable generator · Python 3 with bpy | `501db06cf9972f019eefbefac66ef3500f437a9f26bb071a09d5eb255da1a451` |
+| `tools/blender/build_raincheck_interactions.py` | Blender 5.2 LTS · build_raincheck_interactions.py | `5a78dca58f86aa8c71e11641aeafdefee5f93e87fc6fc8add1caff1d03ef5099` |
+| `assets/models/props/raincheck_interactions.glb` | Blender 5.2 LTS · build_raincheck_interactions.py | `b9c5f59c655c9c0e81a693fae301721efb93c0201bd578ad54e98e17316fb19a` |
+| `assets/source/blender/raincheck_interactions.blend` | Blender 5.2 LTS · build_raincheck_interactions.py | `8155849163e1643145f5a98de967d523b33e85e30ee78774353ba607d4002756` |
+
+The additional Parks inventory contains four original 1 m envelopes with 3,270 triangles in total. Scale the selected surface by the existing interaction dimensions. All transforms and collision remain in the interaction catalog. The source, authorship and permissions above apply.
+
+## WCB-SC1 • Afterlight • local.7
+
+All rows below are original Cobie Nukem assets or edits to the project's own work. Private use under the existing project terms. No external media, copied levels, extra fonts or third-party textures. Hashes identify this revision and supersede earlier values for the same path. Godot import metadata is derived. Preserve older atlases and the compatibility fixtures separately.
+
+The art brief is in [sc1-afterlight.md](art-briefs/sc1-afterlight.md). With Blender 5.2 LTS, the shared Part and palette code from build_salmon_raincheck_facility.py builds 23 separate editable sources. Their game exports total 61 surfaces and 101,684 triangles across all five missions, including the alternate characters. This is the library total. Geometry at each camera is culled and instanced. The independent hound recipe uses the Groundskeeper camera and atlas helpers for 64 original Cycles views. The JSON stores pose extents and source and atlas digests. Each cell is 192 px with a 156 px paw baseline and a nominal 112 px standing silhouette.
+
+Six editable .ptex graphs define the source palette, repeat and surface parameters. The Python recipe constructs the final 1024-square map pairs, including physical pattern, bevels and wear. Color is sRGB, relief uses RG slope and B roughness. Run the generator without --graphs to preserve edited inputs. The independent sky and foliage recipe paints a 4096 × 1024 squall and two fir silhouettes. The lamp quads share one depth-tested draw. Changes to lighting and viewpoint response use the existing Compatibility renderer.
+
+| Asset or recipe | Process | SHA-256 |
+| --- | --- | --- |
+| `assets/materials/salmon_creek/afterlight.gdshader` | Godot 4.7 · Compatibility shader | `031a3f490b08059fd0fc23c8892828c251f3db451ffef7ab2496162679ff2bdc` |
+| `assets/materials/salmon_creek/afterlight.gdshader.uid` | Godot 4.7 · shader identity | `556d20abb8ae6501645f727dc097d2f8c2d2a05ce3e7528411d67c5797323cb3` |
+| `assets/materials/salmon_creek/championship.gdshader` | Godot 4.7 · Compatibility shader | `6fd96efa08f8212cf46e9d27092563578cae8170a157340d7dc22ab63bedb9f5` |
+| `assets/materials/salmon_creek/championship.gdshader.uid` | Godot 4.7 · shader identity | `6f83c36de45450d0a7f5efa93073ce14598d14f5cf55fc088e710271243da3ae` |
+| `assets/materials/salmon_creek/estuary.gdshader` | Godot 4.7 · Compatibility shader | `0fb555bbf1142d4fefb4e298ba1a7dabf6513bfb4153b85d4119e082b09b680a` |
+| `assets/materials/salmon_creek/estuary.gdshader.uid` | Godot 4.7 · shader identity | `7c11513f32ead0118704d9700004a3ddda099bff70c0cded6056e844df6ac8b0` |
+| `assets/materials/salmon_creek/evergreen.gdshader` | Godot 4.7 · Compatibility shader | `1a2eb11b5440e3e49ecbc560212778f545f062185e04c9e4197b6c37fb66da88` |
+| `assets/materials/salmon_creek/evergreen.gdshader.uid` | Godot 4.7 · shader identity | `270bd923845d322599dba9fce1d3a2c4658617947fe2d95e87ce9d537161fe58` |
+| `assets/materials/salmon_creek/field_rain.gdshader` | Godot 4.7 · Compatibility shader | `3545910912b4dcde158f84f2e7953481f9743d8aeaf10133e0f542c7588ef568` |
+| `assets/materials/salmon_creek/field_rain.tres` | Godot 4.7 · surface binding | `88e0c3e52a69365e551277e0474dc1a3ab4bf16eff5fd3e23d2be16225d732ef` |
+| `assets/materials/salmon_creek/incoming_front.gdshader` | Godot 4.7 · Compatibility shader | `c53d2d84e9e6c04436de99741ca3f8af31cef6638010b31c96020d2eb529771b` |
+| `assets/materials/salmon_creek/practical.gdshader` | Godot 4.7 · Compatibility shader | `67f818458b40e7943440261d5abbde281ba591ea74f860e68c8d12cb62d34c40` |
+| `assets/materials/salmon_creek/practical.gdshader.uid` | Godot 4.7 · shader identity | `8e6c2cdb4dbafe2402c8a2f80b28fde662c3417689f999a9138490dd6e43a9a0` |
+| `assets/materials/salmon_creek/travel.gdshader` | Godot 4.7 · Compatibility shader | `dca824cebbe34a935b5ce7525889c8db3102f91939a5e108f23b47c384f8b104` |
+| `assets/materials/salmon_creek/travel.gdshader.uid` | Godot 4.7 · shader identity | `113361f76fada5c29d724c15db77f7e49eb246e9c4416db4f3d41ae0719faecb` |
+| `assets/models/environment/afterlight_bulkhead.glb` | Blender 5.2 LTS · build_afterlight.py / bulkhead | `c795927c13d59483b50598dc235767181805067e18af2bc7def9f4e9cda1cd94` |
+| `assets/models/environment/afterlight_coast.glb` | Blender 5.2 LTS · build_afterlight.py / coast | `d9b8fc2bd18b25a1bf871f0fce2cf7faf62f2642b3f4b341eb7dd09ba7912802` |
+| `assets/models/environment/afterlight_contact.glb` | Blender 5.2 LTS · build_afterlight.py / contact | `81c740726ba0aa19d98147fecac9c6dc5a6029972ff4c443e0556645bcc6ab86` |
+| `assets/models/environment/afterlight_cowl.glb` | Blender 5.2 LTS · build_afterlight.py / cowl | `5dcfb74602c35d588c86ba8fb25ec6b71c90e7231a9742efc1ed2c9b80b11742` |
+| `assets/models/environment/afterlight_cycle.glb` | Blender 5.2 LTS · build_afterlight.py / cycle | `de2ac7e49d1fdeb014e498452e26a551ca8ccbc8be3250d202ff4b63533804f7` |
+| `assets/models/environment/afterlight_docket.glb` | Blender 5.2 LTS · build_afterlight.py / docket | `8842116c01a6349d413044e46e29d2f12f8d6db58de0f22841cd9c8d3d0a2268` |
+| `assets/models/environment/afterlight_forepaw.glb` | Blender 5.2 LTS · build_afterlight.py / forepaw | `bf6cc419ebd52381494a7ca98640933b8a8a7fcc69b452e3a785737c54a7607a` |
+| `assets/models/environment/afterlight_hearing.glb` | Blender 5.2 LTS · build_afterlight.py / hearing | `914a9a443e2bb5b03377d657a9da42cfcb1cc3513db2b76133bcb277ba431bb7` |
+| `assets/models/environment/afterlight_highland.glb` | Blender 5.2 LTS · build_afterlight.py / highland | `58bb4bad8dfdca11cf4fe02a3979214d13ef26cab03c82878a877e1c98a93d30` |
+| `assets/models/environment/afterlight_lunar.glb` | Blender 5.2 LTS · build_afterlight.py / lunar | `1f6833ad92fda32772978d3a526334849394f1ce20571e4d5b245651dec2a35a` |
+| `assets/models/environment/afterlight_notice.glb` | Blender 5.2 LTS · build_afterlight.py / notice | `53d3d96d37fdc66c4c8c6f5f1bb50bb8618dd7370e2c2f00f31b466657fc21ff` |
+| `assets/models/environment/afterlight_oceanfront.glb` | Blender 5.2 LTS · build_afterlight.py / oceanfront | `716c2a004732e26f0607214beb2b9f26cdaa8b840698a94d9af94b90c725a016` |
+| `assets/models/environment/afterlight_orb.glb` | Blender 5.2 LTS · build_afterlight.py / orb | `43be6175136aebde4cff8f92f029fbb6d7f6b48fc4e36328537eaf606fbcc8a2` |
+| `assets/models/environment/afterlight_orbit.glb` | Blender 5.2 LTS · build_afterlight.py / orbit | `d2de0ecd4d2bed373fec7ced5d83b8aeb4f260b8ae53995bf110d8dbb1750b21` |
+| `assets/models/environment/afterlight_parcel.glb` | Blender 5.2 LTS · build_afterlight.py / parcel | `400bef195227a811f36c005ec7ee72bb8d305bdde7b424080890527d1c89115f` |
+| `assets/models/environment/afterlight_park.glb` | Blender 5.2 LTS · build_afterlight.py / park | `2d3a5fca94227f5d8e0c21279ce5b1548f2af7fff709e0e55e572634b5a604f9` |
+| `assets/models/environment/afterlight_pelican.glb` | Blender 5.2 LTS · build_afterlight.py / pelican | `e0ae36f7a448e18b1b47e47b61d1bd5c91e7a9201123ddd866c3f742151089df` |
+| `assets/models/environment/afterlight_port.glb` | Blender 5.2 LTS · build_afterlight.py / port | `80c79117d1f4718bcc5ae94ebfedd88f438aa8ff156c83719d6ab83b1bee2157` |
+| `assets/models/environment/afterlight_powdercat.glb` | Blender 5.2 LTS · build_afterlight.py / powdercat | `1a6c903f916f184f4bcdac631a6ed5afa8a0c5f06fe06659cb3195c61218e04d` |
+| `assets/models/environment/afterlight_pressure.glb` | Blender 5.2 LTS · build_afterlight.py / pressure | `bf3d89ac8fe018d0ac4995dbd6cd1917ea8def3f54224bedf33ea5fa60a615f2` |
+| `assets/models/environment/afterlight_railing.glb` | Blender 5.2 LTS · build_afterlight.py / railing | `8ae59a70a80d5f6f388cddb05e6dfda782b76d2f6f13e5b598ec133bf2e47a51` |
+| `assets/models/environment/afterlight_seabird.glb` | Blender 5.2 LTS · build_afterlight.py / seabird | `28b0267a0eeeeb3e401c825e6126cbc82b81d3927595b1f527c7baf2f9ed257d` |
+| `assets/models/environment/afterlight_tug.glb` | Blender 5.2 LTS · build_afterlight.py / tug | `156a65e85b5fa5a2892fc0cdef97dad652fd20c7817afbb11d88199e644e9969` |
+| `assets/source/blender/afterlight_bulkhead.blend` | Blender 5.2 LTS · build_afterlight.py / bulkhead | `ccf91da721794c3b693d94b2d924903b05b97fd08ed0b57b7b341a1882d5cce3` |
+| `assets/source/blender/afterlight_coast.blend` | Blender 5.2 LTS · build_afterlight.py / coast | `3a975c901f6f2cf0b7da527cb451637b594977a48531b799fa5b1665599e1a8d` |
+| `assets/source/blender/afterlight_contact.blend` | Blender 5.2 LTS · build_afterlight.py / contact | `e3532aa25431eff5894e1b368a1304e7b1cf46f4215a1f05d36ffe243788a8bd` |
+| `assets/source/blender/afterlight_cowl.blend` | Blender 5.2 LTS · build_afterlight.py / cowl | `562bc6c2de81b55dc05c94ca3b09e939d3a04fb1ecce75c0dc4115f43030adcd` |
+| `assets/source/blender/afterlight_cycle.blend` | Blender 5.2 LTS · build_afterlight.py / cycle | `23194aba4998640aba4b8370a63b2ef4820140aac029d5fe47d65527d825dfe8` |
+| `assets/source/blender/afterlight_docket.blend` | Blender 5.2 LTS · build_afterlight.py / docket | `09fd9a33e7f4382c8d63faa2ef8e7479a85aa3ddda0041165254fed86b728f96` |
+| `assets/source/blender/afterlight_forepaw.blend` | Blender 5.2 LTS · build_afterlight.py / forepaw | `858a95e201da7899245042be43a831036259c142527fdf73998c4eba69836743` |
+| `assets/source/blender/afterlight_hearing.blend` | Blender 5.2 LTS · build_afterlight.py / hearing | `32a30c2fa9fef16be7906adc4111349ca6c4a7dd2232c2c06fb211f6d07ca7c2` |
+| `assets/source/blender/afterlight_highland.blend` | Blender 5.2 LTS · build_afterlight.py / highland | `f94d8bbf233c4f4020c1de2fd88f71d71f69ee5f1abe294efbc2c859e39e0d47` |
+| `assets/source/blender/afterlight_hound.blend` | Cycles · build_afterlight_hound.py · 40 samples per view | `935498280bab779ec7f325a0ddee2690089bdd6dc1a44d69c0072d0540f93b1b` |
+| `assets/source/blender/afterlight_lunar.blend` | Blender 5.2 LTS · build_afterlight.py / lunar | `46c9c268ef76786cb5affdf74a5f5c2c20971a5c12e2bd3497ee796952cd230d` |
+| `assets/source/blender/afterlight_notice.blend` | Blender 5.2 LTS · build_afterlight.py / notice | `e2bd5e4bfc2fb4b542c31e474c3413db385d171fb7fffffc18d1814f9bc3962a` |
+| `assets/source/blender/afterlight_oceanfront.blend` | Blender 5.2 LTS · build_afterlight.py / oceanfront | `d2b948a0314a47057240e265e8b2d651c693c3fa63ded40b332f269f32dab9ac` |
+| `assets/source/blender/afterlight_orb.blend` | Blender 5.2 LTS · build_afterlight.py / orb | `7c01cf2cc7dfc952896ec0652abe26f9637f90b8ae4b68a1844c23f944187bcc` |
+| `assets/source/blender/afterlight_orbit.blend` | Blender 5.2 LTS · build_afterlight.py / orbit | `f77958b018c557d2e9ffd01955b8005ed8f381e6671ceda8be8e4793394da42f` |
+| `assets/source/blender/afterlight_parcel.blend` | Blender 5.2 LTS · build_afterlight.py / parcel | `53066b8d4253a814872904fd4607973c5694814983deeb5da657efea84f60927` |
+| `assets/source/blender/afterlight_park.blend` | Blender 5.2 LTS · build_afterlight.py / park | `6ba3f93477820a9e950b669918738c77f98c8646a5c136c05060c04c4488534e` |
+| `assets/source/blender/afterlight_pelican.blend` | Blender 5.2 LTS · build_afterlight.py / pelican | `ad2cd211e3914808f4795a49dc80a4dd7cb5b0b42773a41bf6c3bed6b81139a6` |
+| `assets/source/blender/afterlight_port.blend` | Blender 5.2 LTS · build_afterlight.py / port | `24912ea5ecfe77d426519d803923a7b6ae01a8f914a9df2f231f6f3e3ff02c48` |
+| `assets/source/blender/afterlight_powdercat.blend` | Blender 5.2 LTS · build_afterlight.py / powdercat | `ada5d5a1297ace9a54472d2b5dd59d8f050ff63d0b876a096120ba948dabb7d6` |
+| `assets/source/blender/afterlight_pressure.blend` | Blender 5.2 LTS · build_afterlight.py / pressure | `245140806eeeea4dfb28b202f71da9acc40da443f5acff60358920c188aa76d9` |
+| `assets/source/blender/afterlight_railing.blend` | Blender 5.2 LTS · build_afterlight.py / railing | `c391edbf0dfc9a3d1c200eb9fd255210ebb604de21d310c3468832152ca480e0` |
+| `assets/source/blender/afterlight_seabird.blend` | Blender 5.2 LTS · build_afterlight.py / seabird | `fb0b8b218ed8614daf3779d7da4029a0c45a04afa8003c1639f71081b2ec4f84` |
+| `assets/source/blender/afterlight_tug.blend` | Blender 5.2 LTS · build_afterlight.py / tug | `e7745a54845e7af9d64712b340387b830f1d33887b46adf79753968ace5df512` |
+| `assets/source/material_maker/afterlight_casework.ptex` | Material Maker 1.7 graph · afterlight.py --graphs | `be248d921ea07cab006ca40bf45aeb8ff2e161ef2269c8ad9416f6bbf4c07196` |
+| `assets/source/material_maker/afterlight_culvert.ptex` | Material Maker 1.7 graph · afterlight.py --graphs | `7ae417b12057d1504b2d55580e57f714d491cca90e0ac2cbfd13a9b0858a322e` |
+| `assets/source/material_maker/afterlight_dugout.ptex` | Material Maker 1.7 graph · afterlight.py --graphs | `4b3b73b297847d488ede733430a9d5b4613ff0849b8f11929fef2c7d9264e0cc` |
+| `assets/source/material_maker/afterlight_parquet.ptex` | Material Maker 1.7 graph · afterlight.py --graphs | `f05e30a9e57f56530405b6bab8c20acfcb141af3017e17d558cf22dd1e01fddd` |
+| `assets/source/material_maker/afterlight_pitch.ptex` | Material Maker 1.7 graph · afterlight.py --graphs | `c427825c9c02a356d1d555ffb091127677eda05b45fb29d8306720fa243bcc77` |
+| `assets/source/material_maker/afterlight_vitreous.ptex` | Material Maker 1.7 graph · afterlight.py --graphs | `9d05c3ae4206d54ec71958b3a34a5d0b444299d20744512e659b21248a718433` |
+| `assets/sprites/enemies/atlases/afterlight_hound.json` | Cycles · build_afterlight_hound.py · 40 samples per view | `7f5376d0f0ad9f2ace46d678c0276f4b24756ed1bfb10ab3fabef1800021f088` |
+| `assets/sprites/enemies/atlases/afterlight_hound.png` | Cycles · build_afterlight_hound.py · 40 samples per view | `ac073f10b94ecce97cbd7c43b8fe956d7ae7f6828441e6867bfbbc138680824e` |
+| `assets/textures/materials/afterlight/casework.png` | Material Maker palette and relief · afterlight.py | `dff7f2c25b8435c680c450f0aa22b140bd96bdfa14d9e710c0c9610ab8b5e695` |
+| `assets/textures/materials/afterlight/casework_surface.png` | Material Maker palette and relief · afterlight.py | `831f5c9fa10324f7a30008f7f5870760dfde72fdf7b5f8c9cb980fe1d076a4b1` |
+| `assets/textures/materials/afterlight/culvert.png` | Material Maker palette and relief · afterlight.py | `08b87a41f13d3810efa44b7d5decb8902e07606225b262a523afd3fe953c9fff` |
+| `assets/textures/materials/afterlight/culvert_surface.png` | Material Maker palette and relief · afterlight.py | `88feca30d5bca9e3249c9a79742cd1e5d1bddc1f1cbb60c840588ce5b63e04cb` |
+| `assets/textures/materials/afterlight/douglas.png` | Original algorithmic painting · afterlight_backdrop.py | `11812c3aad8db4f501937f2773669e4f4fdc3d888533231a43b63e01a94458b7` |
+| `assets/textures/materials/afterlight/dugout.png` | Material Maker palette and relief · afterlight.py | `140c271d807b039756c2e0abe859f98064c07ca19df3ff11340117b016929a76` |
+| `assets/textures/materials/afterlight/dugout_surface.png` | Material Maker palette and relief · afterlight.py | `255fb680b090a4fb51bf22ede701773b8c68fbc65291b9142c0739b648021003` |
+| `assets/textures/materials/afterlight/parquet.png` | Material Maker palette and relief · afterlight.py | `6e7cf57e6ff9939def5b0f44d73c28da6634f1d23012b212f6e22c810b6bffd9` |
+| `assets/textures/materials/afterlight/parquet_surface.png` | Material Maker palette and relief · afterlight.py | `d706b69d51757d6e306eac95bcc9b73827db1a1a64397dc34b4fe1f0fe570199` |
+| `assets/textures/materials/afterlight/pitch.png` | Material Maker palette and relief · afterlight.py | `553fff65dc4893039278acbc84f99342a928ccc96f8bcf12bd9feab6c70af072` |
+| `assets/textures/materials/afterlight/pitch_surface.png` | Material Maker palette and relief · afterlight.py | `eecc68b4ffaee51ccdc3153909a62ec00a98297fd5a512af9dcbbf862c05a478` |
+| `assets/textures/materials/afterlight/squall.png` | Original algorithmic painting · afterlight_backdrop.py | `41679044e8876fb6cf1a06014b77600333e77984d69c29fe2bcc55eed53a7388` |
+| `assets/textures/materials/afterlight/vitreous.png` | Material Maker palette and relief · afterlight.py | `3d5eb2745d04eb783a73c587c179f84cfd35f66476e3b353825021d9dc057dad` |
+| `assets/textures/materials/afterlight/vitreous_surface.png` | Material Maker palette and relief · afterlight.py | `61cd5276de5a6bf6cbf1af62fedc3ea8189389c74976406aa605586a5c8cca0b` |
+| `tools/blender/build_afterlight.py` | Editable generator · Python 3 / bpy 5.2 LTS | `b7846f0f1551d65bd54d80f9eacb7b4b17ef907e8a322e2b56ab6ce812fd73e0` |
+| `tools/blender/build_afterlight_hound.py` | Editable generator · Python 3 / bpy 5.2 LTS | `a4ea5bf0de1127f6e3f65b96109e41bbf372b1c42d44283064c27796a4463243` |
+| `tools/materials/afterlight.py` | Editable generator · Python 3 / NumPy and Pillow | `47daab21ee9b896284742c6f4a6d14d49cd4eff7312046479996b27aa291a2c0` |
+| `tools/materials/afterlight_backdrop.py` | Editable generator · Python 3 / NumPy and Pillow | `6f24d0ffddc0157a3d0e65cac25a0d671624a6793a69c1d54d9953d07109b8ed` |
+
+## Rain City Gauntlet Slice • September 29
+
+| Asset | Purpose | Author | Rights | Use | Verification |
+|---|---|---|---|---|---|
 | `assets/source/blender/rain_city_slice_landmark.blend` | Editable Slice landmark source | Generated by `tools/blender/build_rain_city_slice_landmark.py`, Blender 5.2 LTS, 2026-09-29 | Project-original; no borrowed brand, photography or franchise source | Six opaque batches; no collision/navigation/textures/lights; runtime byte-identical rebuild | SHA-256 `7a110197ce43cb6675d4d49b465468b2b5df814100e7ca019a3537a6bad518ec` |
 | `assets/models/environment/rain_city_slice_landmark.glb` | Presentation-only Slice roof emblem, canopy, bake hood/hearth and asymmetric prep/collection bays | Generated by `tools/blender/build_rain_city_slice_landmark.py`, Blender 5.2 LTS, 2026-09-29 | Project-original; no borrowed brand, photography or franchise source | Six opaque batches; no collision/navigation/textures/lights; runtime byte-identical rebuild | SHA-256 `cbac4184412798fd8553e548d1c812ea2eba5e3677c7531f9764f03e18af706f` |
 
@@ -202,3 +423,268 @@ Every committed visual, audio, font, model, texture, and shader asset must have 
 `scenes/weapons/fetch_projectile.tscn` retains the project-original golden sphere/material trail authored in GDScript/scene source. The resident pool uses CPUParticles3D to avoid the GPU process-shader shutdown lifetime defect, preserving eighteen particles, 0.4-second lifetime, world-space coordinates, mesh/color/emission, zero gravity, 0.1–0.35 velocity and 0.45–1.0 scale. No external assets or franchise references were introduced. Editable source remains the scene and `scripts/combat/fetch_projectile.gd`; rain/snow weather, damage, collision and projectile pool limits are unchanged. Native capture and frame-profile evidence is recorded in the buildout ledger; human visual acceptance remains open.
 
 Gauntlet Slice refinement (2026-09-29): runtime GLB353468bytes,4672triangles, six opaque batches; builder SHA-256 `0428237e213a6d29f2b35922b3982aee96c877cb6d08193dcbd5d95277553d3b`. Two serialized Blender5.2LTS exports are byte-identical. Four-decimal UV precision preserves the spatial projections used by the mission’s textured brick/steel replacements; zero-UV candidates were rejected. The new oven hood receives explicit planar end-face and perimeter side UVs before beveling; a localized runtime regression rejects both collapsed broad front faces, then passes on the corrected GLB. Existing geometry, materials and unrelated UV arrays remain unchanged by this correction. No new textures, material families, lights, collision or navigation. Actual first rendered review rejected the invisible hood and lost shelter warmth. The bounded correction adds baked-orange hood perimeter trim, a recessed chamber/heat floor and partial side warmth; the full steel batch geometry and spatial UVs remain byte-exact. Fresh runtime art/performance and human approval are recorded separately from this provenance contract.
+
+## WCB-SC1 • Blue Hour • 0.12.0-alpha.1
+
+These are original Cobie Nukem project assets. The art brief records the source workflows. Blender sources with absolute workstation paths were rebased and reopened in Blender. Current file digests replace the authoring copies above. All unmodified source retains its existing terms.
+
+| Asset | Source | SHA-256 |
+|---|---|---|
+| `assets/audio/SHA256SUMS.txt` | Project-original | `89982f29e626073cd4e0e0dff438d6f63bcf5d1bf7a8bc3c57bd19f6541c9a8d` |
+| `assets/audio/ambience/moon_crater.wav` | Original score and foley • assets/audio/source/ | `ce8200efe3b18e108dccd9bf3b25cb101ff2f556e24805d0858431f62ca0c9e8` |
+| `assets/audio/ambience/moon_habitat.wav` | Original score and foley • assets/audio/source/ | `44b5616cc9b1aeda9fb443ac8bacf132281fe257f7a81d8cc7bc618387812c4f` |
+| `assets/audio/ambience/moon_pad.wav` | Original score and foley • assets/audio/source/ | `76d71f7c6da96819a0033d716a2950ef1d41e5d80efbee9839f5e7915308994a` |
+| `assets/audio/ambience/moon_relay.wav` | Original score and foley • assets/audio/source/ | `4d836f8b817839fcc44cde379e22c890bf102be625dc32742d017010b377d8bf` |
+| `assets/audio/ambience/mount_hood_forest.wav` | Original score and foley • assets/audio/source/ | `e2926a99eb17edaf6af93092a6df9c8255e6799f37b0392a383a953112da9234` |
+| `assets/audio/ambience/mount_hood_lodge.wav` | Original score and foley • assets/audio/source/ | `f2023cddec987697821e60f3a74db59a5df4eb03ede82547b07e82d2a3cc3d39` |
+| `assets/audio/ambience/mount_hood_summit.wav` | Original score and foley • assets/audio/source/ | `c547758c8c694a05de1e32114ba88783225fd25c6f6ad4add6784a99611df7bc` |
+| `assets/audio/ambience/mount_hood_tunnel.wav` | Original score and foley • assets/audio/source/ | `d7944080d62200e5ab8987907d2a70eb0d9c9f41d0e2ff3cb73ff866d22382e7` |
+| `assets/audio/ambience/salmon_arena.wav` | Original score and foley • assets/audio/source/ | `cc599fa1eafaab3b1b45e1c6e24e0f975d72121fecd2641303e3c73c64085749` |
+| `assets/audio/ambience/salmon_exterior.wav` | Original score and foley • assets/audio/source/ | `3953ce8b0681fb061e24a6881927ce36ade5c0a6f51d97d8321cf23a0f42244e` |
+| `assets/audio/ambience/salmon_lab.wav` | Original score and foley • assets/audio/source/ | `5d35977bf8d5f82482510c327e684193e223a8bea13bb9e7502e89368c4cc5b5` |
+| `assets/audio/ambience/salmon_tunnel.wav` | Original score and foley • assets/audio/source/ | `3feb911a75c1678c8ab9d8355eeceece0f913b2ef6bd1d73a31758d6c44f4710` |
+| `assets/audio/ambience/vancouver_harbour.wav` | Original score and foley • assets/audio/source/ | `838bee8d3bbc0c3f4b42c1feba873f24d74f98b23af48c8838d846f241a7ab87` |
+| `assets/audio/ambience/vancouver_rain.wav` | Original score and foley • assets/audio/source/ | `663ffa9a4ae28913698813bb245c658e3c5efdf0755264c47e16fb82311539a7` |
+| `assets/audio/ambience/vancouver_terminal.wav` | Original score and foley • assets/audio/source/ | `9ed0c57a6224ffc05c9cd892ebacd3f235cba1b8375f70121c4ed8b9d10f1030` |
+| `assets/audio/ambience/ventura_marina.wav` | Original score and foley • assets/audio/source/ | `17928b2c6c516b0c6a25e95ece806417bf43497f540ac8b5b305a07d3a35471f` |
+| `assets/audio/ambience/ventura_pier.wav` | Original score and foley • assets/audio/source/ | `b60469a692d6decf590269153ac1635078fc4433bd8bc37032dae06cf5caa1a3` |
+| `assets/audio/ambience/ventura_platform.wav` | Original score and foley • assets/audio/source/ | `6c0170296d26ae29ac267b47a9ad3400a2de371939a87ddb193453eb960719c8` |
+| `assets/audio/ambience/ventura_tide.wav` | Original score and foley • assets/audio/source/ | `084e56b08a782341baa8df22655f9682afd5130450dc3702199a5f4088d77c64` |
+| `assets/audio/characters/cobie_bark_01.wav` | Original score and foley • assets/audio/source/ | `f8359c99a696e025e05c184dbcfdc352f2239e5d4f189e4baa276f1c66e6a828` |
+| `assets/audio/characters/cobie_bark_02.wav` | Original score and foley • assets/audio/source/ | `5627e142f480b03f1ef967e7b95d6306fc0ba295b07f432b38ff9d8f8f0d976f` |
+| `assets/audio/characters/cobie_bark_03.wav` | Original score and foley • assets/audio/source/ | `7f3a44b3d7c5aaaa40fce4154d1fc588c8dc99b1e04877e05b56e10d91e360a3` |
+| `assets/audio/footsteps/arena_01.wav` | Original score and foley • assets/audio/source/ | `d3c32c810cf6f62ffc8ce67e5f48b635c98b296a77fda1ab74e717afa2e9a88d` |
+| `assets/audio/footsteps/arena_02.wav` | Original score and foley • assets/audio/source/ | `4c824f9036807e4cf6eb94e7f8ada8d9518e7c2698584e6b4a013036fb04f0e0` |
+| `assets/audio/footsteps/arena_03.wav` | Original score and foley • assets/audio/source/ | `acf745b3b96ba10b634ffd741063bf8e6b2cb1e4bd664ec2f12ef02f4e078cc4` |
+| `assets/audio/footsteps/concrete_01.wav` | Original score and foley • assets/audio/source/ | `8a695d47898ceb1fd78b121320c6c2151bd6905031fd8623ae014e2a43d36843` |
+| `assets/audio/footsteps/concrete_02.wav` | Original score and foley • assets/audio/source/ | `e481d3eb19c43e0feacf4804a87bb9768731775ed1379972eaa9e95ee73f9003` |
+| `assets/audio/footsteps/concrete_03.wav` | Original score and foley • assets/audio/source/ | `0fcb4265424ba3a62195fdd9287068922ae082e1462424dbf1576a545456a73e` |
+| `assets/audio/footsteps/lab_01.wav` | Original score and foley • assets/audio/source/ | `3e80e4a906a08a8e6b981ab126e9fd923353890285da7f7b1b38e5fa562e7930` |
+| `assets/audio/footsteps/lab_02.wav` | Original score and foley • assets/audio/source/ | `d28a0a1754e0df0b61770e4c923e3fb649b690b7708bf61c7818ce0b92028c0a` |
+| `assets/audio/footsteps/lab_03.wav` | Original score and foley • assets/audio/source/ | `cd970c2b9a852b0a1c0407a8b01c1d3a7805e54c05dd14bcee6abd65c9ae7017` |
+| `assets/audio/footsteps/metal_01.wav` | Original score and foley • assets/audio/source/ | `d4748bab41c30b313bc01bab2e531b0bf0b7712518e0a9bfca4653350c10cdc1` |
+| `assets/audio/footsteps/metal_02.wav` | Original score and foley • assets/audio/source/ | `844a3d5fff15ef89390eb8e8a9c01f691670cfd3819488c2b4545e8813b724c8` |
+| `assets/audio/footsteps/metal_03.wav` | Original score and foley • assets/audio/source/ | `248daaf1026d08bc93282a57140bc968250d130b2dd3e8b9c32b55ee5e995d47` |
+| `assets/audio/footsteps/regolith_01.wav` | Original score and foley • assets/audio/source/ | `a50cda714e79f650d2b643f41dbfc2cebbd7030e2183feba082b772313a57b66` |
+| `assets/audio/footsteps/regolith_02.wav` | Original score and foley • assets/audio/source/ | `ae970eabcc4fab5306e14bacbf79544a4b61c961af1cdd4805fd711dc1c834b9` |
+| `assets/audio/footsteps/regolith_03.wav` | Original score and foley • assets/audio/source/ | `a3b84d880d41af1a4343f3961d9aa816313caee274fb9a8aa5800256bf716e9f` |
+| `assets/audio/footsteps/sand_01.wav` | Original score and foley • assets/audio/source/ | `e40c26dcde53263b8477d6e9806ded8f47c47c80afb893dee745c671c8e47d52` |
+| `assets/audio/footsteps/sand_02.wav` | Original score and foley • assets/audio/source/ | `11b19ce0f590f58f953fc19ced2a9e47d8d45762129922c0315573b4d336e047` |
+| `assets/audio/footsteps/sand_03.wav` | Original score and foley • assets/audio/source/ | `0f997db42d313f4c28c6b328c2c46e70f3d79173402742a5598a540ac4eff1f4` |
+| `assets/audio/footsteps/snow_01.wav` | Original score and foley • assets/audio/source/ | `31d3eda4fe490ddfa16183c1b882cb02ecc6b3a83737347021cdbb26362021d5` |
+| `assets/audio/footsteps/snow_02.wav` | Original score and foley • assets/audio/source/ | `4a9f7ac719b2bba4f6dda12f1f3e0cd1bfba86b2362d3fe62c1c24b61ecc579b` |
+| `assets/audio/footsteps/snow_03.wav` | Original score and foley • assets/audio/source/ | `90666bce9731867d4537e3d1fbac0683d1ac3185b8534cb64ca6cdd30a0cb1d3` |
+| `assets/audio/footsteps/soil_01.wav` | Original score and foley • assets/audio/source/ | `e0c0a964cf24a40ef572818ce2f4cdfaa9081d1ff0baeaa3f84255dec703a998` |
+| `assets/audio/footsteps/soil_02.wav` | Original score and foley • assets/audio/source/ | `88234450c931e57be6123423c1b897bfd4faced6aa8845b67362a879227fef7a` |
+| `assets/audio/footsteps/soil_03.wav` | Original score and foley • assets/audio/source/ | `79b3b17857fba9fd7e3f49db04f72405ac227da92a4b061f1a080752cb53a158` |
+| `assets/audio/footsteps/tunnel_01.wav` | Original score and foley • assets/audio/source/ | `cf1070da948a0776ba779ff177d0ec09ef2aac296913f847f9c37296354e4602` |
+| `assets/audio/footsteps/tunnel_02.wav` | Original score and foley • assets/audio/source/ | `894fc103c75d11377dbecf941510f37f0ce1faf0890454b85cebd7ab44605af2` |
+| `assets/audio/footsteps/tunnel_03.wav` | Original score and foley • assets/audio/source/ | `223a385304a510db911b89158fdf7e0936a688bdf0647f8dc8c1f89df5e212a6` |
+| `assets/audio/footsteps/wood_01.wav` | Original score and foley • assets/audio/source/ | `f5b5d018677e667f4cb1e90710dab20c9775cc80a94fe6a3c34cd1061351c2bd` |
+| `assets/audio/footsteps/wood_02.wav` | Original score and foley • assets/audio/source/ | `414b369f0176b2af7d361ecf27ad052646f889f8430bbeab2e20efb8e99b1291` |
+| `assets/audio/footsteps/wood_03.wav` | Original score and foley • assets/audio/source/ | `66b54aa7b34d4ccc108a6b44dbc571858851b7f1881b1820373487dc184825fa` |
+| `assets/audio/music/moon_boss.wav` | Original score and foley • assets/audio/source/ | `c393d9e32428058df6ddbd6ee1c017445c02f8dc5a7817ddf136f4ca2161f109` |
+| `assets/audio/music/moon_boss_reply.wav` | Original score and foley • assets/audio/source/ | `0d69b08bf6229eb5fe5e3e9a4a7ed752a0efaa4fd437d1bbc5b26b854d5ed2c0` |
+| `assets/audio/music/moon_combat.wav` | Original score and foley • assets/audio/source/ | `54557184801e496bc5d4184fdbd84a2259bfcdfd5f4c6c87daa4c6a069019ec5` |
+| `assets/audio/music/moon_combat_reply.wav` | Original score and foley • assets/audio/source/ | `02b13652f61db0dcb290aa947e1733f8e8020946ece46326be2b7beda5ff1724` |
+| `assets/audio/music/moon_exploration.wav` | Original score and foley • assets/audio/source/ | `912d37a0a714379758eff8efbe9050e68d9f2d2ec7dff417f5ced55e8e8d1eae` |
+| `assets/audio/music/moon_exploration_reply.wav` | Original score and foley • assets/audio/source/ | `10821fba9806b909c011795c3f4d9d622d3188c7108417edeafdd8265fc3cf88` |
+| `assets/audio/music/moon_tension.wav` | Original score and foley • assets/audio/source/ | `d2d81a9dda44f45347782301beba1549b0189729681b50788f5c22841f44832d` |
+| `assets/audio/music/moon_victory.wav` | Original score and foley • assets/audio/source/ | `2c8cdfc30f627027df4c9789eb7be3674a739510b558a5181e43099d8d8dc532` |
+| `assets/audio/music/moon_victory_reply.wav` | Original score and foley • assets/audio/source/ | `dd138bd0cd91650710eb827da436ac34b3ac76a9ba2585ecddb02903f0252c53` |
+| `assets/audio/music/mount_hood_boss.wav` | Original score and foley • assets/audio/source/ | `6dd31fa5e7f2f8a1d9951f6fbe1531b316d9e9c9ef9f77240577473f8b23f59f` |
+| `assets/audio/music/mount_hood_boss_reply.wav` | Original score and foley • assets/audio/source/ | `dd11433ecd596467866ddd359634c3aaab57b61bd18a20793776cd1b47e56a0c` |
+| `assets/audio/music/mount_hood_combat.wav` | Original score and foley • assets/audio/source/ | `486cf3df09ebc464950c356830c406f600a37d983c0715dc8ab1538472e04609` |
+| `assets/audio/music/mount_hood_combat_reply.wav` | Original score and foley • assets/audio/source/ | `bdc02a8c41185269369230ff6647b41ada8ef2f73a258eb255ba278a399a0a1c` |
+| `assets/audio/music/mount_hood_exploration.wav` | Original score and foley • assets/audio/source/ | `f4f959caca1d7989fd71cda33c2b9cd3bf1ba4ba38e47a0a6181a8de43202765` |
+| `assets/audio/music/mount_hood_exploration_reply.wav` | Original score and foley • assets/audio/source/ | `62572aac83a6c195db70cd133409f614a89647cf5d131eb13120cbe37a8e3780` |
+| `assets/audio/music/mount_hood_tension.wav` | Original score and foley • assets/audio/source/ | `85ec389ca1b5ad5699e86d4f2c1d8894dfdb5b8bcf4074f6ec03a4ce76699daf` |
+| `assets/audio/music/mount_hood_victory.wav` | Original score and foley • assets/audio/source/ | `942fbc13b8e7ab2effab7b057f886ab3f8d08a8a719c08451843690d97c8ad25` |
+| `assets/audio/music/mount_hood_victory_reply.wav` | Original score and foley • assets/audio/source/ | `f1355fc4fcaceb0431943b16656de14e8e30e985ff855ef2903a42dd26943f70` |
+| `assets/audio/music/salmon_boss.wav` | Original score and foley • assets/audio/source/ | `895fe3fb2de4fbf7d3ceb3311b8a44156a1b6b54b289e50a0a8fb65ae55100c7` |
+| `assets/audio/music/salmon_boss_bridge.wav` | Original score and foley • assets/audio/source/ | `04b0be52cde31a61b6fd0206b1ea15d7689b37080049e5020cf0fce68b88f26c` |
+| `assets/audio/music/salmon_boss_reply.wav` | Original score and foley • assets/audio/source/ | `9f699b31066adf19ab315e0dbdf375df100f35c7c99504f11608a7b0179c7b72` |
+| `assets/audio/music/salmon_combat.wav` | Original score and foley • assets/audio/source/ | `9590a7bd497770209eeebe2de8a94f41775dba300ced37487e95cb395a3c2bea` |
+| `assets/audio/music/salmon_combat_bridge.wav` | Original score and foley • assets/audio/source/ | `23111f7f28cedf9820b90b6afe8241e768d640009ad6edea79b5745ab62492d9` |
+| `assets/audio/music/salmon_combat_reply.wav` | Original score and foley • assets/audio/source/ | `c529187604f4692f5eaba55911c63624926e750dd3f2737211760965cc8799d3` |
+| `assets/audio/music/salmon_exploration.wav` | Original score and foley • assets/audio/source/ | `cc5a4f260b963783d538d7031a04cc4ee98fb39e061d49972e5b66ee044a4fdd` |
+| `assets/audio/music/salmon_exploration_reply.wav` | Original score and foley • assets/audio/source/ | `fe291487540fed6ab3b6e94ac123bb89273cb7b9b41098f661e1734a6f760f4b` |
+| `assets/audio/music/salmon_tension.wav` | Original score and foley • assets/audio/source/ | `c7721c40293190138a6325c5ba8dd2d7ce857c833cfa9a1608fd70d806051c97` |
+| `assets/audio/music/salmon_tension_reply.wav` | Original score and foley • assets/audio/source/ | `53a134001fce0f47147a4aa3c32d935e0e02b5bae0f95a6ad7d53f8ece820504` |
+| `assets/audio/music/salmon_victory.wav` | Original score and foley • assets/audio/source/ | `9e2ac518c24876c77015abb7e34943f3a87f37091dd68fec7718f0b552829941` |
+| `assets/audio/music/salmon_victory_bridge.wav` | Original score and foley • assets/audio/source/ | `c5bee2744981a69291e8614ae2d1e2a2a6314e2fca0706c3ad889262fbcc2d8f` |
+| `assets/audio/music/salmon_victory_reply.wav` | Original score and foley • assets/audio/source/ | `7df1ff9cef3e71ee74800162911bb968294775e70656a5aaeee98fa3c2acac10` |
+| `assets/audio/music/vancouver_boss.wav` | Original score and foley • assets/audio/source/ | `32e885f216a2768b6d654072e4ab9097b6c85b87c8d3eca093ec0fe16c82f8c0` |
+| `assets/audio/music/vancouver_boss_reply.wav` | Original score and foley • assets/audio/source/ | `07e8eefd25617917cfe3dcaea20b43575de31ad13c927540d86e80d756e5fa05` |
+| `assets/audio/music/vancouver_combat.wav` | Original score and foley • assets/audio/source/ | `d14fd1118df4f7018826fd4d6e4a90f5cb4577211c9a1ffb1a5f188233f4c11d` |
+| `assets/audio/music/vancouver_combat_reply.wav` | Original score and foley • assets/audio/source/ | `4478f17b0519dc5bb0f8841e21ecc623eebcefb70c259d282785687e48a377a7` |
+| `assets/audio/music/vancouver_exploration.wav` | Original score and foley • assets/audio/source/ | `eed5da524e565b8495427ce68c8fc425ef66164901385d1c78269944ef49f2d7` |
+| `assets/audio/music/vancouver_exploration_reply.wav` | Original score and foley • assets/audio/source/ | `01056548cbc11708cae6128f898d6ecbd397be5a59e7e79065e55959c903353f` |
+| `assets/audio/music/vancouver_tension.wav` | Original score and foley • assets/audio/source/ | `2e35220d77a22885eb5c438074c073974dadc73042ce018c567bf66408afcfaa` |
+| `assets/audio/music/vancouver_victory.wav` | Original score and foley • assets/audio/source/ | `ade8ee28598f411bea494a57d510051a5085e1f9fa378ac8ce3e704980ea1a81` |
+| `assets/audio/music/vancouver_victory_reply.wav` | Original score and foley • assets/audio/source/ | `d33c2541b6fe3c81b34a4346c1277516f601f4236ca00342bd10eeb26539ddad` |
+| `assets/audio/music/ventura_boss.wav` | Original score and foley • assets/audio/source/ | `0a16d14ff8ea751e5222188f671724682500704d1292023428b6239219188d6e` |
+| `assets/audio/music/ventura_boss_reply.wav` | Original score and foley • assets/audio/source/ | `a0ae1c3b101aeb9a37ec1f0290da5d3cb0d5c9154b583d5901de2be52ac2b43b` |
+| `assets/audio/music/ventura_combat.wav` | Original score and foley • assets/audio/source/ | `ec05ffd4ac8e02ebf5bec611c27051ffb705672c624b455af9443deff57cb2fa` |
+| `assets/audio/music/ventura_combat_reply.wav` | Original score and foley • assets/audio/source/ | `7acb43dbdedad12fabca693108310e23241eda94c1863ee01764336cf73dcc4d` |
+| `assets/audio/music/ventura_exploration.wav` | Original score and foley • assets/audio/source/ | `e8c22e5b3da3e41e4b28938176dcbc8f0348905c75cfa6dd282b8388c14ca70d` |
+| `assets/audio/music/ventura_exploration_reply.wav` | Original score and foley • assets/audio/source/ | `34fa9665c0f5cb07393908cfa609ead4eddc20e709cd21764fed95bfdef7166f` |
+| `assets/audio/music/ventura_tension.wav` | Original score and foley • assets/audio/source/ | `a295a1f236cfb9cedf5690e7d9e367815a44a58fd5b172b94a6d6432814d7d78` |
+| `assets/audio/music/ventura_victory.wav` | Original score and foley • assets/audio/source/ | `029aedead7a75cc850e3ec21e98be9ec917c0b0053119e15eb35e01bf92c8046` |
+| `assets/audio/music/ventura_victory_reply.wav` | Original score and foley • assets/audio/source/ | `9036aaa1fb3e27007562c1f3fe86bfdd4088d853db345fdf337c5b0671c8914c` |
+| `assets/audio/source/README.md` | Project-original | `b29af9c2ce50a6a2193981918e445cadf35bfc495709fed0285ed72bc9e60a44` |
+| `assets/audio/source/bluehour_foley.py` | Editable procedural source | `9e8f704d4146b2709f0e9182919bd86c9bd884899bb638435b2790a2bf891299` |
+| `assets/audio/source/bluehour_instruments.py` | Editable procedural source | `c0a4264568416bf4af1e1f64d36edb49948bef53b87769e11c4384f7aef07024` |
+| `assets/audio/source/bluehour_score.py` | Editable procedural source | `2b7b1c26fe6b5edc362998a89161f195a4960b63468b3eec9a929e2f4dc889b1` |
+| `assets/audio/source/build_bluehour_audio.py` | Editable procedural source | `e5c80d1c69abae4ef4d4cb6da4408a44df8c77af2dc5328feb0b035b9d4e73b2` |
+| `assets/audio/source/build_salmon_facility_audio.py` | Editable procedural source | `c228f7f9cb615b82cd6a40a917e872b55235a6d1a84b030b8b61da7750d024e9` |
+| `assets/audio/source/generate_production_sfx.py` | Editable procedural source | `97f191a4152e82432d0909eb10b12da845f84a79620835fbcbb0fdbe8ee2c9f5` |
+| `assets/audio/ui/accept.wav` | Original score and foley • assets/audio/source/ | `42b83ef108386c9aa96df33c75b7df938113e6475348c0b936e7429ecfe7051a` |
+| `assets/audio/ui/back.wav` | Original score and foley • assets/audio/source/ | `847662af2a55ad4d18410696a1eb311d4833ff986475e38bb8614e13cef65dc3` |
+| `assets/audio/ui/bounce_01.wav` | Original score and foley • assets/audio/source/ | `9c252330e3843a71940d8f1fcb446f8636b79fb36f6346d48bae20ca4c6922ab` |
+| `assets/audio/ui/bounce_02.wav` | Original score and foley • assets/audio/source/ | `31a8b9d8e69ad7adec415ebad768d45f019e1ace984bf4ef8db6ae24decf8107` |
+| `assets/audio/ui/bounce_03.wav` | Original score and foley • assets/audio/source/ | `15d68d79780c76f05cbff111bc3289a1ff110c5a41de0e7f67291fa5512b56fc` |
+| `assets/audio/ui/error.wav` | Original score and foley • assets/audio/source/ | `76c17ca08abbd48741213a5d1b0d34d91ad06c20bb129fd72b89531fc9c89fba` |
+| `assets/audio/ui/hit.wav` | Original score and foley • assets/audio/source/ | `5fcc50ed543c905501f5f7f9180ad17951817749c49eeb692a45e108612ca70e` |
+| `assets/audio/ui/hurt.wav` | Original score and foley • assets/audio/source/ | `93179a07fbd8a80af6a0f02fdd3e2df9f681ff5e44e5dcc64c7d94821653590c` |
+| `assets/audio/ui/move.wav` | Original score and foley • assets/audio/source/ | `bea69e54ba410d1fe869b0dcca3a148ee173392af541eebfbbefaa659d9d481e` |
+| `assets/audio/ui/pickup.wav` | Original score and foley • assets/audio/source/ | `c221f94d9a47aea452edbdb517560f1f20300a9f367d22f184d6ea4713739593` |
+| `assets/audio/ui/secret.wav` | Original score and foley • assets/audio/source/ | `5cba1289d12c90a9358792004835a77906aeee171cd01a035f0740eef1a225e2` |
+| `assets/audio/ui/victory.wav` | Original score and foley • assets/audio/source/ | `a743c342efa705baa3368632ea02becf0373eaa304be15d3324acf66dac7020c` |
+| `assets/brand/bluehour_doghouse.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `106940e0b460d954ce9086efa51a69b9bf719f3838ffe2ad5152fbdade7e6e84` |
+| `assets/brand/club_pin.png` | Civic Brass and Cobie portrait • tools/build_blue_hour_icon.gd | `a52fd48fc00782bd59462e4be0173a67c8ea4cb29a5b18b7131f9032c53ceef5` |
+| `assets/brand/first_light.png` | Civic Brass and Cobie portrait • tools/build_blue_hour_icon.gd | `149a3d9a21d3082311e17458fe697cea12ab9321d8ce1ad93b17bd63fdb312da` |
+| `assets/materials/blue_hour_supplies/enamel.gdshader` | Editable Godot 4.7 material | `6b6caa08c023aea7144b0b0c664bc7df832435c7294157f7636eeb3e28fa481c` |
+| `assets/materials/blue_hour_supplies/enamel.gdshader.uid` | Project-original | `3ec4801e34d169d954dedd10d3c3e9d00f5118e823c26b56e909a99d47a19d35` |
+| `assets/materials/blue_hour_supplies/enamel.tres` | Editable Godot 4.7 material | `b3a8a8c58cdebabbc59795e7d84b2908c6d157c87a01297f44173456353d4f2b` |
+| `assets/materials/blue_hour_supplies/mini_ball.gdshader` | Editable Godot 4.7 material | `4d505e254001293d3b268559a056e91e8d2441f9fedcf195b6cff4e4f5773d04` |
+| `assets/materials/blue_hour_supplies/mini_ball.gdshader.uid` | Project-original | `dc5f3d9ac70b56b42c1502135e638b6d8b5ebe4dbb875a98c84b3b5971924587` |
+| `assets/materials/blue_hour_supplies/mini_ball.tres` | Editable Godot 4.7 material | `d826e660184eb5b4293f0901bb924f508e151921f65555397f310537b0031a19` |
+| `assets/materials/moon/home_planet.gdshader` | Editable Godot 4.7 material | `f798288294615ee2b0cd09fa16338bfacb092b972633457c21039498850dcb5c` |
+| `assets/materials/moon/orbit.gdshader` | Editable Godot 4.7 material | `2c58e8ffe4ce48f1175d050ed4c204c3f9330059272c412fd8ce09a5a5f2cd3f` |
+| `assets/materials/salmon_creek/afterlight.gdshader` | Editable Godot 4.7 material | `a62183cbfb003faabceb2e8c4e1bbc73c2b32e0f9ad4139d965751cacd832002` |
+| `assets/materials/salmon_creek/avenue.gdshader` | Editable Godot 4.7 material | `9509acae2b2ae5f27e7e53628e6ee10b4ba52d5cb252dbfdd617f06b44ab0c7a` |
+| `assets/materials/salmon_creek/avenue.gdshader.uid` | Project-original | `568b06c5c72637e54dd3a5a043c7eb34c07a4be0a930d30fe4c6a34f2eed92cd` |
+| `assets/materials/salmon_creek/bluehour_venue.gdshader` | Editable Godot 4.7 material | `a2ad1394e0de21eecac184139594782686f82b0cf467d53c909553e51c18552e` |
+| `assets/materials/salmon_creek/bluehour_venue.gdshader.uid` | Project-original | `f808b58ea311507d4a4168a779e6820d9180871ef84f2fb4093378d504362df5` |
+| `assets/materials/salmon_creek/championship.gdshader` | Editable Godot 4.7 material | `0c636166dda6abe398493cdcbef16dab2019c16b637307e1ab94db05732861a7` |
+| `assets/materials/salmon_creek/club.gdshader` | Editable Godot 4.7 material | `f36ef437f4faa2c59c50d189d9d5e214dc5ba07bbeca5b6a634f7dba06619da7` |
+| `assets/materials/salmon_creek/club.gdshader.uid` | Project-original | `ed0d1696803d25b3d7b49ee0e9f4fe866915f00c6c65bf4fa680c6ced7ad2166` |
+| `assets/materials/salmon_creek/field_rain.gdshader` | Editable Godot 4.7 material | `e7f56d38efb4170d0b22d5a6ba7c0a23a74d86679ac41c6808d31bc545591678` |
+| `assets/materials/salmon_creek/field_rain.tres` | Editable Godot 4.7 material | `470cba9daea6359e61c197bb8240fb0218c8ecc3079411de7edb4961e9f8b07d` |
+| `assets/materials/salmon_creek/fleece.gdshader` | Editable Godot 4.7 material | `0b42cbd1531eef87b8114d317a4002e091c3c385488ad278fcf8200c530958b4` |
+| `assets/materials/salmon_creek/fleece.gdshader.uid` | Project-original | `a02a1a2c22de5fcbc55f24a835f83f4e5455b91dbafd2936e152f8efad1e4d5b` |
+| `assets/materials/salmon_creek/incoming_front.gdshader` | Editable Godot 4.7 material | `02b55461d8d38194e21500ec84becc965fcd015308734f61a5a1756e78a96248` |
+| `assets/materials/salmon_creek/loophole.gdshader` | Editable Godot 4.7 material | `86191cf82a5f02037360fb97d2eb4a852f11072b94e33ebe31177a43ef18d4aa` |
+| `assets/materials/salmon_creek/loophole.gdshader.uid` | Project-original | `539599103e8c4f957ba417a858f6c1faa76073185f7a7605dddc30ef26c5c91f` |
+| `assets/materials/salmon_creek/marsh.gdshader` | Editable Godot 4.7 material | `6282db5758fe401adaea48a159646661a5f95a5bfee52f5d76f14dbc738636d4` |
+| `assets/materials/salmon_creek/marsh.gdshader.uid` | Project-original | `ff8351d06550e32f6734d5dad47d6d3c293404257e4aac902220e2f6c010dc3a` |
+| `assets/materials/salmon_creek/night_market.gdshader` | Editable Godot 4.7 material | `239dc27913f7e92720c97947c8856e763d6214a1e1ae463b5278b0c5f27d9d50` |
+| `assets/materials/salmon_creek/night_market.gdshader.uid` | Project-original | `b78445e6b812763a71e72a4bb602e69d5f68f9030fe7c475fc81d7ff54a48ff7` |
+| `assets/materials/salmon_creek/terrain.gdshader` | Editable Godot 4.7 material | `1d41d466b67bc63818578be2bff79eb31815f82aa197a2e1ad50c2a2c054bc1c` |
+| `assets/materials/salmon_creek/terrain.gdshader.uid` | Project-original | `57a710dff1e1452dd360cf50a59dfac779fcda255ed6232271c807ae6106350e` |
+| `assets/materials/salmon_creek/travel.gdshader` | Editable Godot 4.7 material | `06589bf3d02513d5d36f64c941779194ef4675c43acd5ca971906d3ac358abd4` |
+| `assets/materials/salmon_creek/wet_glass.gdshaderinc` | Project-original | `a3503d0a98b9b143219cf0e0683e94cb41172adbc54753a05c309b46c6bbd18c` |
+| `assets/materials/salmon_creek/wet_glass.gdshaderinc.uid` | Project-original | `d92abb604ab4bcb603bf82e5c6c36c0d1479743dce214de21ee7edadbb194843` |
+| `assets/materials/salmon_creek/winner.gdshader` | Editable Godot 4.7 material | `a06524932f4eab3f62fba8b715f7ae229c666bb0011cd9a8412348f92ac598f3` |
+| `assets/materials/salmon_creek/winner.gdshader.uid` | Project-original | `2424c9c78039bf3945b65d3c45b87e190e0981ce4732a7fc23c9d1b42363002d` |
+| `assets/models/environment/afterlight_coast.glb` | Original Blender 5.2 geometry | `73cea611e52627ec2fe58955b8b294d2c266111393d317d3bc66f7820a5fda6c` |
+| `assets/models/environment/afterlight_highland.glb` | Original Blender 5.2 geometry | `aadfe59f02d1da9430ea19bea1c27362ca50c2a6bd15c86d45e84cc8b44da1d7` |
+| `assets/models/environment/afterlight_port.glb` | Original Blender 5.2 geometry | `31d2be4b03e858b0ee1c0edc96ef27482abbab1645547a8ce3c1d4f5286bfc5f` |
+| `assets/models/environment/blue_hour_badges.glb` | Original Blender 5.2 geometry | `54a38569e66e9eaf3f6657b8f9695b57ce5006d41d71a8b1a9d3f33ffc244561` |
+| `assets/models/environment/blue_hour_grip.glb` | Original Blender 5.2 geometry | `6ee0b21b6779c3157b5fd1d98e299666e2ec0fa472166642c05bbf6ed850c755` |
+| `assets/models/environment/blue_hour_palm.glb` | Original Blender 5.2 geometry | `c3594d21b55c86d8203be69774b412755f5a30dfea6c97c67d61690948df8008` |
+| `assets/models/environment/blue_hour_quay.glb` | Original Blender 5.2 geometry | `8ccacd480a993419c6046a04c3b4915ae757e313b6538138f343c254db41a881` |
+| `assets/models/environment/bluehour_landmarks_lodge.glb` | Original Blender 5.2 geometry | `81833b1c15cd02062aa90d05c22b68cb685db6f5b78f3984ddfefd959c2f85f5` |
+| `assets/models/environment/bluehour_landmarks_orbit.glb` | Original Blender 5.2 geometry | `4a6008d94c1f2b9f4e6cc49ea346ddc5ae8c3c8c8806b1b8a1bb3c9c9ed82789` |
+| `assets/models/environment/bluehour_landmarks_pier.glb` | Original Blender 5.2 geometry | `8a1dbe238a62bfb34c7bbee1fdb49312092c0996e310e8f099596207b07465bd` |
+| `assets/models/environment/bluehour_landmarks_slice.glb` | Original Blender 5.2 geometry | `9557fededca8e2affb5b398570fbf681d55493488e9060f9c5b8b3ddb3192f1f` |
+| `assets/models/environment/bluehour_venue.glb` | Original Blender 5.2 geometry | `7d3bc6de6da2dc806b1fe256e3688fb65ba787c8356e309f636b80db312cbb87` |
+| `assets/models/environment/rain_city_slice_landmark.glb` | Original Blender 5.2 geometry | `cbac4184412798fd8553e548d1c812ea2eba5e3677c7531f9764f03e18af706f` |
+| `assets/models/environment/salmon_creek_opening_foundry.glb` | Original Blender 5.2 geometry | `9979f254cfadc7c1c90a55a35d5e88493e4f6ccc05ac6e7a1561da5d81a96afa` |
+| `assets/models/props/blue_hour_bailiff.glb` | Original Blender 5.2 geometry | `d1cd776e465de611b4559cec4465b8e58a73cf79ef23f2a75c694eb716a10c2b` |
+| `assets/models/props/blue_hour_supplies.glb` | Original Blender 5.2 geometry | `f113b645bb465c1be16dd2fd809511266c1df3a525bb2ac9f8c451ccc17b7a81` |
+| `assets/source/blender/afterlight_coast.blend` | Original Blender 5.2 geometry | `961a15822243e40afa087112dce28a09d789df0b54ab5d309637d4ba07e9cae1` |
+| `assets/source/blender/afterlight_highland.blend` | Original Blender 5.2 geometry | `300d03494a3486b5e947345aceb25b915e20eff2f805ec74b27409de7584e243` |
+| `assets/source/blender/afterlight_port.blend` | Original Blender 5.2 geometry | `6583d2ec827b17d7edeb98f4ea2ff70b025322d5af57463eda63f62f6758a292` |
+| `assets/source/blender/blue_hour_badges.blend` | Original Blender 5.2 geometry | `adfea31c9bb8ac0f3a43a8d7663bfeb0d95b0b73c1173561c36b0e3e0b660645` |
+| `assets/source/blender/blue_hour_bailiff.blend` | Original Blender 5.2 geometry | `398e66306ef4291fbcfb8d8c426f3e3e6f820e13b302753eb69d9375494a5abd` |
+| `assets/source/blender/blue_hour_grip.blend` | Original Blender 5.2 geometry | `4d2c3f6e814650de9b41964404ae1275a28a2934b8c6060b6ba7938b20cfcb76` |
+| `assets/source/blender/blue_hour_palm.blend` | Original Blender 5.2 geometry | `9aa0d17e7381d14db72f35fd90d8d1eb9b0344d082d901c1e9426341172fe5a6` |
+| `assets/source/blender/blue_hour_quay.blend` | Original Blender 5.2 geometry | `db4769d20faeeaf321c258e2ee6f55d32d22bbfbe1856ecb98ebf5c0f6dd79a7` |
+| `assets/source/blender/blue_hour_supplies.blend` | Original Blender 5.2 geometry | `75ed21018a586d0fc7a856925fd390ed5eb44ec9a7b92473748e27b4b694f3d6` |
+| `assets/source/blender/blue_hour_supplies.md` | Project-original | `fa2edf61bdb911c5c54bda9dcad46fde4a367319aa8bd98f0082e678241babfc` |
+| `assets/source/blender/blue_hour_supplies.py` | Editable procedural source | `3d9bea690ab9c1ab175ee51803784aaf80a4b6b14ba237a878a6a214e4878b0a` |
+| `assets/source/blender/bluehour_landmarks_lodge.blend` | Original Blender 5.2 geometry | `0d3efac14b2a2c14fb8d5ae2d797f143d3480412adfb4f55d770e4fe930a1899` |
+| `assets/source/blender/bluehour_landmarks_orbit.blend` | Original Blender 5.2 geometry | `416c9fd0ac561ca5fc80f2d77441f479b618532a1fef93555a73a25b61aeefbb` |
+| `assets/source/blender/bluehour_landmarks_pier.blend` | Original Blender 5.2 geometry | `ff6a51d5a07fdb9f98e0a09442c061ad15663bd7975b7270e32c585f4ef8f708` |
+| `assets/source/blender/bluehour_landmarks_slice.blend` | Original Blender 5.2 geometry | `fe05f08a87ca4892f2495b09683219ef82849761e2578856a2a55f0ede823cbd` |
+| `assets/source/blender/bluehour_venue.blend` | Original Blender 5.2 geometry | `5d7eef83981c797ed6c53215cf0dbda647fbfddd6ecc17752db4e1607658a2fd` |
+| `assets/source/blender/salmon_creek_walker.blend` | Original Blender 5.2 geometry | `19d72a3688c9e645425669e6487a477880a88a4c6e01b3d41370c0c1b8ff3a54` |
+| `assets/source/ui/blue_hour/README.md` | Project-original | `a1ac1688e04a43947f364f26fe0b208420423a82ce0e3ac7be0472ea72795b8c` |
+| `assets/source/ui/blue_hour/lettering.py` | Editable procedural source | `7106a9d7f1534a47cf0ea95e97d70cadd3be2183a95aa025898647e10db068f7` |
+| `assets/source/ui/blue_hour/parks.py` | Editable procedural source | `b23af60e3617a42e12548c103c43eae39a5353040be9e0869d8c28ddbb7b6b87` |
+| `assets/source/ui/blue_hour/portraits.py` | Editable procedural source | `833c7fbb4f956ccdb87a6f9db6d04c54c708b2fa69cd121045188d824df25b06` |
+| `assets/sprites/enemies/atlases/afterlight_hound.json` | Project-original | `4362b6fa5e5a75ef699d5b559f22ce30dc3e01263318061e8373e857c1b9f1ce` |
+| `assets/sprites/enemies/atlases/salmon_creek_groundskeeper_foundry.json` | Project-original | `69b7968bf8e43f742993fdcd208647fe6702bc15525703d6a066ed1d38987b73` |
+| `assets/sprites/enemies/atlases/salmon_creek_leash_drone_foundry.json` | Project-original | `0b27aa3b1f4ec349c8bc86f99eaee0c60b4f675979ecc762b599c27adf4f797a` |
+| `assets/sprites/enemies/atlases/salmon_creek_squirrel_foundry.json` | Project-original | `d6b5e6822df304cf11e2a7d2011f4e89c8f67e9e5e3ac342ee5235118f8ce961` |
+| `assets/sprites/enemies/atlases/salmon_creek_walker_foundry.json` | Project-original | `1fbccc901c174d128521ff273d6557e7ab433a8ae3dda4edd9ca1db2ebca8d33` |
+| `assets/sprites/enemies/atlases/salmon_creek_walker_foundry.png` | Original material maps or baked vector artwork | `8a01fd3fb283f62e2a8d63a3ac7ffbf44bb7681359425ac685d50d1d607536cf` |
+| `assets/textures/blue_hour/aggregate.png` | Original material maps or baked vector artwork | `7cce425177e56b5f4f5b329df67fe147ba10652e791498f460d05f62fb7442da` |
+| `assets/textures/blue_hour/ballpark_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `1551e0eaffd467183cdc4adb0c3619c1f204d681523abdb0deda5b582d8453eb` |
+| `assets/textures/blue_hour/blue_marble.png` | Original material maps or baked vector artwork | `09fdd339a142491f1114684220541a0719dfa3b5067e14dd24107342dc8180e6` |
+| `assets/textures/blue_hour/burrard.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `1dd03698b24b411d1eae26f85982445e0d4612155de1ef560f4306ce905a82d8` |
+| `assets/textures/blue_hour/channel.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `81b570dd1def327002a88be8bce08f625f41a6d0660fdada0adb56a616b2e9a8` |
+| `assets/textures/blue_hour/court_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `94cf4bf6dad0b7dd87b22ab2329cafa53748bcbe670ee116ea2fac202b4657cc` |
+| `assets/textures/blue_hour/downtown_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `125f8a1fd3666f54a865ad6f53a1539bb439e9a435298b9e4c935233a8dbcb1c` |
+| `assets/textures/blue_hour/harbour_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `e13f3b0749dca7b90be4a48e25840f01e068f6502b059d88fade5bab3dcd3517` |
+| `assets/textures/blue_hour/last_light.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `d9603ccc866f387c1d6bef7bdb3b984ca2cf0735f8845a95069b9ebf6cc1cec6` |
+| `assets/textures/blue_hour/lockers_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `6357772ac075826d719a5a04a876c69225c801085241564f481cd9bce34c67eb` |
+| `assets/textures/blue_hour/loophole.svg` | Original editable Bézier illustration | `44a454216c4e9c41091fb3743b9914dc7837406ecb12ba9d9027dd494f86c1d1` |
+| `assets/textures/blue_hour/palmer.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `786d6da89867bf8711e6fb28d759ee498015e35098f66eb13fabe3bccdc34616` |
+| `assets/textures/blue_hour/registry_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `c134a6294b0a8ed888034cccabeb8f6e9b83a4790aa5a87b64412c0aef4437d6` |
+| `assets/textures/blue_hour/seawall_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `98bab810b94b8ad1607b3dd44fc3a9eb3c1dc33bcbfab2fe62e159d1f70e66ba` |
+| `assets/textures/blue_hour/slice_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `80f8d66cd940b6c8e8a66cc19440613042e08f9336f63bd3d9afbf6ea65108dd` |
+| `assets/textures/blue_hour/terminal_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `adb0c077e2680b0c61ea00ef852e646e80a3be0f767057f36177e4b8f894964d` |
+| `assets/textures/blue_hour/umbra.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `c2b4589949c21a97346d4948b6a9b73de45d592517d989431861e6f43808b1ee` |
+| `assets/textures/bluehour_venue/bluehour_clubs.png` | Original material maps or baked vector artwork | `10754974ad0d0d7c93798a0987e57a3019808aa7c7340cec1b49736e760e8343` |
+| `assets/textures/bluehour_venue/bluehour_landmarks.png` | Original material maps or baked vector artwork | `7481356d06afa8fb1f99e8939f065e76c76ebb9c64046d2cdd4c1f16f87abdcd` |
+| `assets/textures/bluehour_venue/bluehour_relief.png` | Original material maps or baked vector artwork | `75129d7be245d923ee13b71985c2a8d845c4fac0db484d3528b7ab33393588f3` |
+| `assets/ui/blue_hour/brass.ttf` | Civic Brass • lettering.py | `ca0f14b59523432563783cb5aca15a81e6b8bd69de387f9be6738f00ded32486` |
+| `assets/ui/blue_hour/car_mint.svg` | Original editable Bézier illustration | `8170e66b270eaab45afcbd5177a4622a4efc765896474ba14ce7efa4525426e9` |
+| `assets/ui/blue_hour/car_red.svg` | Original editable Bézier illustration | `db4d1bfd35e1cc3428c7a5c97a3b546ac85611b110fb6b3b486d8c81cc7c0731` |
+| `assets/ui/blue_hour/chair.svg` | Original editable Bézier illustration | `7523285564c6c762cf36faee61e45cca723c6fcb03faaa71231870ecdf5fa1d7` |
+| `assets/ui/blue_hour/champion.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `dae56a2b125160a74224ae47ab77b343b67e17314bf6b4b42fcbb3eb806ea975` |
+| `assets/ui/blue_hour/cobie.svg` | Original editable Bézier illustration | `2e0966d307c0e1274fbf858d387dd3aea24826186b63c9c2abb4f43ec406f99f` |
+| `assets/ui/blue_hour/cobie_fetch.svg` | Original editable Bézier illustration | `698ae848040e1e53b40455a7fa659da0793e46ee4bb9f1f438d692a29cbb39e2` |
+| `assets/ui/blue_hour/cobie_grit.svg` | Original editable Bézier illustration | `65a4b7a49abb7ed50c4fa72292263f8e65e8ca8a59be941fbb19f6305f5fc223` |
+| `assets/ui/blue_hour/cobie_hurt.svg` | Original editable Bézier illustration | `1db0c26ec9c192b2c8e86f1dbd328d790d889f2b5fdc09999289fc85397b98d3` |
+| `assets/ui/blue_hour/cobie_ready.svg` | Original editable Bézier illustration | `fd374c6b502d39b90480d73bd7748962a8ff5467b9190100794c61841cd0256f` |
+| `assets/ui/blue_hour/comeback.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `a702aa58abb2c4f3fb4926cd93da0179f9b662e69144e91fb2935f34431d77f0` |
+| `assets/ui/blue_hour/creek.svg` | Original editable Bézier illustration | `df89bdac5ea0e074ceec3495b2698e438e33b5406c4ae8c932ff6e3aeea0119a` |
+| `assets/ui/blue_hour/ferry.svg` | Original editable Bézier illustration | `99c037c3e635165595297b30fbf58161424f3fb4e0405ba2c6b06b59df469ecd` |
+| `assets/ui/blue_hour/halftime.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `90ded0f3e0a0b409688a7cd12b64ef8ae4273a5e42fe4cfd3401757b01a6d27d` |
+| `assets/ui/blue_hour/harbour.svg` | Original editable Bézier illustration | `02874075719c223eac7acbe1bf84f167c73b701863698e121d9dd74699c90bd3` |
+| `assets/ui/blue_hour/hood.svg` | Original editable Bézier illustration | `d7c115878f94fa28a21332596598695bd880897f2e080d70e8748c3182fb14ec` |
+| `assets/ui/blue_hour/moon.svg` | Original editable Bézier illustration | `c7aac6b7c505c5e4b8f868d65da428db953b0dba03e58e96a62d93cd51558bdd` |
+| `assets/ui/blue_hour/stadium.svg` | Original editable Bézier illustration | `f921bafd98636db4e9ea0fa1f7ee75372ea4c530eb4230847ac1c88343d960ed` |
+| `assets/ui/blue_hour/symbols.svg` | Original editable Bézier illustration | `e82b6b695b69775dc7953a03cbfbb685e7b69646c73426af88e54c0e96961141` |
+| `assets/ui/blue_hour/tower.svg` | Original editable Bézier illustration | `3fdd12780e538fcb39d513dc2b6115ba2d9fe83fcd0369da9534bb3a1a287390` |
+| `assets/ui/blue_hour/ventura.svg` | Original editable Bézier illustration | `ad45010d2cdb682178a008a7143178b77df79bca2480dcc6de47b6fd7ad9e57d` |
+| `assets/ui/blue_hour/wheel.svg` | Original editable Bézier illustration | `6e49f990e8edcd7d91099f44a8303f52df76094f09a30f4e84272d68dce77822` |
+| `assets/ui/blue_hour/wordmark.svg` | Civic Brass • lettering.py | `56cb52fcea202f49a5a8c2c569f5c8b32a3474a901a31a163735372371facaf9` |
+| `tools/blender/build_afterlight.py` | Editable procedural source | `d449f1b90c75179d218e33000384c032653dea2492434ae93620ba17ccdc9993` |
+| `tools/blender/build_blue_hour_badges.py` | Editable procedural source | `0b5e7ec73c96481da299011726ed2ed61c08aabd202a9e2bdaa1adc503fd92dc` |
+| `tools/blender/build_blue_hour_bailiff.py` | Editable procedural source | `790a82ad079063534075f4a0d699479405a299e8d2a55a98b27c39a95165a185` |
+| `tools/blender/build_blue_hour_cobie.py` | Editable procedural source | `ca46f48d1dc5e712395ed41124558bf3fc6f1e78d78342a92d2748f3b79a5646` |
+| `tools/blender/build_blue_hour_quay.py` | Editable procedural source | `a6515265b8ff9496c759157649ff890bacfdb66f6d95a8c9c2775293cde7ae1a` |
+| `tools/blender/build_bluehour_landmarks.py` | Editable procedural source | `3a5596672165b3d29c8c8eb578d7a2eb0a889780158a2867f0b78d33e7f85a11` |
+| `tools/blender/build_bluehour_landmarks_stations.py` | Editable procedural source | `85db6940734221c0a6b18e2e44274fb2014b63d2fa4bd874c908efaa5b10cf02` |
+| `tools/blender/build_bluehour_venue.py` | Editable procedural source | `50c408ffb7f9df5a17ad8747bf063454c3e83d875b5543af13ab0b141b593cdd` |
+| `tools/blender/build_bluehour_venue_maps.py` | Editable procedural source | `459abe4345864d2ef4ddc56a853fad89de6e124835a2c8e0750c2c325b2adecf` |
+| `tools/blender/build_bluehour_venue_mesh.py` | Editable procedural source | `faabd348ce79846a411b863eed8a7f3bfdf08c15953ac9fdcb8ae8c4a3c65f8a` |
+| `tools/blender/build_rain_city_slice_landmark.py` | Editable procedural source | `0428237e213a6d29f2b35922b3982aee96c877cb6d08193dcbd5d95277553d3b` |
+| `tools/blender/build_salmon_opening_foundry.py` | Editable procedural source | `e939b90fee323ddf8a1e1e55223d920a8b34df1d11dfaae604fd1ee28e8839d6` |
+| `tools/blender/build_salmon_walker_atlas.py` | Editable procedural source | `b39d0df796d48ce86b6a3bcb91d75537ea2db3618c51653f1c5936794cfaa384` |
+| `tools/materials/blue_hour.py` | Editable procedural source | `522c103fcb5f4e1c804d152c044a8401ab418a82779d043c405ee7785f10e1fc` |

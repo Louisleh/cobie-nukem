@@ -37,6 +37,8 @@ func _fire_bark_shot() -> void:
 	if _bark_shots_remaining <= 0 or not is_inside_tree() or not enabled:
 		_bark_shots_remaining = 0
 		return
+	if _bark_shots_remaining < 3:
+		followup_fired.emit(self, true)
 	_hitscan(definition.secondary_damage, definition.range, 1.25, definition.knockback)
 	_flash_muzzle()
 	if feedback != null:

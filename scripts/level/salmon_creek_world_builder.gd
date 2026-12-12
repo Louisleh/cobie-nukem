@@ -1,6 +1,8 @@
 class_name SalmonCreekWorldBuilder
 extends Node
 
+signal facility_sound(id: StringName, at: Vector3)
+
 const DoorScene = preload("res://scenes/interactables/level_door.tscn")
 const SwitchScene = preload("res://scenes/interactables/level_switch.tscn")
 const SignScene = preload("res://scenes/interactables/narrative_sign.tscn")
@@ -8,14 +10,11 @@ const WallScene = preload("res://scenes/interactables/breakable_secret_wall.tscn
 const CheckpointScene = preload("res://scenes/interactables/level_checkpoint.tscn")
 const ZoneScene = preload("res://scenes/interactables/zone_trigger.tscn")
 const BallReturnScene = preload("res://scenes/interactables/ball_return_secret.tscn")
-const GoldenBallScene = preload("res://scenes/interactables/golden_ball_finale.tscn")
+const GoldenBallScene = preload("res://scenes/interactables/salmon_golden_ball.tscn")
 const EnvironmentKitScript = preload("res://scripts/level/salmon_creek_environment_kit.gd")
-const WetTurfTexture = preload("res://assets/textures/salmon_creek/wet_turf.png")
-const UtilityConcreteTexture = preload("res://assets/textures/salmon_creek/utility_concrete.png")
-const LabPanelTexture = preload("res://assets/textures/salmon_creek/lab_panels.png")
-const ArenaPlatingTexture = preload("res://assets/textures/salmon_creek/arena_plating.png")
+const Shutter := preload("res://assets/materials/salmon_creek/shed_shutter.tres")
 
-const NAVIGATION_SOURCE_LAYER := 1 << 19
+const GroundNavigation = preload("res://resources/navigation/salmon_creek_navigation.tres")
 
 var pickup_spawn_callable: Callable
 var on_zone_entered: Callable
@@ -30,35 +29,72 @@ var geometry: Node3D
 var actors: Node3D
 var interactables: Node3D
 var golden_ball: GoldenBallFinale
+var lab_checkpoint: LevelCheckpoint
 var navigation_region: NavigationRegion3D
 
-var _navigation_sources: Array[StaticBody3D] = []
+var _shed_switch: LevelSwitch
+var _production_kit: SalmonCreekEnvironmentKit
 var _build_parent: Node
 var _is_built := false
+var _render_preview := false
 var _pickups_populated := false
-var _surface_materials: Dictionary = {}
+var _finishes := preload("res://scripts/level/salmon_finishes.gd").new()
+var _parked_collision: Dictionary[CSGBox3D, Vector2i] = {}
 
 
 func build(owner: Node) -> void:
 	if _is_built:
 		return
 	_build_parent = owner
-	geometry = Node3D.new()
-	geometry.name = "Geometry"
-	owner.add_child(geometry)
-	actors = Node3D.new()
-	actors.name = "Actors"
-	owner.add_child(actors)
-	interactables = Node3D.new()
-	interactables.name = "Interactables"
-	owner.add_child(interactables)
-	_build_lighting()
-	_build_route_geometry()
+	if _render_preview:
+		# The staged level already owns these exact visual and physics RIDs.
+		assert(geometry.get_parent() == owner)
+		_render_preview = false
+		for solid in _parked_collision:
+			var masks: Vector2i = _parked_collision[solid]
+			solid.collision_layer = masks.x
+			solid.collision_mask = masks.y
+		_parked_collision.clear()
+	else:
+		_build_static_geometry()
+	actors = _container(&"Actors")
+	interactables = _container(&"Interactables")
 	_build_navigation()
-	_build_field_dressing()
+	_bind_level_signals()
 	_build_story_objects()
 	_build_zone_triggers()
 	_is_built = true
+
+
+func build_render_preview(stage: Node3D) -> void:
+	_render_preview = true
+	_build_parent = stage
+	_build_static_geometry()
+
+
+func _container(node_name: StringName) -> Node3D:
+	var node := Node3D.new()
+	node.name = node_name
+	_build_parent.add_child(node)
+	return node
+
+
+func _build_static_geometry() -> void:
+	geometry = _container(&"Geometry")
+	_build_lighting()
+	_build_route_geometry()
+	_build_field_dressing()
+
+
+func prepare_parked_collision() -> void:
+	for child in geometry.get_children():
+		var solid := child as CSGBox3D
+		if solid == null:
+			continue
+		_parked_collision[solid] = Vector2i(solid.collision_layer, solid.collision_mask)
+		solid.collision_layer = 0
+		solid.collision_mask = 0
+		solid.use_collision = true
 
 
 func populate_pickups() -> void:
@@ -73,12 +109,10 @@ func populate_pickups() -> void:
 
 func _build_lighting() -> void:
 	var environment := WorldEnvironment.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("101c29")
-	sky_material.sky_horizon_color = Color("52666d")
-	sky_material.ground_bottom_color = Color("111b1d")
-	sky_material.ground_horizon_color = Color("46595a")
-	sky_material.sun_angle_max = 8.0
+	environment.name = "WorldEnvironment"
+	var sky_material := ShaderMaterial.new()
+	sky_material.shader = preload("res://assets/materials/salmon_creek/incoming_front.gdshader")
+	sky_material.set_shader_parameter("mountains", preload("res://assets/textures/blue_hour/last_light.png"))
 	var sky := Sky.new()
 	sky.sky_material = sky_material
 	var env := Environment.new()
@@ -99,6 +133,9 @@ func _build_lighting() -> void:
 	moon.light_color = Color("a9c5d6")
 	moon.light_energy = 1.25
 	moon.shadow_enabled = true
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	moon.directional_shadow_max_distance = 38.0
+	moon.directional_shadow_blend_splits = true
 	_build_parent.add_child(moon)
 
 
@@ -106,6 +143,7 @@ func _build_route_geometry() -> void:
 	_box("WetSportsField", Vector3(0, -0.5, 0), Vector3(26, 1, 36), Color("315448"), &"soil")
 	_box("ShedFloor", Vector3(0, -0.5, -32), Vector3(15, 1, 25), Color("495057"), &"wood")
 	_box("TunnelFloor", Vector3(0, -0.5, -64), Vector3(10, 1, 39), Color("7e898c"), &"tunnel")
+	_build_tunnel_fork()
 	_box("LabFloor", Vector3(0, -0.5, -103), Vector3(24, 1, 38), Color("8798a3"), &"lab")
 	_box("DogParkFloor", Vector3(22, -0.5, -103), Vector3(18, 1, 22), Color("3d6b45"))
 	_box("SecretDogParkBridge", Vector3(12.5, -0.5, -103), Vector3(2, 1, 6), Color("46634f"))
@@ -119,6 +157,13 @@ func _build_route_geometry() -> void:
 	# Overlap the arena floor by more than one agent diameter. The previous
 	# half-metre visual seam became a disconnected island after radius erosion.
 	_box("ConnectorD", Vector3(0, -0.52, -124), Vector3(10, 0.96, 8), Color("564949"))
+	# Boss-entry sidesteps must not fall through the five-meter gap beside the
+	# bridge. Low solid rails preserve the gate width and the central nav route.
+	for side in [-1.0, 1.0]:
+		_box("ArenaBridgeGuard", Vector3(side * 5.15, 0.6, -124), Vector3(0.3, 1.2, 8), Color("626c69"), &"arena")
+		# Close the lab's outer shoulders as well: entering the bridge from a
+		# flank must not let ordinary combat movement step off the lab floor.
+		_box("LabShoulderGuard", Vector3(side * 8.5, 0.6, -121.85), Vector3(7.0, 1.2, 0.3), Color("626c69"), &"arena")
 	# Side boundaries leave the main route readable while stopping accidental skips.
 	_wall_pair(13, 0, 36)
 	_wall_pair(7.5, -32, 25)
@@ -129,6 +174,7 @@ func _build_route_geometry() -> void:
 	_box("LabEastBoundaryRear", Vector3(12, 2, -113.75), Vector3(0.6, 4, 16.5), Color("34434a"))
 	_box("LabEastBoundaryFront", Vector3(12, 2, -92.25), Vector3(0.6, 4, 15.5), Color("34434a"))
 	_wall_pair(18, -147, 40)
+	_box("ArenaRearBoundary", Vector3(0, 1.5, -166.75), Vector3(36, 3, 0.5), Color("626c69"), &"arena")
 	# Tunnels and lab receive low ceilings; exterior zones remain storm-open.
 	_box("TunnelCeiling", Vector3(0, 4.2, -64), Vector3(10, 0.5, 39), Color("6e7779"), &"tunnel")
 	_box("LabCeiling", Vector3(0, 5.0, -103), Vector3(24, 0.5, 38), Color("7b8a92"), &"lab")
@@ -138,60 +184,74 @@ func _build_route_geometry() -> void:
 		_box("ArenaCover", pos, Vector3(3, 2, 3), Color("70584d"))
 
 
+func _build_tunnel_fork() -> void:
+	# The flat main lane stays open through the fork. An east-side ramp and
+	# shallow divider lead to a raised service lane with a view of the collar
+	# chamber. The exit ramp rejoins the main floor before the collar.
+	var ramp_degrees := rad_to_deg(atan2(0.75, 6.0))
+	var deck_color := Color("606d78")
+	_box("TunnelServiceRampIn", Vector3(3.25, 0.256, -59), Vector3(2.9, 0.24, 6.07), deck_color, &"tunnel", ramp_degrees)
+	_box("TunnelServiceDeck", Vector3(3.25, 0.375, -65), Vector3(2.9, 0.75, 6), deck_color, &"tunnel")
+	_box("TunnelServiceRampOut", Vector3(3.25, 0.256, -71), Vector3(2.9, 0.24, 6.07), deck_color, &"tunnel", -ramp_degrees)
+	_box("TunnelServiceDivider", Vector3(1.55, 0.7, -65), Vector3(0.5, 1.4, 5.6), Color("a58243"), &"tunnel")
+
+
 func _build_navigation() -> void:
 	navigation_region = NavigationRegion3D.new()
 	navigation_region.name = "GroundNavigation"
-	var navigation_mesh := NavigationMesh.new()
-	navigation_mesh.agent_radius = 0.5
-	navigation_mesh.agent_height = 2.0
-	navigation_mesh.agent_max_climb = 0.5
-	navigation_mesh.agent_max_slope = 45.0
-	navigation_mesh.cell_size = 0.25
-	navigation_mesh.cell_height = 0.25
-	navigation_mesh.region_min_size = 1.0
-	navigation_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	navigation_mesh.geometry_collision_mask = NAVIGATION_SOURCE_LAYER
-	navigation_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_EXPLICIT
-	navigation_mesh.geometry_source_group_name = &"salmon_navigation_source"
-	# Keep ceiling and roof tops out of the traversable set while covering every
-	# authored route zone and the secret dog-park bridge.
-	navigation_mesh.filter_baking_aabb = AABB(Vector3(-20.0, -1.1, -170.0), Vector3(40.0, 4.0, 190.0))
-	navigation_region.navigation_mesh = navigation_mesh
+	# Regenerate from the route colliders with tools/bake_salmon_navigation.gd.
+	navigation_region.navigation_mesh = GroundNavigation
 	_build_parent.add_child(navigation_region)
-	# CSG collision/meshes finish synchronizing after this construction pass.
-	# Defer one turn, then bake synchronously so native and single-threaded Web
-	# builds share the same deterministic map. Enemies retain direct steering for
-	# that first turn and switch to paths as soon as the map iteration is ready.
-	call_deferred("_bake_navigation")
+	call_deferred("_register_navigation")
 
 
-func _bake_navigation() -> void:
-	if is_instance_valid(navigation_region):
-		navigation_region.bake_navigation_mesh(false)
-		# Assign the completed resource to the server RID explicitly. Linux
-		# headless otherwise defers the node's resource-change notification beyond
-		# a physics-only test loop, while macOS applies it in the same turn.
-		var navigation_map := navigation_region.get_navigation_map()
-		NavigationServer3D.region_set_map(navigation_region.get_rid(), navigation_map)
-		NavigationServer3D.region_set_navigation_mesh(navigation_region.get_rid(), navigation_region.navigation_mesh)
-		NavigationServer3D.map_set_active(navigation_map, true)
-		NavigationServer3D.map_force_update(navigation_map)
-	for source in _navigation_sources:
-		if is_instance_valid(source):
-			source.queue_free()
-	_navigation_sources.clear()
+func _register_navigation() -> void:
+	if not is_instance_valid(navigation_region):
+		return
+	# Publish to the server before physics-only tests and the first agent tick.
+	var navigation_map := navigation_region.get_navigation_map()
+	NavigationServer3D.region_set_map(navigation_region.get_rid(), navigation_map)
+	NavigationServer3D.region_set_navigation_mesh(navigation_region.get_rid(), GroundNavigation)
+	NavigationServer3D.map_set_active(navigation_map, true)
+	NavigationServer3D.map_force_update(navigation_map)
 
 
 func _build_field_dressing() -> void:
-	# Bold markings and silhouettes give the opening field immediate scale and
-	# navigation cues even at the low internal render resolution.
 	for z in [-12.0, -4.0, 4.0, 12.0]:
 		_prop_box("FieldStripe", Vector3(0, 0.025, z), Vector3(23, 0.035, 0.10), Color("b7c9aa"))
 	for x in [-10.0, 10.0]:
 		_prop_box("Touchline", Vector3(x, 0.03, 0), Vector3(0.10, 0.04, 32), Color("b7c9aa"))
-	var production_kit := EnvironmentKitScript.new() as SalmonCreekEnvironmentKit
-	production_kit.name = "SalmonCreekProductionKit"
-	production_kit.build(geometry)
+	_production_kit = EnvironmentKitScript.new() as SalmonCreekEnvironmentKit
+	_production_kit.name = "SalmonCreekProductionKit"
+	_production_kit.build(geometry)
+
+
+func _bind_level_signals() -> void:
+	if _build_parent.has_signal("enemy_spawned"):
+		_build_parent.enemy_spawned.connect(_production_kit.dress_field_drone)
+	if _build_parent.has_signal("level_ready"):
+		_build_parent.level_ready.connect(_on_player_ready, CONNECT_ONE_SHOT)
+	if _build_parent.has_signal("boss_state_changed"):
+		_build_parent.boss_state_changed.connect(_on_boss_state_changed)
+
+
+func _on_player_ready(actor: Node3D) -> void:
+	if actor == null:
+		return
+	if lab_checkpoint.used:
+		# A cold Continue behind the lab gate must also preserve the way back.
+		_shed_switch.is_active = true
+		var gate := _shed_switch.get_node(_shed_switch.target_path) as LevelDoor
+		gate.unlock()
+		gate.open()
+		_production_kit.set_shed_powered()
+	else:
+		_production_kit.play_opening_theft(func(at: Vector3) -> void: facility_sound.emit(&"salmon_ball_grab", at))
+
+
+func _on_boss_state_changed(state: StringName, _fraction: float) -> void:
+	if _production_kit.set_arena_state(state):
+		facility_sound.emit(&"salmon_recovery_iris", golden_ball.global_position)
 
 
 func _build_story_objects() -> void:
@@ -211,10 +271,10 @@ func _build_story_objects() -> void:
 	# Mount the tunnel policy board flat against the west wall, facing inward.
 	# Its former across-corridor orientation buried half the four-metre board in
 	# the boundary and created a large invisible collision obstruction.
-	_sign("LEASH LENGTH SUBJECT TO\nALGORITHMIC REVIEW", Vector3(-4.78, 2.05, -58), 90, "TunnelPolicySign")
+	_sign("LEASH LENGTH SUBJECT TO\nALGORITHMIC REVIEW", Vector3(-4.32, 2.05, -57.5), 90, "TunnelPolicySign")
 	_sign("GOOD DOG STATUS:\nREVOKED", Vector3(6, 1.5, -91), 0, "LabStatusSign")
 	_sign("EMPLOYEE OF THE MONTH:\nVACUUM CLEANER", Vector3(-7, 1.5, -108), 0, "LabEmployeeSign")
-	_sign("JOY EVENT DETECTED.\nINCIDENT CREATED.", Vector3(7, 1.5, -116), 0, "LabIncidentSign")
+	_sign("JOY EVENT DETECTED.\nINCIDENT CREATED.", Vector3(10.38, 2.05, -115.55), -90, "LabIncidentSign")
 	_sign("FETCH THIS!", Vector3(0, 2.0, -164), 0, "ArenaFinaleSign")
 
 	var shed_gate := DoorScene.instantiate() as LevelDoor
@@ -223,21 +283,24 @@ func _build_story_objects() -> void:
 	shed_gate.size = Vector3(8, 4, 0.6)
 	shed_gate.access_denied.connect(_on_narrative_request)
 	interactables.add_child(shed_gate)
+	for panel: MeshInstance3D in shed_gate.find_children("*", "MeshInstance3D", false, false):
+		panel.material_override = Shutter
 	var tunnel_gate := DoorScene.instantiate() as LevelDoor
 	tunnel_gate.name = "TunnelGate"
 	tunnel_gate.position = Vector3(0, 2, -44)
 	tunnel_gate.size = Vector3(8, 4, 0.6)
 	tunnel_gate.starts_locked = true
 	tunnel_gate.locked_interaction_label = "LOCKED — SWITCH BACK LEFT"
-	tunnel_gate.locked_message = "TUNNEL POWER OFF. SWITCH ON THE SHED'S BACK-LEFT WALL."
+	tunnel_gate.switch_locked_message = "SHED POWER SWITCH ON THE BACK-LEFT WALL."
 	tunnel_gate.access_denied.connect(_on_narrative_request)
 	interactables.add_child(tunnel_gate)
-	var shed_switch := SwitchScene.instantiate() as LevelSwitch
-	shed_switch.switch_id = &"shed_power"
-	shed_switch.position = Vector3(-5.8, 1.2, -39)
-	interactables.add_child(shed_switch)
-	shed_switch.target_path = shed_switch.get_path_to(tunnel_gate)
-	shed_switch.activated.connect(_on_shed_switch_activated)
+	preload("res://scripts/level/afterlight.gd").stop(tunnel_gate)
+	_shed_switch = SwitchScene.instantiate() as LevelSwitch
+	_shed_switch.switch_id = &"shed_power"
+	_shed_switch.position = Vector3(-5.8, 1.2, -39)
+	interactables.add_child(_shed_switch)
+	_shed_switch.target_path = _shed_switch.get_path_to(tunnel_gate)
+	_shed_switch.activated.connect(_on_shed_switch_activated)
 	var lab_gate := DoorScene.instantiate() as LevelDoor
 	lab_gate.name = "LabGate"
 	lab_gate.position = Vector3(0, 2, -83)
@@ -246,13 +309,16 @@ func _build_story_objects() -> void:
 	lab_gate.locked_message = "ACCESS COLLAR REQUIRED. NO EXCEPTIONS, EXCEPT COBIE."
 	lab_gate.access_denied.connect(_on_narrative_request)
 	interactables.add_child(lab_gate)
+	preload("res://scripts/level/afterlight.gd").stop(lab_gate)
 	var arena_gate := DoorScene.instantiate() as LevelDoor
 	arena_gate.name = "ArenaGate"
 	arena_gate.position = Vector3(0, 2, -124)
 	arena_gate.size = Vector3(10, 4, 0.6)
 	arena_gate.starts_locked = true
+	arena_gate.switch_locked_message = "LOCKED — OVERRIDE ANIMAL CONTROL IN THE LAB"
 	arena_gate.access_denied.connect(_on_narrative_request)
 	interactables.add_child(arena_gate)
+	preload("res://scripts/level/afterlight.gd").stop(arena_gate)
 	var lab_switch := SwitchScene.instantiate() as LevelSwitch
 	lab_switch.switch_id = &"walker_release"
 	lab_switch.prompt = "OVERRIDE ANIMAL CONTROL"
@@ -262,7 +328,7 @@ func _build_story_objects() -> void:
 	lab_switch.activated.connect(_on_lab_switch_activated)
 	var secret_wall := WallScene.instantiate() as BreakableSecretWall
 	secret_wall.position = Vector3(11.8, 1.5, -103)
-	secret_wall.rotation_degrees.y = 90
+	secret_wall.rotation_degrees.y = -90
 	secret_wall.broken.connect(_on_secret_discovered)
 	interactables.add_child(secret_wall)
 	var ball_return := BallReturnScene.instantiate() as BallReturnSecret
@@ -272,21 +338,25 @@ func _build_story_objects() -> void:
 	interactables.add_child(ball_return)
 	golden_ball = GoldenBallScene.instantiate() as GoldenBallFinale
 	golden_ball.position = Vector3(0, 1.2, -146)
-	golden_ball.claimed.connect(_on_golden_ball_claimed)
+	if on_golden_ball_claimed.is_valid():
+		golden_ball.claimed.connect(on_golden_ball_claimed)
 	interactables.add_child(golden_ball)
-	var checkpoint := CheckpointScene.instantiate() as LevelCheckpoint
-	checkpoint.checkpoint_id = &"lab_entry"
-	checkpoint.position = Vector3(0, 1.5, -87)
-	checkpoint.activated.connect(_on_checkpoint_activated)
-	interactables.add_child(checkpoint)
+	lab_checkpoint = CheckpointScene.instantiate() as LevelCheckpoint
+	lab_checkpoint.checkpoint_id = &"lab_entry"
+	lab_checkpoint.position = Vector3(0, 1.5, -87)
+	# The room widens immediately after ConnectorC. A player can reach either
+	# side wall before crossing this threshold. All lanes share one save.
+	lab_checkpoint.trigger_size = Vector3(24, 3, 2)
+	lab_checkpoint.activated.connect(_on_checkpoint_activated)
+	interactables.add_child(lab_checkpoint)
 
 
 func _build_pickups() -> void:
 	_spawn_pickup("res://scenes/pickups/treat.tscn", Vector3(-5, 0.8, 1))
-	_spawn_pickup("res://scenes/pickups/barkshot_weapon.tscn", Vector3(0, 0.8, -34))
+	_spawn_pickup("res://scenes/pickups/barkshot_weapon.tscn", Vector3(0, 0.8, -22.5))
 	_spawn_pickup("res://scenes/pickups/shells.tscn", Vector3(4, 0.8, -38))
-	_spawn_pickup("res://scenes/pickups/access_collar.tscn", Vector3(0, 0.8, -72))
-	_spawn_pickup("res://scenes/pickups/premium_treat.tscn", Vector3(-3, 0.8, -76))
+	_spawn_pickup("res://scenes/pickups/access_collar.tscn", Vector3(0, 0.8, -76))
+	_spawn_pickup("res://scenes/pickups/premium_treat.tscn", Vector3(3.25, 1.55, -67))
 	_spawn_pickup("res://scenes/pickups/fetch_launcher_weapon.tscn", Vector3(0, 0.8, -105))
 	_spawn_pickup("res://scenes/pickups/tennis_balls.tscn", Vector3(6, 0.8, -110))
 	_spawn_pickup("res://scenes/pickups/leather_padding.tscn", Vector3(22, 0.8, -99))
@@ -328,61 +398,19 @@ func _wall_pair(x: float, z: float, length: float) -> void:
 	_box("Boundary", Vector3(x, 2, z), Vector3(0.6, 4, length), Color("34434a"))
 
 
-func _box(node_name: String, center: Vector3, size: Vector3, color: Color, surface_type: StringName = &"concrete") -> CSGBox3D:
+func _box(node_name: String, center: Vector3, size: Vector3, color: Color, surface_type: StringName = &"concrete", pitch_degrees := 0.0) -> CSGBox3D:
 	var box := CSGBox3D.new()
 	box.name = node_name
 	box.position = center
 	box.size = size
-	box.use_collision = true
+	box.rotation_degrees.x = pitch_degrees
+	box.use_collision = not _render_preview
 	box.set_meta(&"surface_type", surface_type)
-	var material := _surface_material(surface_type, color)
-	box.material = material
+	box.material = _finishes.architecture(node_name, center, surface_type, color)
+	if size.y < 0.55 or node_name.ends_with("Floor") or node_name == "WetSportsField":
+		box.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	geometry.add_child(box)
-	# A temporary CPU-side collider avoids copying CSG render meshes back from
-	# the GPU during the runtime bake. It lives on a navigation-only layer and is
-	# removed immediately after the one-time bake.
-	var navigation_source := StaticBody3D.new()
-	navigation_source.name = "%sNavigationSource" % node_name
-	navigation_source.position = center
-	navigation_source.collision_layer = NAVIGATION_SOURCE_LAYER
-	navigation_source.collision_mask = 0
-	navigation_source.add_to_group(&"salmon_navigation_source")
-	var navigation_shape := CollisionShape3D.new()
-	var box_shape := BoxShape3D.new()
-	box_shape.size = size
-	navigation_shape.shape = box_shape
-	navigation_source.add_child(navigation_shape)
-	geometry.add_child(navigation_source)
-	_navigation_sources.append(navigation_source)
 	return box
-
-
-func _surface_material(surface_type: StringName, color: Color) -> StandardMaterial3D:
-	var texture: Texture2D
-	match surface_type:
-		&"soil": texture = WetTurfTexture
-		&"tunnel", &"concrete": texture = UtilityConcreteTexture
-		&"lab": texture = LabPanelTexture
-		&"arena": texture = ArenaPlatingTexture
-		_: texture = null
-	var key := "%s:%s" % [surface_type, color.to_html()]
-	if _surface_materials.has(key):
-		return _surface_materials[key]
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.88
-	if texture != null:
-		material.albedo_texture = texture
-		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		material.texture_repeat = true
-		material.uv1_triplanar = true
-		material.uv1_world_triplanar = true
-		material.uv1_scale = Vector3(0.22, 0.22, 0.22)
-	if surface_type in [&"lab", &"arena"]:
-		material.metallic = 0.42
-		material.roughness = 0.48
-	_surface_materials[key] = material
-	return material
 
 
 func _prop_box(node_name: String, center: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
@@ -392,10 +420,9 @@ func _prop_box(node_name: String, center: Vector3, size: Vector3, color: Color) 
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	prop.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.88
-	mesh.material = material
+	prop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Shared renderer-owned material for repeated pitch markings.
+	mesh.material = _finishes.coat(&"paint", color)
 	geometry.add_child(prop)
 	return prop
 
@@ -416,10 +443,16 @@ func _on_secret_discovered(secret_id: StringName, title: String, _source: Node =
 
 
 func _on_shed_switch_activated(_id: StringName, _actor: Node) -> void:
+	if _production_kit != null:
+		_production_kit.set_shed_powered()
+	facility_sound.emit(&"salmon_facility_relay", _shed_switch.global_position)
 	_emit_narrative_message("MAINTENANCE ACCESS: NEEDLESSLY DRAMATIC.", 2.5)
 
 
 func _on_lab_switch_activated(_id: StringName, _actor: Node) -> void:
+	if _production_kit != null:
+		_production_kit.set_lab_released()
+	facility_sound.emit(&"salmon_facility_relay", Vector3(8.5, 1.2, -117))
 	if on_objective_action.is_valid():
 		on_objective_action.call(ObjectiveDefinition.Kind.ACTIVATE, &"walker_release")
 
@@ -431,11 +464,6 @@ func _on_narrative_request(text: String) -> void:
 func _on_checkpoint_activated(id: StringName, position_value: Vector3) -> void:
 	if on_checkpoint_activated.is_valid():
 		on_checkpoint_activated.call(id, position_value)
-
-
-func _on_golden_ball_claimed(_actor: Node) -> void:
-	if on_golden_ball_claimed.is_valid():
-		on_golden_ball_claimed.call(_actor)
 
 
 func _emit_narrative_message(text: String, duration: float) -> void:

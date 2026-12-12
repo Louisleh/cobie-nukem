@@ -15,7 +15,7 @@ const STATE_STUNNED := 5
 const STATE_DEAD := 6
 const DIRECTION_FRAMES: Array[int] = [0, 1, 2, 3, 3, 3, 2, 1]
 
-enum OverrideType { NONE, TELEGRAPH, ATTACK, MILESTONE }
+enum OverrideType { NONE, TELEGRAPH, ATTACK, MILESTONE, BRACED_ATTACK }
 
 @export var sprite_path := NodePath("../Visual/DetailedSprite")
 @export var atlas_texture: Texture2D
@@ -30,6 +30,9 @@ var _sprite: Sprite3D
 var _base_position := Vector3.ZERO
 var _base_scale := Vector3.ONE
 var _base_rotation := Vector3.ZERO
+var _pose_position := Vector3.ZERO
+var _pose_scale := Vector3.ONE
+var _pose_rotation := Vector3.ZERO
 var _base_modulate := Color.WHITE
 var _state := STATE_IDLE
 var _direction_index := 0
@@ -70,9 +73,13 @@ func _ready() -> void:
 	var actor_state = _actor.get("state")
 	_state = int(actor_state) if actor_state is int else STATE_IDLE
 	if _use_profile:
+		if _active_profile.scale_metadata_required:
+			_sprite.pixel_size = _active_profile.sprite_pixel_size()
+			_sprite.position.y = _active_profile.sprite_center_height()
+			_base_position = _sprite.position
 		_sprite.texture = _active_profile.atlas_texture
 		_sprite.hframes = EnemyPresentationProfile.HORIZONTAL_FRAMES
-		_sprite.vframes = EnemyPresentationProfile.VERTICAL_FRAMES
+		_sprite.vframes = _active_profile.atlas_row_count()
 		_near_hz = _active_profile.animation_fps
 		_distant_hz = _active_profile.far_animation_fps
 		distant_distance = _active_profile.far_distance
@@ -104,6 +111,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# The direction and illustrated pose remain discrete. Carry weight between
+	# samples without delaying the first frame of a telegraph or a hit.
+	var weight := 1.0 - exp(-25.0 * delta)
+	_sprite.position = _sprite.position.lerp(_pose_position, weight)
+	_sprite.scale = _sprite.scale.lerp(_pose_scale, weight)
+	_sprite.rotation = _sprite.rotation.lerp(_pose_rotation, weight)
 	_tick_accumulator += delta
 	_distant_frame_time += delta
 	var tick_seconds := 1.0 / maxf(_effective_animation_hz(), 0.0001)
@@ -219,12 +232,12 @@ static func atlas_frame_for_profile(profile: EnemyPresentationProfile, state_val
 	if profile == null:
 		return atlas_frame_for(state_value, direction_index)
 	var clamped_direction := wrapi(direction_index, 0, 8)
-	if override_type == OverrideType.TELEGRAPH:
-		return profile.reaction_telegraph_frame()
+	if override_type == OverrideType.TELEGRAPH or override_type == OverrideType.BRACED_ATTACK:
+		return profile.reaction_telegraph_frame(clamped_direction)
 	if override_type == OverrideType.ATTACK:
-		return profile.reaction_attack_frame()
+		return profile.reaction_attack_frame(clamped_direction)
 	if override_type == OverrideType.MILESTONE:
-		return profile.reaction_milestone_frame()
+		return profile.reaction_milestone_frame(clamped_direction)
 
 	match state_value:
 		STATE_IDLE:
@@ -233,17 +246,17 @@ static func atlas_frame_for_profile(profile: EnemyPresentationProfile, state_val
 			var row: int = profile.direction_row_a() if (pose_step % 2 == 0) else profile.direction_row_b()
 			return profile.direction_frame(clamped_direction, row)
 		STATE_ALERT:
-			return profile.reaction_alert_frame()
+			return profile.reaction_alert_frame(clamped_direction)
 		STATE_ATTACK:
-			return profile.reaction_attack_frame()
+			return profile.reaction_attack_frame(clamped_direction)
 		STATE_HURT:
-			return profile.reaction_hurt_frame()
+			return profile.reaction_hurt_frame(clamped_direction)
 		STATE_STUNNED:
-			return profile.reaction_stagger_frame()
+			return profile.reaction_stagger_frame(clamped_direction)
 		STATE_DEAD:
-			return profile.reaction_death_frame()
+			return profile.reaction_death_frame(clamped_direction)
 		_:
-			return profile.reaction_alert_frame()
+			return profile.reaction_alert_frame(clamped_direction)
 
 
 func debug_current_pose() -> StringName:
@@ -284,6 +297,8 @@ func _apply_pose() -> void:
 					current_pose = &"attack"
 				OverrideType.MILESTONE:
 					current_pose = &"milestone"
+				OverrideType.BRACED_ATTACK:
+					current_pose = &"brace"
 				_:
 					current_pose = &"unknown"
 		else:
@@ -350,7 +365,7 @@ func _apply_pose() -> void:
 	var tint := _base_modulate
 	match _state:
 		STATE_IDLE:
-			offset.y = (0.018 if _pose_step >= 2 else 0.0) * motion_scale
+			offset.y = (1.0 - cos(3.8 * _distant_frame_time)) * 0.009 * motion_scale
 		STATE_ALERT:
 			offset.y = (0.11 if _pose_step == 0 else 0.045) * motion_scale
 			pose_scale = Vector3(1.06, 1.06, 1.0)
@@ -380,16 +395,18 @@ func _apply_pose() -> void:
 	if _accent_steps > 0:
 		tint = tint.lerp(attack_accent, 0.34)
 
-	_sprite.position = _base_position + offset
-	_sprite.scale = _base_scale * pose_scale
-	_sprite.rotation = _base_rotation + Vector3(0.0, 0.0, roll)
+	var settings := get_node_or_null("/root/SettingsManager")
+	var muted := settings != null and bool(settings.get_value(&"accessibility", &"reduced_motion", false))
+	_pose_position = _base_position if muted else _base_position + offset
+	_pose_scale = _base_scale if muted else _base_scale * pose_scale
+	_pose_rotation = _base_rotation if muted else _base_rotation + Vector3(0.0, 0.0, roll)
 	_sprite.modulate = tint
 	_current_pose_name = current_pose
 
 
 func _on_state_changed(_previous: int, current: int) -> void:
 	_state = int(current)
-	if _state == STATE_DEAD:
+	if _state in [STATE_DEAD, STATE_HURT, STATE_STUNNED] or (_state != STATE_ATTACK and _override_type == OverrideType.BRACED_ATTACK):
 		_override_type = OverrideType.NONE
 	_pose_step = 0
 	_tick_accumulator = 0.0
@@ -409,6 +426,10 @@ func _on_elite_break() -> void:
 
 
 func _on_boss_phase_changed(_previous: int, current: int) -> void:
+	if _state == STATE_DEAD and _use_profile and not _active_profile.directional_reaction_rows.is_empty():
+		_accent_steps = 0
+		_apply_pose()
+		return
 	_accent_steps = 4
 	match current:
 		1:
@@ -428,8 +449,11 @@ func _on_telegraph_started(_kind: StringName, duration: float) -> void:
 	_apply_pose()
 
 
-func _on_attack_fired(_kind: StringName) -> void:
-	_set_override(OverrideType.ATTACK, _active_profile.attack_hold_seconds if _active_profile != null else 0.16)
+func _on_attack_fired(kind: StringName) -> void:
+	if _use_profile and _active_profile.braced_attack_kind != &"" and kind == _active_profile.braced_attack_kind:
+		_set_override(OverrideType.BRACED_ATTACK, INF)
+	else:
+		_set_override(OverrideType.ATTACK, _active_profile.attack_hold_seconds if _active_profile != null else 0.16)
 	_apply_pose()
 
 

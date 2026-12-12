@@ -7,8 +7,20 @@ signal activated(switch_id: StringName, actor: Node)
 @export var prompt := "USE SWITCH"
 @export var one_shot := true
 @export var target_path: NodePath
-@export var enabled := true
-var is_active := false
+@export var enabled := true:
+	set(value):
+		enabled = value
+		_sync_lamp()
+var is_active := false:
+	set(value):
+		is_active = value
+		_sync_lamp()
+var _lamp: StandardMaterial3D
+
+
+func _sync_lamp() -> void:
+	if _lamp != null:
+		_lamp.albedo_color = Color("70ffce") if is_active else (Color("ffdc61") if enabled else Color("7d6860"))
 
 
 func _ready() -> void:
@@ -41,8 +53,10 @@ func set_enabled(value: bool) -> void:
 
 
 func _build_visual() -> void:
-	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new(); box.size = Vector3(0.7, 1.0, 0.25); mesh.mesh = box
-	var material := StandardMaterial3D.new(); material.albedo_color = Color("f0b429"); material.emission_enabled = true; material.emission = Color("7b4f00")
-	mesh.material_override = material; add_child(mesh)
-	var shape := CollisionShape3D.new(); var box_shape := BoxShape3D.new(); box_shape.size = box.size; shape.shape = box_shape; add_child(shape)
+	_lamp = preload("res://scripts/level/afterlight.gd").contact(self)
+	_sync_lamp()
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = Vector3(0.7, 1.0, 0.25)
+	shape.shape = box_shape
+	add_child(shape)

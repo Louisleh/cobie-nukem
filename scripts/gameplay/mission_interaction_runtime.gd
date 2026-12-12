@@ -11,6 +11,10 @@ signal secret_requested(secret_id: StringName, title: String, source: Node)
 const MIN_LOOT_DROP_COUNT := 1
 const MAX_LOOT_DROP_COUNT := 8
 
+const PARKS_STOCK := preload("res://assets/models/props/raincheck_interactions.glb")
+static var _surfaces: Dictionary[StringName, Mesh] = {}
+static var _paint: StandardMaterial3D
+
 var _interactions: Dictionary = {}
 var _restored_secrets: Dictionary = {}
 
@@ -145,6 +149,7 @@ func _spawn_interaction(placement: InteractionPlacement, parent: Node3D) -> Worl
 	interaction.name = "Interaction_%s" % placement_id
 	interaction.definition = definition
 	interaction.transform = placement.transform
+	_fit_stock(interaction, placement.definition.id)
 	interaction.secret_requested.connect(_on_secret_requested)
 	interaction.loot_requested.connect(_on_loot_requested.bind(interaction))
 	parent.add_child(interaction)
@@ -186,3 +191,33 @@ func _restore_secret_interaction(interaction: WorldInteraction) -> void:
 		"kind": int(definition.kind),
 		"activated": true
 	})
+
+
+# A placement has a unique save key. Its original catalog definition selects
+# the shell, independently of the visible/consumed state owned by the actor.
+static func _fit_stock(actor: WorldInteraction, stock_id: StringName) -> void:
+	if not String(stock_id).begins_with("salmon_"):
+		return
+	if _surfaces.is_empty():
+		var rack := PARKS_STOCK.instantiate()
+		for mesh: MeshInstance3D in rack.find_children("*", "MeshInstance3D", true, false):
+			_surfaces[mesh.name] = mesh.mesh
+		rack.free()
+		_paint = StandardMaterial3D.new()
+		_paint.vertex_color_use_as_albedo = true
+		_paint.vertex_color_is_srgb = false
+		_paint.roughness = 0.64
+		_paint.emission_enabled = true
+		_paint.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		_paint.emission = Color.WHITE
+		_paint.emission_energy_multiplier = 0.23
+	if not _surfaces.has(stock_id):
+		return
+	var casing := MeshInstance3D.new()
+	casing.name = "ParksInventory"
+	casing.mesh = _surfaces[stock_id]
+	casing.material_override = _paint
+	casing.scale = actor.definition.visual_size
+	casing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	casing.visibility_range_end = 55.0
+	actor.add_child(casing)

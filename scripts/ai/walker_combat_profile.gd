@@ -11,10 +11,15 @@ extends Resource
 @export var phase_charge_speed_multipliers: Array[float] = []
 @export var phase_damage_multipliers: Array[float] = []
 @export var phase_weak_point_multipliers: Array[float] = []
+@export_range(1.0, 5.0, 0.1) var phase_opening_timeout := 3.0
 @export var summon_scene: PackedScene
 @export var summon_attack_interval := 3
 @export_range(1, 24, 1) var max_live_summons := 3
 @export_range(0.01, 2.0, 0.01) var followup_bolt_delay := 0.15
+@export_range(0.1, 2.0, 0.05) var charge_duration := 0.65
+@export_range(0.1, 2.0, 0.05) var charge_recovery_seconds := 0.65
+@export_range(0.1, 2.0, 0.05) var charge_contact_distance := 1.9
+@export_range(0.1, 3.0, 0.1) var charge_damage_multiplier := 1.4
 
 
 func validate() -> PackedStringArray:
@@ -46,6 +51,16 @@ func validate() -> PackedStringArray:
 			errors.append("Walker phase %d missing weak-point multiplier" % idx)
 		if phase_attack_kinds.size() <= idx:
 			errors.append("Walker phase %d missing attack kind" % idx)
+	if not is_finite(charge_duration) or charge_duration < 0.1 or charge_duration > 2.0:
+		errors.append("charge_duration must be finite and between 0.1 and 2 seconds")
+	if not is_finite(charge_recovery_seconds) or charge_recovery_seconds < 0.1 or charge_recovery_seconds > 2.0:
+		errors.append("charge_recovery_seconds must be finite and between 0.1 and 2 seconds")
+	if not is_finite(charge_contact_distance) or charge_contact_distance <= 0.0 or charge_contact_distance > 2.0:
+		errors.append("charge_contact_distance must be finite and within 2 metres")
+	if not is_finite(charge_damage_multiplier) or charge_damage_multiplier <= 0.0 or charge_damage_multiplier > 3.0:
+		errors.append("charge_damage_multiplier must be finite and between 0 and 3")
+	if not is_finite(phase_opening_timeout) or phase_opening_timeout < 1.0 or phase_opening_timeout > 5.0:
+		errors.append("phase_opening_timeout must be finite and between 1 and 5 seconds")
 	if summon_attack_interval <= 0:
 		errors.append("summon_attack_interval must be positive")
 	if max_live_summons < 1:

@@ -9,6 +9,15 @@ const PlayerScene := preload("res://scenes/player/cobie_player.tscn")
 const PauseScene := preload("res://scenes/ui/pause_menu.tscn")
 const ControlsScene := preload("res://scenes/ui/mobile_controls.tscn")
 
+class FailingSave extends Node:
+	func load_slot(_slot: StringName) -> Dictionary:
+		return {}
+	func save_slot(_slot: StringName, _payload: Dictionary) -> Error:
+		return ERR_CANT_CREATE
+	func delete_slot(_slot: StringName) -> Error:
+		return OK
+
+
 var failures := PackedStringArray()
 
 
@@ -19,6 +28,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await _test_opening_grace_timer_lifecycle()
 	await _test_finale_completion_and_checkpoint_clear()
+	await _test_finale_save_failure_retry()
 	await _test_checkpoint_save_without_presentation()
 	await _test_repeated_fall_death_and_restart()
 	await _test_pause_suppression_during_death_and_victory()
@@ -102,10 +112,43 @@ func _test_finale_completion_and_checkpoint_clear() -> void:
 	_expect(level.completion_started, "finale claim starts completion")
 	_expect(level._golden_ball.claimed_once and not level._golden_ball.enabled, "successful claim consumes reward once")
 	_expect(level._objective_tracker.completed.has(&"fetch_ball"), "saved claim completes the final objective")
+	level._golden_ball.enable_as_reward()
+	_expect(not level._golden_ball.enabled, "duplicate reward reveal cannot rearm a claimed ball")
+	var reward_position: Vector3 = level.player.global_position if level.player != null else Vector3.ZERO
+	level.restart_from_checkpoint()
+	_expect(level.completion_started and not level._golden_ball.enabled, "restart during victory cannot revive the reward")
+	if level.player != null:
+		_expect(level.player.global_position.is_equal_approx(reward_position), "restart during victory cannot move the player")
 	_expect(save_manager.load_slot(&"checkpoint").is_empty(), "finishing the level clears the stale checkpoint")
-	await create_timer(1.5).timeout
-	_expect(completions[0] == 1, "double finale claims complete the level exactly once")
+	await create_timer(3.7).timeout
+	level._finalize_level_completion()
+	_expect(completions[0] == 1, "duplicate claim and completion callbacks complete exactly once")
+	var saved: Dictionary = save_manager.load_slot(&"campaign_progress")
+	_expect("episode_1_level_1" in saved.get("completed_missions", []), "real reward interaction persists completion")
 	_expect(game_state.phase == game_state.Phase.VICTORY, "finale finishes the run")
+	level.free()
+	await process_frame
+
+
+func _test_finale_save_failure_retry() -> void:
+	var level := _make_level()
+	await process_frame
+	root.get_node("GameState").begin_run(&"episode_1_level_1")
+	var real_save := root.get_node("SaveManager")
+	real_save.name = "PreservedSaveManager"
+	var failing_save := FailingSave.new()
+	failing_save.name = "SaveManager"
+	root.add_child(failing_save)
+	_authorize_finale(level)
+	level._golden_ball.interact(null)
+	_expect(not level.completion_started, "failed save does not start completion")
+	_expect(level._golden_ball.enabled and not level._golden_ball.claimed_once, "failed save restores claimable reward")
+	_expect(level._golden_ball.is_in_group(&"interactables"), "failed save restores proximity interaction")
+	_expect(level._completion_timer.is_stopped(), "failed save cannot schedule victory")
+	failing_save.free()
+	real_save.name = "SaveManager"
+	level._golden_ball.interact(null)
+	_expect(level.completion_started, "same reward can retry after save service recovers")
 	level.free()
 	await process_frame
 
@@ -184,11 +227,11 @@ func _test_mobile_input_release_on_exit_and_focus_loss() -> void:
 	root.add_child(controls)
 	controls.bind_player(player)
 	await process_frame
-	var fire_down := InputEventScreenTouch.new(); fire_down.index = 3; fire_down.position = Vector2(292, 111); fire_down.pressed = true
+	var fire_down := InputEventScreenTouch.new(); fire_down.index = 3; fire_down.position = Vector2(292, 108); fire_down.pressed = true
 	controls._handle_touch(fire_down)
-	var move_down := InputEventScreenTouch.new(); move_down.index = 4; move_down.position = Vector2(48, 80); move_down.pressed = true
+	var move_down := InputEventScreenTouch.new(); move_down.index = 4; move_down.position = Vector2(48, 106); move_down.pressed = true
 	controls._handle_touch(move_down)
-	var look_down := InputEventScreenTouch.new(); look_down.index = 5; look_down.position = Vector2(245, 105); look_down.pressed = true
+	var look_down := InputEventScreenTouch.new(); look_down.index = 5; look_down.position = Vector2(245, 131); look_down.pressed = true
 	controls._handle_touch(look_down)
 	Input.flush_buffered_events()
 	_expect(Input.is_action_pressed(&"fire_primary"), "touch fire press reaches the input singleton")
@@ -210,6 +253,7 @@ func _test_mobile_input_release_on_exit_and_focus_loss() -> void:
 
 
 func _test_desktop_pointer_capture_recovery() -> void:
+	root.get_node("GameState").begin_run(&"episode_1_level_1")
 	var player := PlayerScene.instantiate() as CobiePlayer
 	root.add_child(player)
 	await process_frame
@@ -334,7 +378,7 @@ func _test_level_lifecycle_twice_in_one_process() -> void:
 		_expect(level.spawned_zones.has(&"walker_arena"), "lifecycle %d arms the boss encounter" % lifecycle)
 		_authorize_finale(level)
 		level._golden_ball.interact(null)
-		await create_timer(1.4).timeout
+		await create_timer(3.7).timeout
 		_expect(game_state.phase == game_state.Phase.VICTORY, "lifecycle %d reaches victory" % lifecycle)
 		level.free()
 		await process_frame

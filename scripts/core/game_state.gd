@@ -37,6 +37,7 @@ func begin_run(level_id: StringName) -> void:
 		"secrets_found": 0,
 		"shots_fired": 0,
 		"shots_hit": 0,
+		"damage_contacts": 0,
 		"damage_taken": 0.0,
 		"deaths": 0,
 		"pending_compliance_tags": 0,
@@ -82,7 +83,9 @@ func record_combat_result(event: CombatFeedbackEvent) -> void:
 	results[key] = int(results.get(key, 0)) + 1
 	local_metrics["hit_results"] = results
 	if event.hit_type == CombatFeedbackEvent.HitType.ENEMY or event.hit_type == CombatFeedbackEvent.HitType.DESTRUCTIBLE:
-		run_stats.shots_hit = int(run_stats.get("shots_hit", 0)) + 1
+		if event.first_damage_contact:
+			run_stats.shots_hit = int(run_stats.get("shots_hit", 0)) + 1
+		run_stats.damage_contacts = int(run_stats.get("damage_contacts", 0)) + 1
 		var weapon_hits: Dictionary = local_metrics.get("weapon_hits", {})
 		var weapon_key := String(event.weapon_id)
 		weapon_hits[weapon_key] = int(weapon_hits.get(weapon_key, 0)) + 1
@@ -162,7 +165,8 @@ func finish_run(extra_summary: Dictionary = {}) -> Dictionary:
 	var summary := run_stats.duplicate(true)
 	summary.merge(extra_summary, true)
 	summary["finished_at_msec"] = Time.get_ticks_msec()
-	summary["duration_msec"] = summary.finished_at_msec - summary.get("started_at_msec", summary.finished_at_msec)
+	if not summary.has("duration_msec"):
+		summary["duration_msec"] = summary.finished_at_msec - summary.get("started_at_msec", summary.finished_at_msec)
 	summary["completed"] = true
 	summary["local_metrics"] = local_metrics.duplicate(true)
 	_set_phase(Phase.VICTORY)

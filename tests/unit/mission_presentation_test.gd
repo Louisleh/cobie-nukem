@@ -27,9 +27,11 @@ func _run() -> void:
 	await _test_duplicate_configuration()
 	await _test_null_player()
 	await _test_ui_and_audio_ownership()
+	await _test_item_sounds()
 	await _test_enemy_binding_current_and_future()
 	await _test_named_enemy_warning()
 	await _test_state_and_zone_transitions()
+	await _test_boss_defeat_replaces_obsolete_phase_captions()
 	await _test_checkpoint_reset()
 	await _test_death_touch_release_and_pause_suppression()
 	await _test_teardown_without_leaks()
@@ -70,7 +72,7 @@ func _make_presentation(level: FakeLevel, actors: Node, player: Node3D = null) -
 	presentation.get_audio_director().playback_enabled = false
 	_expect(presentation.configure(level, MANIFEST, actors, null, null, player, root.get_node_or_null("GameState"), &"forbidden_field", &"walker_arena", {
 		&"forbidden_field": &"salmon_ambience_exterior",
-		&"equipment_shed": &"salmon_ambience_exterior",
+		&"equipment_shed": &"salmon_ambience_shed",
 		&"maintenance_tunnels": &"salmon_ambience_tunnel",
 		&"compliance_lab": &"salmon_ambience_lab",
 		&"walker_arena": &"salmon_ambience_arena",
@@ -146,6 +148,33 @@ func _test_ui_and_audio_ownership() -> void:
 	await process_frame
 
 
+func _test_item_sounds() -> void:
+	var level := _make_level()
+	var registry := MissionSpawnRegistry.new()
+	level.add_child(registry)
+	var player := PLAYER_SCENE.instantiate() as CobiePlayer
+	level.add_child(player)
+	await process_frame
+	var presentation := _make_presentation(level, null, player)
+	var audio := presentation.get_combat_audio_bridge()
+	registry.pickup_collected.emit("Normal")
+	registry.pickup_collected.emit("Same tick")
+	_expect(_count_playing_audio(audio.sounds) == 1, "cluster of pickups makes one clasp")
+	audio.reset_gameplay_audio()
+	player.pickup_message.emit("Special")
+	registry.pickup_collected.emit("Special")
+	_expect(_count_playing_audio(audio.sounds) == 0, "special item leaves the cue to the HUD")
+	var collection := MissionCollectibleRuntime.new()
+	level.add_child(collection)
+	_expect(_count_playing_audio(audio.samples) == 0, "spawning a collection is silent")
+	collection.collectible_found.emit(&"test", 1, 5)
+	_expect(_count_playing_audio(audio.samples) == 1 and audio.samples.voice_count(&"mini_ball") == 1,
+			"successful mini ball signal plays a single rubber bounce")
+	presentation.queue_free()
+	level.queue_free()
+	await process_frame
+
+
 func _test_enemy_binding_current_and_future() -> void:
 	var level := _make_level()
 	var actors := Node.new(); actors.name = "Actors"; level.add_child(actors)
@@ -213,7 +242,7 @@ func _test_state_and_zone_transitions() -> void:
 	presentation.on_staged_encounter_activated(&"forbidden_field")
 	_expect(director.current_state() == &"combat", "opening wake advances to combat cue")
 	presentation.on_zone_entered(&"equipment_shed", "EQUIPMENT SHED")
-	_expect(director.current_ambience_cue() == &"salmon_ambience_exterior", "zone ambience tracks Salmon shed as exterior")
+	_expect(director.current_ambience_cue() == &"salmon_ambience_shed", "zone ambience tracks the Salmon shed interior")
 	var regular_enemy := FakeEnemy.new()
 	presentation.on_actor_spawned(regular_enemy, _definition(&"equipment_shed"))
 	await process_frame
@@ -229,7 +258,12 @@ func _test_state_and_zone_transitions() -> void:
 	var bark_voices_before := combat_audio.samples.voice_count(&"cobie_bark")
 	presentation.on_secret_found(&"qa_secret", "QA SECRET", 1, 1)
 	_expect(combat_audio.samples.voice_count(&"cobie_bark") == bark_voices_before + 1, "real secret presentation path plays original Cobie bark")
+	combat_audio.samples.stop_all()
+	presentation.celebrate_reward()
+	_expect(_count_playing_audio(combat_audio.samples) == 1, "world claim gets a single Cobie bark")
 	presentation.on_level_completed({})
+	_expect(_count_playing_audio(combat_audio.samples) == 1, "result stamp does not repeat world claim bark")
+	presentation.on_actor_spawned(regular_enemy, _definition(&"equipment_shed"))
 	await process_frame
 	_expect(director.current_state() == &"victory", "victory event sets victory music")
 	_expect(combat_audio.samples.voice_count(&"cobie_bark") >= 1, "victory presentation retains bounded Cobie celebration family")
@@ -329,3 +363,19 @@ func _test_teardown_without_leaks() -> void:
 func _expect(condition: bool, message: String) -> void:
 	if not condition:
 		failures.append(message)
+
+
+func _test_boss_defeat_replaces_obsolete_phase_captions() -> void:
+	var level := _make_level()
+	var actors := Node.new(); level.add_child(actors)
+	var presentation := _make_presentation(level, actors)
+	var hud := presentation.get_hud()
+	presentation.on_boss_phase_caption("ARMOR PANELS BROKEN — HIT THE EXPOSED CORE", 3.0)
+	presentation.on_boss_phase_caption("CHARGE ACTIVE — SIDESTEP", 3.0)
+	presentation.on_boss_state_changed(&"defeated", 0.0)
+	_expect(hud.get_caption_queue_size() == 0, "defeat clears queued obsolete combat instructions")
+	_expect(hud.get_caption_text().contains("BOSS DEFEATED"), "defeat immediately replaces active phase instructions")
+	presentation.queue_free()
+	level.queue_free()
+	await process_frame
+	await process_frame

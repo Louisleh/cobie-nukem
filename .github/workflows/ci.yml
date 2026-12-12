@@ -91,10 +91,4 @@ jobs:
           name: cobie-nukem-itch-${{ github.sha }}
           path: builds/packages/*-itch.zip
           if-no-files-found: error
-
-      - name: Upload unsigned macOS package
-        uses: actions/upload-artifact@v4
-        with:
-          name: cobie-nukem-macos-unsigned-${{ github.sha }}
-          path: builds/packages/*-macos-unsigned.zip
-          if-no-files-found: error
+      # macOS export stays on the runner. Public distribution requires signing and notarization.

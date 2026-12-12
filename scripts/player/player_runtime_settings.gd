@@ -21,3 +21,20 @@ static func apply(player: Node, settings: Node) -> void:
 	player._touch_aim_friction = TouchAimProfile.friction_strength(String(settings.get_value(&"gameplay", &"touch_aim_friction", "standard")))
 	player._surface_movement_mode = String(settings.get_value(&"gameplay", &"surface_movement", "full"))
 	player._movement_environment_mode = String(settings.get_value(&"gameplay", &"movement_environment", "full"))
+
+
+static func apply_feel(player: Node, feel_profile: PlayerFeelProfile) -> void:
+	if feel_profile == null: return
+	player.walk_speed = feel_profile.walk_speed
+	player.run_speed = feel_profile.run_speed
+	player.ground_acceleration = feel_profile.ground_acceleration
+	player.ground_deceleration = feel_profile.ground_deceleration
+	player.air_acceleration = feel_profile.air_acceleration
+	player.jump_velocity = feel_profile.jump_velocity
+	player.mouse_sensitivity = feel_profile.mouse_sensitivity
+	player._touch_look_scale = feel_profile.touch_sensitivity_scale
+	player.max_look_degrees = feel_profile.max_look_degrees
+	player.head_bob_amount = feel_profile.head_bob_amount
+	player.head_bob_speed = feel_profile.head_bob_speed
+	player.floor_snap_length = feel_profile.floor_snap
+	player.floor_constant_speed = feel_profile.constant_slope_speed

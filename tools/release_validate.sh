@@ -64,22 +64,46 @@ GODOT_BIN="$GODOT_BIN" bash "$SAFE_GODOT_RUNNER" --timeout "${GODOT_IMPORT_TIMEO
   --headless --path . --editor --quit
 bash tools/tests/run_godot_safe_test.sh
 echo "==> visual capture user-data isolation"
-python3 tools/visual_quality/test_capture_tool.py
+if python3 -c 'import PIL, numpy' >/dev/null 2>&1; then
+  python3 tools/visual_quality/test_capture_tool.py
+elif command -v uv >/dev/null 2>&1; then
+  # Use the same pinned environment as capture.sh on local Macs; CI already
+  # installs these dependencies into python3. Do not mutate global Python.
+  env -u PYTHONPATH -u VIRTUAL_ENV uv run --project tools/visual_quality python tools/visual_quality/test_capture_tool.py
+else
+  echo "ERROR: visual capture tests require the pinned Pillow/NumPy environment."
+  exit 1
+fi
 run_godot_test res://tests/run_tests.gd
 run_godot_test res://tests/unit/input_system_test.gd
+run_godot_test res://tests/unit/hud_mouse_routing_test.gd
+run_godot_test res://tests/unit/pointer_capture_phase_test.gd
+run_godot_test res://tests/unit/touch_hud_layout_test.gd
+run_godot_test res://tests/unit/audio_warning_budget_test.gd
+run_godot_test res://tests/unit/runtime_pipeline_prewarmer_test.gd
+run_godot_test res://tests/unit/mac_release_particles_test.gd
 run_godot_test res://tests/integration/input_profile_service_boundary_test.gd
 run_godot_test res://tests/integration/input_focus_release_test.gd
 run_godot_test res://tests/integration/touch_mouse_emulation_test.gd
 run_godot_test res://tests/integration/hud_mouse_routing_test.gd
 run_godot_test res://tests/unit/combat_test_runner.gd
+run_godot_test res://tests/integration/weapon_reload_motion_test.gd
+run_godot_test res://tests/integration/weapon_trigger_accuracy_test.gd
+run_godot_test res://tests/unit/fetch_projectile_pool_test.gd
+run_godot_test res://tests/unit/impact_effect_lifetime_test.gd
 run_godot_test res://tests/unit/enemy_contract_tests.gd
 run_godot_test res://tests/unit/enemy_sprite_presentation_test.gd
 run_godot_test res://tests/unit/enemy_presentation_profile_test.gd
 run_godot_test res://tests/unit/navigation_contract_test.gd
+run_godot_test res://tests/unit/blue_hour_front_test.gd
+run_godot_test res://tests/unit/blue_hour_supplies_test.gd
 run_godot_test res://tests/unit/ui_scene_test.gd
+run_godot_test res://tests/integration/menu_scene_route_lifetime_test.gd
+run_godot_test res://tests/integration/main_thread_warmup_test.gd
 run_godot_test res://tests/smoke/menu_resource_warmup_test.gd
 run_godot_test res://tests/smoke/runtime_pipeline_prewarmer_test.gd
 run_godot_test res://tests/unit/asset_contract_test.gd
+run_godot_test res://tests/unit/salmon_foundry_contract_test.gd
 run_godot_test res://tests/unit/visual_capture_manifest_test.gd
 run_godot_test res://tests/unit/gameplay_foundation_test.gd
 run_godot_test res://tests/unit/world_interaction_test.gd
@@ -113,6 +137,8 @@ run_godot_test res://tests/integration/mission_runtime_contract_test.gd
 run_godot_test res://tests/integration/off_leash_mode_test.gd
 run_godot_test res://tests/integration/test_episode_1_level.gd
 run_godot_test res://tests/integration/salmon_creek_encounter_pacing_test.gd
+run_godot_test res://tests/integration/salmon_creek_opening_presentation_test.gd
+run_godot_test res://tests/integration/salmon_creek_opening_lighting_test.gd
 run_godot_test res://tests/integration/groundskeeper_charge_counterplay_test.gd
 run_godot_test res://tests/integration/vancouver_content_contract_test.gd
 run_godot_test res://tests/integration/vancouver_route_foundation_test.gd
@@ -123,10 +149,30 @@ run_godot_test res://tests/integration/rain_city_route_production_test.gd
 run_godot_test res://tests/integration/rain_city_convoy_boss_test.gd
 run_godot_test res://tests/integration/rain_city_towmaster_combat_test.gd
 run_godot_test res://tests/integration/mount_hood_beta_test.gd
+(
+  isolated_slots="$(mktemp -d)"
+  trap 'rm -rf "$isolated_slots"' EXIT
+  GODOT_TEST_USE_REAL_HOME=0 COBIE_TEST_SAVE_ROOT="$isolated_slots" run_godot_test \
+    res://tests/integration/mount_hood_passage_continue_test.gd
+)
 run_godot_test res://tests/integration/moon_mission_contract_test.gd
 run_godot_test res://tests/integration/ventura_mission_contract_test.gd
 run_godot_test res://tests/integration/five_mission_gauntlet_test.gd
 run_godot_test res://tests/integration/adversarial_state_test.gd
+run_godot_test res://tests/integration/pickup_overlap_lifecycle_test.gd
+run_godot_test res://tests/integration/checkpoint_physics_test.gd
+# These fixtures deliberately simulate write failure or cold Continue. Give
+# each invocation its own empty disk directory as well as the runner's HOME.
+for fixture in raincheck afterlight blue_hour_route bluehour_venue bluehour_landmarks bluehour_horizons salmon_checkpoint_save_failure salmon_checkpoint_clock salmon_route_safety salmon_tunnel_fork salmon_walker_retry salmon_lab_hatch salmon_ball_return; do
+  (
+    isolated_slots="$(mktemp -d)"
+    trap 'rm -rf "$isolated_slots"' EXIT
+    COBIE_TEST_SAVE_ROOT="$isolated_slots" run_godot_test "res://tests/integration/${fixture}_test.gd"
+  )
+done
+run_godot_test res://tests/integration/salmon_navigation_asset_test.gd
+run_godot_test res://tests/integration/salmon_bridge_collision_test.gd
+run_godot_test res://tests/integration/salmon_walker_charge_test.gd
 run_godot_test res://tests/integration/vertical_slice_soak_test.gd
 run_godot_test res://tests/smoke/smoke_test_runner.gd
 run_godot_test res://tests/smoke/performance_smoke.gd
@@ -162,6 +208,9 @@ fi
 if [[ "${QA_EXPORTS:-0}" == "1" ]]; then
   echo "==> release exports"
   rm -rf builds/web builds/macos
+  # Godot's converted-resource cache can retain omitted Packed*Array values
+  # after script-default fixes. Release exports must reconvert from source.
+  rm -rf .godot/exported
   mkdir -p builds/web builds/macos
   GODOT_BIN="$GODOT_BIN" bash "$SAFE_GODOT_RUNNER" --timeout "${GODOT_EXPORT_TIMEOUT_SECONDS:-900}" -- \
     --headless --path . --export-release Web builds/web/index.html
@@ -170,6 +219,13 @@ if [[ "${QA_EXPORTS:-0}" == "1" ]]; then
   test -s builds/web/index.html
   test -s builds/macos/CobieNukem.zip
 
+  inspect_release_pack() {
+    python3 tools/validate_export_pack.py "$1"
+  }
+  python3 tools/test_validate_export_pack.py
+
+  inspect_release_pack builds/web/index.pck
+  bash tools/run_exported_contract.sh builds/web/index.pck
   bash tools/check_release_pack.sh builds/web/index.pck
   mac_pack_entry="$(unzip -Z1 builds/macos/CobieNukem.zip | grep -E '\.pck$' | head -1)"
   if [[ -z "$mac_pack_entry" ]]; then
@@ -179,6 +235,8 @@ if [[ "${QA_EXPORTS:-0}" == "1" ]]; then
   mac_pack_tmp="$(mktemp)"
   trap 'rm -f "$mac_pack_tmp"' EXIT
   unzip -p builds/macos/CobieNukem.zip "$mac_pack_entry" > "$mac_pack_tmp"
+  inspect_release_pack "$mac_pack_tmp"
+  bash tools/run_exported_contract.sh "$mac_pack_tmp"
   bash tools/check_release_pack.sh "$mac_pack_tmp"
   rm -f "$mac_pack_tmp"
   trap - EXIT

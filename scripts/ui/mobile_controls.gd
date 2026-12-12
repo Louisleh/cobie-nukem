@@ -16,9 +16,14 @@ var control_opacity := 0.75
 var left_handed := false
 var stick_size := &"medium"
 var stick_position := &"standard"
-var _onboarding_remaining := 6.0
+
+var _onboarding_remaining := 5.0
+const ONBOARDING_LINES := ["LEFT STICK MOVES  •  RIGHT STICK AIMS", "TAP A BUTTON TO ACT"]
 
 const DESIGN_SIZE := Vector2(320, 180)
+# Logical design-space boundary shared with the gameplay HUD.
+const STATUS_BAR_START_Y := 161.0
+const RELOAD_LABEL := "RELOAD"
 const BASE_STICK_RADIUS := 25.0
 const STICK_DEAD_ZONE := 0.04
 const STICK_KNOB_TRAVEL := 0.68
@@ -26,14 +31,10 @@ const STICK_KNOB_SIZE := 0.38
 const ACTION_ICON_SCALE := 1.08
 const STICK_SIZE_SCALE := {&"small": 0.85, &"medium": 1.0, &"large": 1.18}
 const STICK_CENTERS := {
-	&"compact": [Vector2(42, 103), Vector2(215, 103)],
-	&"standard": [Vector2(48, 105), Vector2(220, 105)],
-	&"wide": [Vector2(42, 108), Vector2(228, 108)],
+	&"compact": [Vector2(42, 131), Vector2(215, 131)],
+	&"standard": [Vector2(48, 131), Vector2(220, 131)],
+	&"wide": [Vector2(42, 131), Vector2(228, 131)],
 }
-const ONBOARDING_LINES := [
-	"LEFT STICK: MOVE   RIGHT STICK: AIM",
-	"FIRE: PRIMARY   ALT: SECONDARY",
-]
 const ACTION_ICONS := {
 	&"fire_primary": preload("res://assets/ui/touch/fire.svg"),
 	&"fire_secondary": preload("res://assets/ui/touch/alt.svg"),
@@ -45,11 +46,11 @@ const ACTION_ICONS := {
 	&"pause": preload("res://assets/ui/touch/menu.svg"),
 }
 const BUTTONS := {
-	&"fire_primary": {"center": Vector2(292, 111), "radius": 20.0, "label": "FIRE"},
-	&"fire_secondary": {"center": Vector2(292, 152), "radius": 11.0, "label": "ALT"},
-	&"use": {"center": Vector2(257, 92), "radius": 12.0, "label": "USE"},
-	&"jump": {"center": Vector2(291, 71), "radius": 13.0, "label": "JUMP"},
-	&"reload": {"center": Vector2(259, 61), "radius": 11.0, "label": "R"},
+	&"fire_primary": {"center": Vector2(292, 108), "radius": 20.0, "label": "FIRE"},
+	&"fire_secondary": {"center": Vector2(292, 149), "radius": 11.0, "label": "ALT"},
+	&"use": {"center": Vector2(255, 90), "radius": 12.0, "label": "USE"},
+	&"jump": {"center": Vector2(291, 66), "radius": 13.0, "label": "JUMP"},
+	&"reload": {"center": Vector2(259, 61), "radius": 11.0, "label": RELOAD_LABEL},
 	&"weapon_previous": {"center": Vector2(274, 35), "radius": 10.0, "label": "<"},
 	&"weapon_next": {"center": Vector2(303, 35), "radius": 10.0, "label": ">"},
 	&"pause": {"center": Vector2(304, 13), "radius": 10.0, "label": "MENU"},
@@ -103,9 +104,12 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_EXIT_TREE or what == NOTIFICATION_APPLICATION_FOCUS_OUT: release_all()
 
 func _process(delta: float) -> void:
-	if _onboarding_remaining <= 0.0: return
+	if _onboarding_remaining <= 0.0 or not _touch_enabled:
+		return
 	_onboarding_remaining = maxf(0.0, _onboarding_remaining - delta)
-	queue_redraw()
+	if _onboarding_remaining <= 1.0:
+		queue_redraw()
+
 
 func _input(event: InputEvent) -> void:
 	if not visible or player == null or player.is_dead or _portrait_viewport(): return
@@ -115,7 +119,9 @@ func _input(event: InputEvent) -> void:
 func _handle_touch(event: InputEventScreenTouch) -> void:
 	var position := _to_design(event.position)
 	if event.pressed:
-		_onboarding_remaining = minf(_onboarding_remaining, 1.5)
+		_onboarding_remaining = minf(_onboarding_remaining, 1.0)
+		if position.y >= STATUS_BAR_START_Y:
+			return
 		var action := _button_at(position)
 		if action != &"":
 			_button_fingers[event.index] = action
@@ -208,9 +214,8 @@ func _draw() -> void:
 		return
 	_draw_stick(_from_design(centers[0]), _move_value, "MOVE", scale_value)
 	_draw_stick(_from_design(centers[1]), _look_value, "AIM", scale_value)
-	var font := ThemeDB.fallback_font
 	if _onboarding_remaining > 0.0:
-		_draw_onboarding_hint(font, scale_value)
+		_draw_onboarding_hint(ThemeDB.fallback_font, scale_value)
 	for action in BUTTONS:
 		var center := _action_center(action); var radius := _action_radius(action)
 		var active: bool = action in _button_fingers.values()

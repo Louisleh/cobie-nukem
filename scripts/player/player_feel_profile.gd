@@ -9,6 +9,8 @@ extends Resource
 @export var air_acceleration := 8.0
 @export var jump_velocity := 5.2
 @export_range(0.0, 0.25, 0.01) var coyote_seconds := 0.10
+@export_range(0.0, 0.2, 0.01) var jump_buffer_seconds := 0.12
+@export_range(1.0, 2.5, 0.05) var reversal_multiplier := 1.75
 @export var floor_snap := 0.35
 @export var constant_slope_speed := true
 

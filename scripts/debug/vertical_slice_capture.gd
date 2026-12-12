@@ -28,11 +28,31 @@ func _ready() -> void:
 		_silence_capture_audio()
 		_ready_for_capture = true
 	if _force_touch_requested():
-		for controls in level.find_children("*", "MobileControls", true, false):
-			controls.force_visible = true
-			controls.set("_touch_enabled", true)
-			controls.visible = true
-			controls.queue_redraw()
+		_stage_touch_hud()
+
+
+func _stage_touch_hud() -> void:
+	var controls := level.find_child("MobileControls", true, false) as MobileControls
+	var hud := level.find_child("HUD", true, false) as GameHUD
+	if controls == null or hud == null:
+		_fail_capture("Forced-touch capture requires the production controls and HUD")
+		return
+	controls.force_visible = true
+	controls._touch_enabled = true
+	controls.show()
+	controls.queue_redraw()
+	hud._touch_layout = true
+	hud._update_caption_layout()
+	hud._update_reload_hint()
+	if not controls.is_touch_enabled() or not controls.visible or hud.portrait.visible:
+		_fail_capture("Forced-touch capture failed to stage the touch HUD layout")
+
+
+func _fail_capture(message: String) -> void:
+	push_error(message)
+	_ready_for_capture = false
+	set_process(false)
+	get_tree().quit(1)
 
 
 func _apply_capture_settings() -> void:
@@ -125,13 +145,16 @@ func _stage_zone(position_value: Vector3, zone_id: StringName, label: String) ->
 func _stage_walker_defeat() -> void:
 	var walker := level._walker as AnimalControlWalker
 	if not is_instance_valid(walker):
-		push_error("Walker defeat capture requires a live Walker")
+		_fail_capture("Walker defeat capture requires a live Walker")
 		return
-	# One deterministic hit per authored boundary, followed by the authoritative
-	# final hit. This preserves the active-arena frame while adding evidence that
-	# the HUD reaches zero and the bounded defeat spectacle actually renders.
+	# A staging-only targetless hit sequence still traverses the authoritative
+	# health boundaries. Ordinary gameplay with a live target keeps its opening
+	# attack windows, which would not finish between the arena and defeat stills.
+	walker.target = null
 	for _phase in range(4):
-		walker.apply_damage(10000.0, level.player, walker.get_auto_aim_position())
+		walker.apply_damage(10000.0, null, walker.get_auto_aim_position())
+	if not walker.is_dead or not is_zero_approx(walker.health) or find_child("WalkerDefeatExplosion", true, false) == null:
+		_fail_capture("Walker defeat capture did not reach zero health with its defeat effect")
 
 
 func _silence_capture_audio() -> void:

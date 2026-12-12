@@ -3,9 +3,11 @@ extends Area3D
 
 signal collected(collectible_id: StringName)
 
+const FELT_BALL: SphereMesh = preload("res://assets/materials/blue_hour_supplies/mini_ball.tres")
+const PICKUP_SHAPE: SphereShape3D = preload("res://resources/progression/mini_ball_shape.tres")
+
 var collectible_id: StringName = &""
-var _visual: Node3D
-var _origin_y := 0.0
+var _visual: MeshInstance3D
 var _phase := 0.0
 var _claimed := false
 
@@ -19,28 +21,39 @@ func _ready() -> void:
 	collision_mask = 2
 	monitoring = true
 	monitorable = true
-	_origin_y = position.y
 	_phase = float(abs(hash(String(collectible_id))) % 628) / 100.0
 	_build_visual()
 	body_entered.connect(_on_body_entered)
+	var settings := get_node_or_null("/root/SettingsManager")
+	if settings != null:
+		_motion(&"accessibility", &"reduced_motion", settings.get_value(&"accessibility", &"reduced_motion", false))
+		settings.setting_changed.connect(_motion)
 
 
-func _process(_delta: float) -> void:
+func _motion(section: StringName, key: StringName, value: Variant) -> void:
+	if section == &"accessibility" and key == &"reduced_motion":
+		set_process(not bool(value))
+		if bool(value):
+			_visual.position.y = 0.0
+
+
+func _process(delta: float) -> void:
 	if _visual == null: return
-	_visual.position.y = sin(Time.get_ticks_msec() * 0.003 + _phase) * 0.08
-	_visual.rotation.y += 0.018
+	_phase = fmod(_phase + 3.0 * delta, TAU)
+	_visual.position.y = sin(_phase) * 0.08
+	_visual.rotation.y += 1.08 * delta
 
 
 func _build_visual() -> void:
-	_visual = Node3D.new()
+	_visual = MeshInstance3D.new()
+	_visual.mesh = FELT_BALL
+	_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_visual.visibility_range_end = 48.0
+	_visual.visibility_range_end_margin = 3.0
 	add_child(_visual)
-	var mesh := MeshInstance3D.new()
-	var sphere := SphereMesh.new(); sphere.radius = 0.13; sphere.height = 0.26; sphere.radial_segments = 12; sphere.rings = 6
-	mesh.mesh = sphere
-	var material := StandardMaterial3D.new(); material.albedo_color = Color("d8f14d"); material.emission_enabled = true; material.emission = Color("6a7d16"); material.emission_energy_multiplier = 0.65
-	mesh.material_override = material
-	_visual.add_child(mesh)
-	var shape := CollisionShape3D.new(); var sphere_shape := SphereShape3D.new(); sphere_shape.radius = 0.42; shape.shape = sphere_shape; add_child(shape)
+	var shape := CollisionShape3D.new()
+	shape.shape = PICKUP_SHAPE
+	add_child(shape)
 
 
 func _on_body_entered(body: Node) -> void:

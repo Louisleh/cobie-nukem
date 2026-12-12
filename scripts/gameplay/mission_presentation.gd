@@ -33,8 +33,8 @@ var _encounter_runner_connected := false
 var _game_state_connected := false
 var _last_zone: StringName = &""
 var _current_audio_state: StringName = &""
-var _last_ambience: StringName = &""
-var _player_weather: GPUParticles3D
+var _opening_staged := false
+var _player_weather: GeometryInstance3D
 var _zone_actor_counts: Dictionary = {}
 var _zone_ambience: Dictionary = {}
 var _zone_profiles: Dictionary = {}
@@ -70,6 +70,7 @@ func configure(level: Node, content_manifest: ContentManifest, actors: Node, enc
 		_create_presentation_nodes()
 	if not _configured:
 		_connect_level(level)
+		_combat_audio.bind_level(level)
 		_connect_runtime(mission_runtime)
 		_connect_encounter_runner(encounter_runner)
 		_connect_game_state(_game_state)
@@ -118,13 +119,18 @@ func bind_warning_enemies() -> void:
 func on_zone_entered(zone_id: StringName, _title: String) -> void:
 	_last_zone = zone_id
 	_apply_zone_state(zone_id)
-	_request_audio_state(&"exploration")
+	# A Retry can re-enter a zone whose actors have already been restored.
+	if int(_zone_actor_counts.get(zone_id, 0)) == 0:
+		_request_audio_state(&"exploration")
+	elif zone_id == _boss_zone_id:
+		_request_audio_state(&"boss")
+	else:
+		_request_audio_state(&"tension" if zone_id == _initial_zone_id and _opening_staged else &"combat")
 
 func on_objective_changed(text: String) -> void:
 	if _hud == null:
 		return
 	_hud.show_objective(text)
-	_hud.show_notification("OBJECTIVE: " + text, -1)
 	_hud.show_objective_caption(text, 2.0)
 
 func on_secret_found(_id: StringName, title: String, found: int, total: int) -> void:
@@ -135,11 +141,17 @@ func on_secret_found(_id: StringName, title: String, found: int, total: int) -> 
 
 func on_narrative_message(text: String, duration: float) -> void:
 	if _hud != null:
-		_hud.show_notification(text, -1)
-		_hud.show_caption(text, GameHUD.CaptionCategory.NARRATIVE, duration)
+		# One event occupies one channel. Preserve essential pickup and room
+		# messages when subtitles are off. Dialogue can use the lower caption.
+		if text.begins_with("COBIE:") or text.begins_with("PA:"):
+			_hud.show_caption(text, GameHUD.CaptionCategory.NARRATIVE, duration)
+		else:
+			_hud.show_notification(text, -1)
 
 func on_checkpoint_caption(message: String) -> void:
 	if _hud != null:
+		if _hud.notification_label.text == message and _hud.notification_label.modulate.a > 0.0:
+			return
 		_hud.show_checkpoint_caption(message)
 
 func on_boss_phase_caption(message: String, duration: float) -> void:
@@ -149,11 +161,17 @@ func on_boss_phase_caption(message: String, duration: float) -> void:
 func on_boss_state_changed(state: StringName, fraction: float) -> void:
 	if _hud != null:
 		_hud.set_boss_state(_boss_display_name, state, fraction)
+		if state in [&"defeated", &"DESTROYED"]:
+			# Phase instructions become false at defeat, including queued warnings.
+			_hud.clear_captions()
+			_hud.show_boss_phase_caption("BOSS DEFEATED — STAND CLEAR", 2.8)
 
 func play_spatial_cue(cue_id: StringName, world_position: Vector3) -> bool:
 	return _enemy_cues != null and _enemy_cues.play_at(cue_id, world_position)
 
 func on_player_died(_source: Node) -> void:
+	if _mission_audio_director != null:
+		_mission_audio_director.set_retry_mode(true)
 	if _mobile_controls != null:
 		_mobile_controls.release_all()
 	if _pause_menu != null:
@@ -164,6 +182,16 @@ func on_player_died(_source: Node) -> void:
 	if _death_screen != null:
 		_death_screen.show_death()
 
+func celebrate_reward() -> void:
+	if _hud != null:
+		_hud.clear_captions()
+		_hud.show_objective("GOLDEN BALL RECOVERED")
+	# The claim deserves an audible beat in the world before the score screen.
+	if _combat_audio != null:
+		_combat_audio.play_cobie_bark()
+	_request_audio_state(&"victory")
+
+
 func on_level_completed(summary: Dictionary) -> void:
 	if _hud != null:
 		_hud.visible = false
@@ -172,7 +200,8 @@ func on_level_completed(summary: Dictionary) -> void:
 		_pause_menu.visible = false
 	if _victory_screen != null:
 		_victory_screen.show_summary(summary)
-	if _combat_audio != null:
+	# The Golden Ball claim has its own bark. Let the verdict stamp answer it.
+	if _combat_audio != null and _current_audio_state != &"victory":
 		_combat_audio.play_cobie_bark()
 	_request_audio_state(&"victory")
 
@@ -188,12 +217,14 @@ func on_actor_spawned(enemy: Node, definition: EncounterDefinition) -> void:
 		return
 	# A grace-staged opening has spawned actors, but none can threaten the player
 	# until its level owner wakes them by contact, firing, or the timeout.
-	if zone_id == _initial_zone_id and definition.opening_grace_seconds > 0.0:
+	if zone_id == _initial_zone_id and _opening_staged:
 		return
 	if zone_id == _last_zone and _current_audio_state in [&"exploration", &"tension"]:
 		_request_audio_state(&"combat")
 
 func on_staged_encounter_activated(zone_id: StringName) -> void:
+	if zone_id == _initial_zone_id:
+		_opening_staged = false
 	if zone_id == _last_zone and int(_zone_actor_counts.get(zone_id, 0)) > 0:
 		_request_audio_state(&"combat")
 
@@ -212,27 +243,23 @@ func on_actor_defeated(_enemy: Node, definition: EncounterDefinition) -> void:
 func on_encounter_started(definition: EncounterDefinition) -> void:
 	if definition == null:
 		return
-	if definition.zone_id == _boss_zone_id:
-		_request_audio_state(&"boss")
-	else:
-		_request_audio_state(&"tension")
+	if definition.zone_id == _initial_zone_id:
+		_opening_staged = definition.opening_grace_seconds > 0.0
+	_request_audio_state(&"boss" if definition.zone_id == _boss_zone_id else &"tension")
 
 func on_encounter_completed(definition: EncounterDefinition) -> void:
-	if definition == null:
-		return
-	var zone_id := definition.zone_id
-	_zone_actor_counts.erase(zone_id)
-	_request_audio_state(&"exploration")
-	if zone_id == _last_zone:
-		_apply_zone_state(zone_id)
+	_end_encounter_audio(definition, &"exploration")
 
 func on_encounter_failed(definition: EncounterDefinition, _reason: String) -> void:
+	_end_encounter_audio(definition, &"tension")
+
+func _end_encounter_audio(definition: EncounterDefinition, state: StringName) -> void:
 	if definition == null:
 		return
 	var zone_id := definition.zone_id
 	_zone_actor_counts.erase(zone_id)
-	_request_audio_state(&"tension")
 	if zone_id == _last_zone:
+		_request_audio_state(state)
 		_apply_zone_state(zone_id)
 
 func bind_restart_requests(callback: Callable) -> void:
@@ -240,6 +267,9 @@ func bind_restart_requests(callback: Callable) -> void:
 		restart_requested.connect(callback)
 
 func reset_for_checkpoint() -> void:
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state != null and game_state.phase == game_state.Phase.GAME_OVER:
+		game_state.set_paused(false)
 	if _hud != null:
 		_hud.clear_captions()
 		_hud.show_notification("", -1)
@@ -254,6 +284,9 @@ func reset_for_checkpoint() -> void:
 	if _enemy_cues != null:
 		_enemy_cues.stop_all()
 	_zone_actor_counts.clear()
+	_opening_staged = false
+	if _mission_audio_director != null:
+		_mission_audio_director.set_retry_mode(false)
 	_current_audio_state = &""
 	_request_audio_state(&"exploration")
 	if _last_zone != &"":
@@ -366,18 +399,14 @@ func _connect_game_state(state_node: Node) -> void:
 		_game_state_connected = true
 
 func _configure_audio(content_manifest: ContentManifest) -> void:
-	if content_manifest == null:
-		_mission_audio_director.configure(DefaultAudioProfile, MissionAudioLibrary)
-		return
-	var profile := content_manifest.audio_profile as MissionAudioProfile
-	if profile == null:
-		profile = DefaultAudioProfile
-	var configured := _mission_audio_director.configure(profile, MissionAudioLibrary)
-	if not configured:
+	var profile := DefaultAudioProfile
+	if content_manifest != null and content_manifest.audio_profile != null:
+		profile = content_manifest.audio_profile
+	if not _mission_audio_director.configure(profile, MissionAudioLibrary):
 		push_warning("MissionPresentation could not configure audio director")
 
 func _request_audio_state(state: StringName) -> void:
-	if state == _current_audio_state:
+	if state == _current_audio_state or _current_audio_state == &"victory":
 		return
 	if _mission_audio_director != null and _mission_audio_director.request_state(state):
 		_current_audio_state = state
@@ -385,11 +414,7 @@ func _request_audio_state(state: StringName) -> void:
 func _apply_zone_state(zone_id: StringName) -> void:
 	_apply_zone_render_profile(_zone_profiles.get(zone_id) as ZonePresentationProfile)
 	var cue_id: StringName = _zone_ambience.get(zone_id, &"")
-	if cue_id == &"":
-		return
-	var previous_ambience := _last_ambience
-	_last_ambience = cue_id
-	if _mission_audio_director != null and cue_id != previous_ambience:
+	if cue_id != &"" and _mission_audio_director != null:
 		_mission_audio_director.set_zone_ambience(cue_id)
 
 func _apply_zone_render_profile(profile: ZonePresentationProfile) -> void:
@@ -403,7 +428,9 @@ func _apply_zone_render_profile(profile: ZonePresentationProfile) -> void:
 	if _player_weather != null and is_instance_valid(_player_weather):
 		var quality := get_node_or_null("/root/QualityManager")
 		var quality_cap: int = 420 if quality == null or quality.current == null else quality.current.particle_budget
-		_player_weather.amount = mini(profile.particle_budget, quality_cap)
+		var budget := mini(profile.particle_budget, quality_cap)
+		if profile.weather in [&"rain", &"snow", &"storm"] and _player_weather.amount != budget:
+			_player_weather.amount = budget
 		_configure_player_weather(profile.weather)
 
 func _add_player_weather() -> void:
@@ -411,13 +438,7 @@ func _add_player_weather() -> void:
 		return
 	var quality := get_node_or_null("/root/QualityManager")
 	var weather_amount := 420 if quality == null or quality.current == null else mini(420, quality.current.particle_budget)
-	var weather := GPUParticles3D.new()
-	weather.name = "MissionWeather"
-	weather.position.y = 8.0
-	weather.amount = weather_amount
-	weather.lifetime = 1.25
-	weather.visibility_aabb = AABB(Vector3(-16, -12, -16), Vector3(32, 24, 32))
-	weather.emitting = false
+	var weather := MissionWeatherParticles.create(_uses_cpu_particles(), weather_amount)
 	_player.add_child(weather)
 	_player.set_meta(&"mission_presentation_weather", true)
 	_player_weather = weather
@@ -425,28 +446,12 @@ func _add_player_weather() -> void:
 func _configure_player_weather(weather_id: StringName) -> void:
 	if _player_weather == null or not is_instance_valid(_player_weather):
 		return
-	var snowing := weather_id == &"snow"
-	var raining := weather_id in [&"rain", &"storm"]
-	_player_weather.emitting = snowing or raining
-	if not _player_weather.emitting:
-		return
-	var process := ParticleProcessMaterial.new()
-	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	process.emission_box_extents = Vector3(14, 1, 14)
-	process.direction = Vector3(0.12, -1, 0.05) if raining else Vector3(0.18, -1, 0.08)
-	process.spread = 4.0 if raining else 20.0
-	process.initial_velocity_min = 15.0 if raining else 2.5
-	process.initial_velocity_max = 20.0 if raining else 4.5
-	_player_weather.process_material = process
-	var flake := QuadMesh.new()
-	flake.size = Vector2(0.018, 0.48) if raining else Vector2(0.075, 0.075)
-	var material := StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	material.albedo_color = Color(0.58, 0.76, 0.86, 0.5) if raining else Color(0.92, 0.97, 1.0, 0.78)
-	flake.material = material
-	_player_weather.draw_pass_1 = flake
+	MissionWeatherParticles.configure(_player_weather, weather_id)
+
+
+func _uses_cpu_particles() -> bool:
+	return ParticleBackend.requires_cpu_particles()
+
 
 func _bind_existing_enemies() -> void:
 	if _actors == null:

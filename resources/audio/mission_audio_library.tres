@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AudioCueLibrary" load_steps=85 format=3]
+[gd_resource type="Resource" script_class="AudioCueLibrary" load_steps=201 format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/audio_cue_set.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/audio/audio_cue_library.gd" id="2"]
@@ -12,6 +12,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/vancouver_combat.wav" id="vm3"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/vancouver_boss.wav" id="vm4"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/vancouver_victory.wav" id="vm5"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/salmon_shed.wav" id="shed"]
+[ext_resource type="AudioStream" path="res://assets/audio/set_pieces/salmon_facility/walker_windup.wav" id="windup"]
+[ext_resource type="AudioStream" path="res://assets/audio/set_pieces/salmon_facility/ball_grab.wav" id="grab"]
+[ext_resource type="AudioStream" path="res://assets/audio/set_pieces/salmon_facility/relay.wav" id="relay"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/salmon_exterior.wav" id="a1"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/salmon_tunnel.wav" id="a2"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/salmon_lab.wav" id="a3"]
@@ -56,12 +60,88 @@
 [ext_resource type="AudioStream" path="res://assets/audio/set_pieces/citation_convoy/defeat_02.wav" id="rg26"]
 [ext_resource type="AudioStream" path="res://assets/audio/set_pieces/citation_convoy/defeat_03.wav" id="rg27"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/set_pieces/salmon_facility/recovery_iris.wav" id="iris"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/music/salmon_exploration_reply.wav" id="salmon_exploration_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/salmon_tension_reply.wav" id="salmon_tension_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/salmon_combat_reply.wav" id="salmon_combat_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/salmon_combat_bridge.wav" id="salmon_combat_bridge"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/salmon_boss_reply.wav" id="salmon_boss_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/salmon_boss_bridge.wav" id="salmon_boss_bridge"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/salmon_victory_reply.wav" id="salmon_victory_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/salmon_victory_bridge.wav" id="salmon_victory_bridge"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/vancouver_victory_reply.wav" id="vancouver_victory_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mount_hood_victory_reply.wav" id="mount_hood_victory_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ventura_victory_reply.wav" id="ventura_victory_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/moon_victory_reply.wav" id="moon_victory_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/vancouver_exploration_reply.wav" id="vancouver_exploration_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/vancouver_combat_reply.wav" id="vancouver_combat_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/vancouver_boss_reply.wav" id="vancouver_boss_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mount_hood_exploration.wav" id="mount_hood_exploration"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mount_hood_exploration_reply.wav" id="mount_hood_exploration_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mount_hood_tension.wav" id="mount_hood_tension"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mount_hood_combat.wav" id="mount_hood_combat"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mount_hood_combat_reply.wav" id="mount_hood_combat_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mount_hood_boss.wav" id="mount_hood_boss"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mount_hood_boss_reply.wav" id="mount_hood_boss_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mount_hood_victory.wav" id="mount_hood_victory"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/mount_hood_forest.wav" id="mount_hood_forest"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/mount_hood_lodge.wav" id="mount_hood_lodge"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/mount_hood_tunnel.wav" id="mount_hood_tunnel"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/mount_hood_summit.wav" id="mount_hood_summit"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ventura_exploration.wav" id="ventura_exploration"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ventura_exploration_reply.wav" id="ventura_exploration_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ventura_tension.wav" id="ventura_tension"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ventura_combat.wav" id="ventura_combat"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ventura_combat_reply.wav" id="ventura_combat_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ventura_boss.wav" id="ventura_boss"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ventura_boss_reply.wav" id="ventura_boss_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ventura_victory.wav" id="ventura_victory"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/ventura_tide.wav" id="ventura_tide"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/ventura_pier.wav" id="ventura_pier"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/ventura_marina.wav" id="ventura_marina"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/ventura_platform.wav" id="ventura_platform"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/moon_exploration.wav" id="moon_exploration"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/moon_exploration_reply.wav" id="moon_exploration_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/moon_tension.wav" id="moon_tension"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/moon_combat.wav" id="moon_combat"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/moon_combat_reply.wav" id="moon_combat_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/moon_boss.wav" id="moon_boss"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/moon_boss_reply.wav" id="moon_boss_reply"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/moon_victory.wav" id="moon_victory"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/moon_pad.wav" id="moon_pad"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/moon_habitat.wav" id="moon_habitat"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/moon_crater.wav" id="moon_crater"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/moon_relay.wav" id="moon_relay"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/snow_01.wav" id="snow_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/snow_02.wav" id="snow_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/snow_03.wav" id="snow_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/sand_01.wav" id="sand_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/sand_02.wav" id="sand_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/sand_03.wav" id="sand_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/regolith_01.wav" id="regolith_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/regolith_02.wav" id="regolith_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/regolith_03.wav" id="regolith_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/tunnel_01.wav" id="tunnel_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/tunnel_02.wav" id="tunnel_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/tunnel_03.wav" id="tunnel_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/lab_01.wav" id="lab_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/lab_02.wav" id="lab_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/lab_03.wav" id="lab_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/arena_01.wav" id="arena_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/arena_02.wav" id="arena_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps/arena_03.wav" id="arena_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui/bounce_01.wav" id="bounce_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui/bounce_02.wav" id="bounce_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui/bounce_03.wav" id="bounce_03"]
+
 [sub_resource type="Resource" id="MusicExplore"]
 script = ExtResource("1")
 id = &"salmon_music_exploration"
-streams = Array[AudioStream]([ExtResource("m1")])
+streams = Array[AudioStream]([ExtResource("m1"), ExtResource("salmon_exploration_reply")])
 bus = &"Music"
-volume_db = -9.0
+volume_db = -8.5
 pitch_min = 1.0
 pitch_max = 1.0
 maximum_polyphony = 1
@@ -69,7 +149,7 @@ maximum_polyphony = 1
 [sub_resource type="Resource" id="MusicTension"]
 script = ExtResource("1")
 id = &"salmon_music_tension"
-streams = Array[AudioStream]([ExtResource("m2")])
+streams = Array[AudioStream]([ExtResource("m2"), ExtResource("salmon_tension_reply")])
 bus = &"Music"
 volume_db = -8.0
 pitch_min = 1.0
@@ -79,7 +159,7 @@ maximum_polyphony = 1
 [sub_resource type="Resource" id="MusicCombat"]
 script = ExtResource("1")
 id = &"salmon_music_combat"
-streams = Array[AudioStream]([ExtResource("m3")])
+streams = Array[AudioStream]([ExtResource("m3"), ExtResource("salmon_combat_reply"), ExtResource("salmon_combat_bridge")])
 bus = &"Music"
 volume_db = -6.0
 pitch_min = 1.0
@@ -89,9 +169,9 @@ maximum_polyphony = 1
 [sub_resource type="Resource" id="MusicBoss"]
 script = ExtResource("1")
 id = &"salmon_music_boss"
-streams = Array[AudioStream]([ExtResource("m4")])
+streams = Array[AudioStream]([ExtResource("m4"), ExtResource("salmon_boss_reply"), ExtResource("salmon_boss_bridge")])
 bus = &"Music"
-volume_db = -5.0
+volume_db = -5.5
 pitch_min = 1.0
 pitch_max = 1.0
 maximum_polyphony = 1
@@ -99,7 +179,7 @@ maximum_polyphony = 1
 [sub_resource type="Resource" id="MusicVictory"]
 script = ExtResource("1")
 id = &"salmon_music_victory"
-streams = Array[AudioStream]([ExtResource("m5")])
+streams = Array[AudioStream]([ExtResource("m5"), ExtResource("salmon_victory_reply"), ExtResource("salmon_victory_bridge")])
 bus = &"Music"
 volume_db = -5.0
 pitch_min = 1.0
@@ -109,9 +189,9 @@ maximum_polyphony = 1
 [sub_resource type="Resource" id="VancouverMusicExplore"]
 script = ExtResource("1")
 id = &"vancouver_music_exploration"
-streams = Array[AudioStream]([ExtResource("vm1")])
+streams = Array[AudioStream]([ExtResource("vm1"), ExtResource("vancouver_exploration_reply")])
 bus = &"Music"
-volume_db = -9.0
+volume_db = -8.5
 pitch_min = 1.0
 pitch_max = 1.0
 maximum_polyphony = 1
@@ -129,7 +209,7 @@ maximum_polyphony = 1
 [sub_resource type="Resource" id="VancouverMusicCombat"]
 script = ExtResource("1")
 id = &"vancouver_music_combat"
-streams = Array[AudioStream]([ExtResource("vm3")])
+streams = Array[AudioStream]([ExtResource("vm3"), ExtResource("vancouver_combat_reply")])
 bus = &"Music"
 volume_db = -6.0
 pitch_min = 1.0
@@ -139,9 +219,9 @@ maximum_polyphony = 1
 [sub_resource type="Resource" id="VancouverMusicBoss"]
 script = ExtResource("1")
 id = &"vancouver_music_boss"
-streams = Array[AudioStream]([ExtResource("vm4")])
+streams = Array[AudioStream]([ExtResource("vm4"), ExtResource("vancouver_boss_reply")])
 bus = &"Music"
-volume_db = -5.0
+volume_db = -5.5
 pitch_min = 1.0
 pitch_max = 1.0
 maximum_polyphony = 1
@@ -149,7 +229,7 @@ maximum_polyphony = 1
 [sub_resource type="Resource" id="VancouverMusicVictory"]
 script = ExtResource("1")
 id = &"vancouver_music_victory"
-streams = Array[AudioStream]([ExtResource("vm5")])
+streams = Array[AudioStream]([ExtResource("vm5"), ExtResource("vancouver_victory_reply")])
 bus = &"Music"
 volume_db = -5.0
 pitch_min = 1.0
@@ -161,10 +241,54 @@ script = ExtResource("1")
 id = &"salmon_ambience_exterior"
 streams = Array[AudioStream]([ExtResource("a1")])
 bus = &"Ambience"
+volume_db = -11.5
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="ShedInterior"]
+script = ExtResource("1")
+id = &"salmon_ambience_shed"
+streams = Array[AudioStream]([ExtResource("shed")])
+bus = &"Ambience"
 volume_db = -13.0
 pitch_min = 1.0
 pitch_max = 1.0
 maximum_polyphony = 1
+
+[sub_resource type="Resource" id="RecoveryIris"]
+script = ExtResource("1")
+id = &"salmon_recovery_iris"
+streams = Array[AudioStream]([ExtResource("iris")])
+bus = &"SFX"
+volume_db = -4.5
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+spatial = true
+unit_size = 7.0
+
+[sub_resource type="Resource" id="BallGrab"]
+script = ExtResource("1")
+id = &"salmon_ball_grab"
+streams = Array[AudioStream]([ExtResource("grab")])
+bus = &"SFX"
+volume_db = -3.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+spatial = true
+unit_size = 7.0
+
+[sub_resource type="Resource" id="FacilityRelay"]
+script = ExtResource("1")
+id = &"salmon_facility_relay"
+streams = Array[AudioStream]([ExtResource("relay")])
+bus = &"SFX"
+volume_db = -3.0
+maximum_polyphony = 1
+spatial = true
+unit_size = 5.0
 
 [sub_resource type="Resource" id="AmbTunnel"]
 script = ExtResource("1")
@@ -226,6 +350,346 @@ pitch_min = 1.0
 pitch_max = 1.0
 maximum_polyphony = 1
 
+[sub_resource type="Resource" id="mount_hood_music_exploration"]
+script = ExtResource("1")
+id = &"mount_hood_music_exploration"
+streams = Array[AudioStream]([ExtResource("mount_hood_exploration"), ExtResource("mount_hood_exploration_reply")])
+bus = &"Music"
+volume_db = -8.5
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="mount_hood_music_tension"]
+script = ExtResource("1")
+id = &"mount_hood_music_tension"
+streams = Array[AudioStream]([ExtResource("mount_hood_tension")])
+bus = &"Music"
+volume_db = -8.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="mount_hood_music_combat"]
+script = ExtResource("1")
+id = &"mount_hood_music_combat"
+streams = Array[AudioStream]([ExtResource("mount_hood_combat"), ExtResource("mount_hood_combat_reply")])
+bus = &"Music"
+volume_db = -6.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="mount_hood_music_boss"]
+script = ExtResource("1")
+id = &"mount_hood_music_boss"
+streams = Array[AudioStream]([ExtResource("mount_hood_boss"), ExtResource("mount_hood_boss_reply")])
+bus = &"Music"
+volume_db = -5.5
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="mount_hood_music_victory"]
+script = ExtResource("1")
+id = &"mount_hood_music_victory"
+streams = Array[AudioStream]([ExtResource("mount_hood_victory"), ExtResource("mount_hood_victory_reply")])
+bus = &"Music"
+volume_db = -5.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="mount_hood_ambience_forest"]
+script = ExtResource("1")
+id = &"mount_hood_ambience_forest"
+streams = Array[AudioStream]([ExtResource("mount_hood_forest")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="mount_hood_ambience_lodge"]
+script = ExtResource("1")
+id = &"mount_hood_ambience_lodge"
+streams = Array[AudioStream]([ExtResource("mount_hood_lodge")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="mount_hood_ambience_tunnel"]
+script = ExtResource("1")
+id = &"mount_hood_ambience_tunnel"
+streams = Array[AudioStream]([ExtResource("mount_hood_tunnel")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="mount_hood_ambience_summit"]
+script = ExtResource("1")
+id = &"mount_hood_ambience_summit"
+streams = Array[AudioStream]([ExtResource("mount_hood_summit")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="ventura_music_exploration"]
+script = ExtResource("1")
+id = &"ventura_music_exploration"
+streams = Array[AudioStream]([ExtResource("ventura_exploration"), ExtResource("ventura_exploration_reply")])
+bus = &"Music"
+volume_db = -8.5
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="ventura_music_tension"]
+script = ExtResource("1")
+id = &"ventura_music_tension"
+streams = Array[AudioStream]([ExtResource("ventura_tension")])
+bus = &"Music"
+volume_db = -8.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="ventura_music_combat"]
+script = ExtResource("1")
+id = &"ventura_music_combat"
+streams = Array[AudioStream]([ExtResource("ventura_combat"), ExtResource("ventura_combat_reply")])
+bus = &"Music"
+volume_db = -6.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="ventura_music_boss"]
+script = ExtResource("1")
+id = &"ventura_music_boss"
+streams = Array[AudioStream]([ExtResource("ventura_boss"), ExtResource("ventura_boss_reply")])
+bus = &"Music"
+volume_db = -5.5
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="ventura_music_victory"]
+script = ExtResource("1")
+id = &"ventura_music_victory"
+streams = Array[AudioStream]([ExtResource("ventura_victory"), ExtResource("ventura_victory_reply")])
+bus = &"Music"
+volume_db = -5.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="ventura_ambience_tide"]
+script = ExtResource("1")
+id = &"ventura_ambience_tide"
+streams = Array[AudioStream]([ExtResource("ventura_tide")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="ventura_ambience_pier"]
+script = ExtResource("1")
+id = &"ventura_ambience_pier"
+streams = Array[AudioStream]([ExtResource("ventura_pier")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="ventura_ambience_marina"]
+script = ExtResource("1")
+id = &"ventura_ambience_marina"
+streams = Array[AudioStream]([ExtResource("ventura_marina")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="ventura_ambience_platform"]
+script = ExtResource("1")
+id = &"ventura_ambience_platform"
+streams = Array[AudioStream]([ExtResource("ventura_platform")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="moon_music_exploration"]
+script = ExtResource("1")
+id = &"moon_music_exploration"
+streams = Array[AudioStream]([ExtResource("moon_exploration"), ExtResource("moon_exploration_reply")])
+bus = &"Music"
+volume_db = -8.5
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="moon_music_tension"]
+script = ExtResource("1")
+id = &"moon_music_tension"
+streams = Array[AudioStream]([ExtResource("moon_tension")])
+bus = &"Music"
+volume_db = -8.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="moon_music_combat"]
+script = ExtResource("1")
+id = &"moon_music_combat"
+streams = Array[AudioStream]([ExtResource("moon_combat"), ExtResource("moon_combat_reply")])
+bus = &"Music"
+volume_db = -6.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="moon_music_boss"]
+script = ExtResource("1")
+id = &"moon_music_boss"
+streams = Array[AudioStream]([ExtResource("moon_boss"), ExtResource("moon_boss_reply")])
+bus = &"Music"
+volume_db = -5.5
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="moon_music_victory"]
+script = ExtResource("1")
+id = &"moon_music_victory"
+streams = Array[AudioStream]([ExtResource("moon_victory"), ExtResource("moon_victory_reply")])
+bus = &"Music"
+volume_db = -5.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="moon_ambience_pad"]
+script = ExtResource("1")
+id = &"moon_ambience_pad"
+streams = Array[AudioStream]([ExtResource("moon_pad")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="moon_ambience_habitat"]
+script = ExtResource("1")
+id = &"moon_ambience_habitat"
+streams = Array[AudioStream]([ExtResource("moon_habitat")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="moon_ambience_crater"]
+script = ExtResource("1")
+id = &"moon_ambience_crater"
+streams = Array[AudioStream]([ExtResource("moon_crater")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="moon_ambience_relay"]
+script = ExtResource("1")
+id = &"moon_ambience_relay"
+streams = Array[AudioStream]([ExtResource("moon_relay")])
+bus = &"Ambience"
+volume_db = -11.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 1
+
+[sub_resource type="Resource" id="footstep_snow"]
+script = ExtResource("1")
+id = &"footstep_snow"
+streams = Array[AudioStream]([ExtResource("snow_01"), ExtResource("snow_02"), ExtResource("snow_03")])
+bus = &"Player"
+volume_db = -6.0
+pitch_min = 0.95
+pitch_max = 1.05
+maximum_polyphony = 2
+
+[sub_resource type="Resource" id="footstep_sand"]
+script = ExtResource("1")
+id = &"footstep_sand"
+streams = Array[AudioStream]([ExtResource("sand_01"), ExtResource("sand_02"), ExtResource("sand_03")])
+bus = &"Player"
+volume_db = -6.0
+pitch_min = 0.95
+pitch_max = 1.05
+maximum_polyphony = 2
+
+[sub_resource type="Resource" id="footstep_regolith"]
+script = ExtResource("1")
+id = &"footstep_regolith"
+streams = Array[AudioStream]([ExtResource("regolith_01"), ExtResource("regolith_02"), ExtResource("regolith_03")])
+bus = &"Player"
+volume_db = -6.0
+pitch_min = 0.95
+pitch_max = 1.05
+maximum_polyphony = 2
+
+[sub_resource type="Resource" id="footstep_tunnel"]
+script = ExtResource("1")
+id = &"footstep_tunnel"
+streams = Array[AudioStream]([ExtResource("tunnel_01"), ExtResource("tunnel_02"), ExtResource("tunnel_03")])
+bus = &"Player"
+volume_db = -6.0
+pitch_min = 0.95
+pitch_max = 1.05
+maximum_polyphony = 2
+
+[sub_resource type="Resource" id="footstep_lab"]
+script = ExtResource("1")
+id = &"footstep_lab"
+streams = Array[AudioStream]([ExtResource("lab_01"), ExtResource("lab_02"), ExtResource("lab_03")])
+bus = &"Player"
+volume_db = -6.0
+pitch_min = 0.95
+pitch_max = 1.05
+maximum_polyphony = 2
+
+[sub_resource type="Resource" id="footstep_arena"]
+script = ExtResource("1")
+id = &"footstep_arena"
+streams = Array[AudioStream]([ExtResource("arena_01"), ExtResource("arena_02"), ExtResource("arena_03")])
+bus = &"Player"
+volume_db = -6.0
+pitch_min = 0.95
+pitch_max = 1.05
+maximum_polyphony = 2
+
+[sub_resource type="Resource" id="mini_ball"]
+script = ExtResource("1")
+id = &"mini_ball"
+streams = Array[AudioStream]([ExtResource("bounce_01"), ExtResource("bounce_02"), ExtResource("bounce_03")])
+bus = &"UI"
+volume_db = -6.0
+pitch_min = 0.95
+pitch_max = 1.05
+maximum_polyphony = 2
+
 [sub_resource type="Resource" id="CobieBark"]
 script = ExtResource("1")
 id = &"cobie_bark"
@@ -248,6 +712,20 @@ maximum_polyphony = 2
 spatial = true
 max_distance = 34.0
 unit_size = 4.0
+
+[sub_resource type="Resource" id="WalkerWindup"]
+script = ExtResource("1")
+id = &"walker_windup"
+priority_warning = true
+streams = Array[AudioStream]([ExtResource("windup")])
+bus = &"SFX"
+volume_db = -3.0
+pitch_min = 1.0
+pitch_max = 1.0
+maximum_polyphony = 2
+spatial = true
+max_distance = 52.0
+unit_size = 6.0
 
 [sub_resource type="Resource" id="WalkerVocal"]
 script = ExtResource("1")
@@ -381,4 +859,4 @@ unit_size = 6.0
 
 [resource]
 script = ExtResource("2")
-cues = Array[ExtResource("1")]([SubResource("MusicExplore"), SubResource("MusicTension"), SubResource("MusicCombat"), SubResource("MusicBoss"), SubResource("MusicVictory"), SubResource("VancouverMusicExplore"), SubResource("VancouverMusicTension"), SubResource("VancouverMusicCombat"), SubResource("VancouverMusicBoss"), SubResource("VancouverMusicVictory"), SubResource("AmbExterior"), SubResource("AmbTunnel"), SubResource("AmbLab"), SubResource("AmbArena"), SubResource("AmbVanRain"), SubResource("AmbVanTerminal"), SubResource("AmbVanHarbour"), SubResource("CobieBark"), SubResource("HoundVocal"), SubResource("WalkerVocal"), SubResource("ComplianceGullMark"), SubResource("ComplianceGullDive"), SubResource("ComplianceGullDeath"), SubResource("UmbrellaBrace"), SubResource("UmbrellaOpen"), SubResource("UmbrellaBreak"), SubResource("CitationConvoyMove"), SubResource("CitationConvoyModuleBreak"), SubResource("CitationConvoyDefeat")])
+cues = Array[ExtResource("1")]([SubResource("MusicExplore"), SubResource("MusicTension"), SubResource("MusicCombat"), SubResource("MusicBoss"), SubResource("MusicVictory"), SubResource("VancouverMusicExplore"), SubResource("VancouverMusicTension"), SubResource("VancouverMusicCombat"), SubResource("VancouverMusicBoss"), SubResource("VancouverMusicVictory"), SubResource("AmbExterior"), SubResource("ShedInterior"), SubResource("BallGrab"), SubResource("FacilityRelay"), SubResource("RecoveryIris"), SubResource("AmbTunnel"), SubResource("AmbLab"), SubResource("AmbArena"), SubResource("AmbVanRain"), SubResource("AmbVanTerminal"), SubResource("AmbVanHarbour"), SubResource("mount_hood_music_exploration"), SubResource("mount_hood_music_tension"), SubResource("mount_hood_music_combat"), SubResource("mount_hood_music_boss"), SubResource("mount_hood_music_victory"), SubResource("mount_hood_ambience_forest"), SubResource("mount_hood_ambience_lodge"), SubResource("mount_hood_ambience_tunnel"), SubResource("mount_hood_ambience_summit"), SubResource("ventura_music_exploration"), SubResource("ventura_music_tension"), SubResource("ventura_music_combat"), SubResource("ventura_music_boss"), SubResource("ventura_music_victory"), SubResource("ventura_ambience_tide"), SubResource("ventura_ambience_pier"), SubResource("ventura_ambience_marina"), SubResource("ventura_ambience_platform"), SubResource("moon_music_exploration"), SubResource("moon_music_tension"), SubResource("moon_music_combat"), SubResource("moon_music_boss"), SubResource("moon_music_victory"), SubResource("moon_ambience_pad"), SubResource("moon_ambience_habitat"), SubResource("moon_ambience_crater"), SubResource("moon_ambience_relay"), SubResource("footstep_snow"), SubResource("footstep_sand"), SubResource("footstep_regolith"), SubResource("footstep_tunnel"), SubResource("footstep_lab"), SubResource("footstep_arena"), SubResource("mini_ball"), SubResource("CobieBark"), SubResource("HoundVocal"), SubResource("WalkerVocal"), SubResource("WalkerWindup"), SubResource("ComplianceGullMark"), SubResource("ComplianceGullDive"), SubResource("ComplianceGullDeath"), SubResource("UmbrellaBrace"), SubResource("UmbrellaOpen"), SubResource("UmbrellaBreak"), SubResource("CitationConvoyMove"), SubResource("CitationConvoyModuleBreak"), SubResource("CitationConvoyDefeat")])

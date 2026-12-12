@@ -10,3 +10,6 @@ __pycache__/
 tmp/
 export_credentials.cfg
 handoffs/fable_phase12_audit/outputs/**
+
+outputs/*
+!outputs/.gdignore

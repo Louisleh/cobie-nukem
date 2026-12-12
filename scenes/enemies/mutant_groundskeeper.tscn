@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/mutant_groundskeeper.tres" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/mutant_groundskeeper.png" id="3_sprite"]
 [ext_resource type="Script" path="res://scripts/ai/enemy_sprite_presentation.gd" id="4_presentation"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/atlases/mutant_groundskeeper_atlas.png" id="5_atlas"]
+[ext_resource type="Resource" path="res://resources/enemies/mutant_groundskeeper_foundry.tres" id="5_profile"]
 [sub_resource type="CapsuleShape3D" id="Shape"]
 radius = 0.52
 height = 1.85
@@ -63,15 +63,15 @@ position = Vector3(0, 0.36, -0.72)
 rotation = Vector3(1.5708, 0, 0)
 mesh = SubResource("BladeMesh")
 [node name="DetailedSprite" type="Sprite3D" parent="Visual"]
-position = Vector3(0, 1.1, 0)
+position = Vector3(0, 0.925, 0)
 texture = ExtResource("3_sprite")
-pixel_size = 0.00475
+pixel_size = 0.012847222
 billboard = 1
-texture_filter = 1
+texture_filter = 3
 alpha_cut = 1
 [node name="EnemySpritePresentation" type="Node" parent="."]
 script = ExtResource("4_presentation")
-atlas_texture = ExtResource("5_atlas")
+presentation_profile = ExtResource("5_profile")
 animation_fps = 8.0
 motion_scale = 0.9
 attack_accent = Color(1, 0.48, 0.08, 1)

@@ -9,8 +9,11 @@ func _ready() -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	for y in range(0, int(size.y), 2):
-		draw_rect(Rect2(0, y, size.x, 1), Color(0, 0, 0, scanline_opacity), true)
+	if scanline_opacity > 0.0:
+		for y in range(0, int(size.y), 2):
+			draw_rect(Rect2(0, y, size.x, 1), Color(0, 0, 0, scanline_opacity), true)
+	if vignette_opacity <= 0.0:
+		return
 	var edge := maxf(4.0, minf(size.x, size.y) * 0.035)
 	draw_rect(Rect2(0, 0, size.x, edge), Color(0, 0, 0, vignette_opacity), true)
 	draw_rect(Rect2(0, size.y - edge, size.x, edge), Color(0, 0, 0, vignette_opacity), true)

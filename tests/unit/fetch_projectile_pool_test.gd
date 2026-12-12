@@ -11,6 +11,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _test_fetch_projectile_reuse()
+	await _test_trail_material_lifetime()
 	if failures == 0:
 		print("FETCH PROJECTILE POOL TEST: PASS")
 	else:
@@ -87,6 +88,39 @@ func _test_fetch_projectile_reuse() -> void:
 		pool.release_projectile(projectile)
 	_expect(pool.available_count_for_scene(FETCH_PROJECTILE) == start_available, "capacity-pressure projectiles fully return to the pool")
 	owner.queue_free()
+	await process_frame
+
+
+func _test_trail_material_lifetime() -> void:
+	var first := FETCH_PROJECTILE.instantiate() as FetchProjectile
+	var second := FETCH_PROJECTILE.instantiate() as FetchProjectile
+	var first_trail := first.get_node("GoldenTrail") as GPUParticles3D
+	var second_trail := second.get_node("GoldenTrail") as GPUParticles3D
+	_expect(first_trail.process_material == null and second_trail.process_material == null, "preloaded scene does not retain a particle shader material")
+	root.add_child(first)
+	root.add_child(second)
+	var material := first_trail.process_material as ParticleProcessMaterial
+	_expect(material != null and second_trail.process_material != null and material != second_trail.process_material, "live emitters own separate trail materials")
+	_expect(material.direction == Vector3.ZERO and material.gravity == Vector3.ZERO and is_equal_approx(material.spread, 180.0), "runtime trail preserves authored direction, gravity, and spread")
+	_expect(is_equal_approx(material.initial_velocity_min, 0.1) and is_equal_approx(material.initial_velocity_max, 0.35) and is_equal_approx(material.scale_min, 0.45) and is_equal_approx(material.scale_max, 1.0), "runtime trail preserves authored velocity and scale ranges")
+	_expect(first_trail.amount == 18 and is_equal_approx(first_trail.lifetime, 0.4) and not first_trail.local_coords, "trail count, lifetime, and world coordinates are unchanged")
+	var material_id := material.get_instance_id()
+	for _index in 12:
+		first.activate_from_pool()
+		first.set_golden_trail(true)
+		_expect(first_trail.emitting, "golden trail can emit after pool activation")
+		first.deactivate_for_pool()
+		_expect(not first_trail.emitting and first_trail.process_material.get_instance_id() == material_id, "pool return stops emission without reallocating its material")
+	var lifetime_probe: WeakRef = weakref(material)
+	material = null
+	root.remove_child(first)
+	_expect(first_trail.process_material == null and lifetime_probe.get_ref() == null, "tree exit releases the material while the scene remains preloaded")
+	_expect(second_trail.process_material != null, "one emitter's teardown cannot clear another emitter's material")
+	root.add_child(first)
+	_expect(first_trail.process_material != null and first_trail.process_material.get_instance_id() != material_id, "tree re-entry restores a fresh owned trail material")
+	first.queue_free()
+	second.queue_free()
+	await process_frame
 	await process_frame
 
 

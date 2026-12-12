@@ -278,12 +278,12 @@ func _test_salmon_sign_faces() -> void:
 	kit.build(parent)
 	await process_frame
 	var labels := kit.find_children("*", "Label3D", true, false)
-	_expect(labels.size() == 6, "Salmon Creek presentation retains six authored landmark labels")
+	_expect(labels.size() == 12, "Salmon Creek keeps its ten landmarks and two facility state displays")
 	var scoreboard: Label3D
 	for candidate in labels:
 		var label := candidate as Label3D
 		_expect(not label.double_sided, "Landmark labels never expose mirrored back-face text")
-		if label.text.begins_with("SALMON CREEK"):
+		if label.text == "SALMON CREEK\nHOME  0  •  DOGS  1":
 			scoreboard = label
 	_expect(scoreboard != null, "Salmon Creek scoreboard label exists")
 	if scoreboard != null:

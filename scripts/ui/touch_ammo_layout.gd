@@ -63,6 +63,11 @@ func _on_layout_changed() -> void:
 	# The ordinary layout restores desktop placement first. GameHUD then calls
 	# apply() to reserve the touch lane only while the bound controls are drawn.
 	var viewport_size := _hud.get_viewport().get_visible_rect().size
+	# Dedicated touch mode has its own protected footer. The floating lane
+	# is reserved for touch enabled on a keyboard and mouse layout.
+	if _hud.get("_touch_layout") == true:
+		_hud.call("_update_caption_layout")
+		return
 	_hud.call(&"_apply_bottom_bar_layout", viewport_size)
 	# The first bind runs before the factory returns the helper to GameHUD.
 	apply(viewport_size)

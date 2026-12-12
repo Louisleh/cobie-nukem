@@ -37,7 +37,8 @@ static func _matches(result: Dictionary, requirements: Dictionary) -> bool:
 	if bool(requirements.get("all_enemies", false)) and not bool(result.get("medals", {}).get("all_enemies", false)): return false
 	if int(result.get("deaths", 0)) > int(requirements.get("max_deaths", 2147483647)): return false
 	if float(result.get("damage_taken", 0.0)) > float(requirements.get("max_damage_taken", INF)): return false
-	if int(result.get("completion_time_msec", 0)) > int(requirements.get("max_time_msec", 2147483647)): return false
+	if requirements.has("max_time_msec"):
+		if not bool(result.get("time_recorded", true)) or int(result.get("completion_time_msec", 0)) > int(requirements.max_time_msec): return false
 	var minimum_difficulty := String(requirements.get("difficulty_min", "story"))
 	if int(DIFFICULTY_ORDER.get(String(result.get("difficulty", "story")), 0)) < int(DIFFICULTY_ORDER.get(minimum_difficulty, 0)): return false
 	var only_weapon := String(requirements.get("only_weapon", ""))

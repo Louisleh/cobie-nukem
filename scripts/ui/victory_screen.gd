@@ -1,6 +1,9 @@
 class_name VictoryScreen
 extends CanvasLayer
 
+const Dugout := preload("res://scripts/ui/dugout.gd")
+@onready var _sheet := Dugout.new()
+
 const FeedbackScene := preload("res://scenes/ui/playtest_report.tscn")
 const Campaign: EpisodeDefinition = preload("res://resources/campaign/episode_one.tres")
 const FALLBACK_REPLAY_SCENE := "res://scenes/levels/episode_1_level_1.tscn"
@@ -10,6 +13,7 @@ var _routing := false
 var _feedback_report: PlaytestReport
 
 func _ready() -> void:
+	_sheet.mount(self,Dugout.Page.RESULT)
 	visible = false
 	%MainMenuButton.pressed.connect(func() -> void: _route("res://scenes/menus/main_menu.tscn"))
 	%DoghouseButton.pressed.connect(func() -> void: _route("res://scenes/menus/doghouse_hub.tscn"))
@@ -31,20 +35,24 @@ func show_summary(summary: Dictionary) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_update_victory_buttons()
 	var seconds := int(summary.get("duration_msec", 0)) / 1000
-	var shots := maxi(1, int(summary.get("shots_fired", 0)))
-	var accuracy := float(summary.get("shots_hit", 0)) / shots
+	var profile := Campaign.progression_catalog.profile_for(StringName(summary.get("level_id", ""))) if Campaign.progression_catalog != null else null
+	var canonical := RunResultCalculator.calculate(summary, profile)
+	var accuracy := float(canonical.accuracy)
 	var secrets := int(summary.get("secrets_found", 0))
-	%TimeValue.text = "%02d:%02d" % [seconds / 60, seconds % 60]
+	%TimeValue.text = "%02d:%02d" % [seconds / 60, seconds % 60] if bool(canonical.time_recorded) else "UNRECORDED"
 	%EnemiesValue.text = str(summary.get("enemies_defeated", 0))
 	%SecretsValue.text = "%d / %d" % [secrets, int(summary.get("secrets_total", 3))]
 	%AccuracyValue.text = "%d%%" % int(round(accuracy * 100.0))
 	%DamageValue.text = str(int(round(float(summary.get("damage_taken", 0.0)))))
-	%ControlValue.text = String(summary.get("control_method", "KEYBOARD + MOUSE")).to_upper()
-	var profile := Campaign.progression_catalog.profile_for(StringName(summary.get("level_id", ""))) if Campaign.progression_catalog != null else null
-	var canonical := RunResultCalculator.calculate(summary, profile) if profile != null else {}
+	var method := String(summary.get("control_method", "keyboard_mouse"))
+	%ControlValue.text = String({"keyboard_mouse":"KEYS + MOUSE","flight_stick":"STICK"}.get(method,method.to_upper()))
 	%RankLabel.text = "%s // %s // %d MEDALS" % [canonical.get("rank", "D"), canonical.get("rank_title", "RUFF RUN"), canonical.get("medal_count", 0)]
 	%ProceduralAudio.play(ProceduralAudio.Cue.VICTORY)
-	%ReplayButton.grab_focus()
+	_sheet.arrange()
+	if %ContinueButton.visible:
+		%ContinueButton.grab_focus()
+	else:
+		%ReplayButton.grab_focus()
 
 func _metadata_for(level_id: String) -> LevelMetadata:
 	return Campaign.metadata_for(StringName(level_id))
@@ -68,8 +76,8 @@ func _on_replay() -> void:
 	if _mission_metadata != null:
 		replay_scene = _mission_metadata.replay_scene if not _mission_metadata.replay_scene.strip_edges().is_empty() else replay_scene
 		level_id = _mission_metadata.level_id if _mission_metadata.level_id != &"" else level_id
+	var game_state := get_node_or_null("/root/GameState")
 	if _route_gameplay(replay_scene):
-		var game_state := get_node_or_null("/root/GameState")
 		if game_state:
 			game_state.begin_run(level_id)
 			game_state.continue_requested = false
@@ -77,8 +85,8 @@ func _on_replay() -> void:
 func _on_continue() -> void:
 	if _mission_metadata == null or _mission_metadata.next_mission_scene.is_empty() or _mission_metadata.next_mission_id == &"":
 		return
+	var game_state := get_node_or_null("/root/GameState")
 	if _route_gameplay(_mission_metadata.next_mission_scene):
-		var game_state := get_node_or_null("/root/GameState")
 		if game_state:
 			game_state.begin_run(_mission_metadata.next_mission_id)
 			game_state.continue_requested = false
@@ -95,6 +103,7 @@ func _open_feedback() -> void:
 func _close_feedback() -> void:
 	if is_instance_valid(_feedback_report):
 		_feedback_report.queue_free()
+		%FeedbackButton.grab_focus()
 	_feedback_report = null
 
 func _rank(seconds: int, secrets: int, accuracy: float) -> String:

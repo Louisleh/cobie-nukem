@@ -1,9 +1,9 @@
 class_name BuildInfo
 extends RefCounted
 
-const VERSION := "0.11.0-alpha.1-rc3"
-const REVISION := "cb52fce42ada"
-const BUILD_ID := "2026-10-03-feedback-rc3"
+const VERSION := "0.12.0-alpha.1"
+const REVISION := "WCB-SC1"
+const BUILD_ID := "2026-12-12-bluehour"
 
 static func label() -> String:
 	return "v%s • %s • %s" % [VERSION, REVISION, BUILD_ID]

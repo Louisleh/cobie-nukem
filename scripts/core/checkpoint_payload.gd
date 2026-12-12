@@ -23,6 +23,7 @@ extends RefCounted
 ##   "pending_compliance_tags": int    — non-negative compliance tags
 ##   "equipped_weapon_mods": {"weapon_id": "mod_id"}
 ##   "run_mode": "standard"|"off_leash"
+##   "active_time_msec": int         — optional cumulative gameplay clock
 ## }
 ##
 ## sanitize() is the single gate between persisted data and runtime state:
@@ -32,6 +33,7 @@ const GameStateScript := preload("res://scripts/core/game_state.gd")
 const MissionLoadoutProfileScript := preload("res://scripts/gameplay/mission_loadout_profile.gd")
 const DEFAULT_DIFFICULTY := "classic"
 const RUN_MODES := ["standard", "off_leash"]
+const MAX_PORTABLE_ACTIVE_TIME_MSEC := 9007199254740991
 
 static func sanitize(raw: Dictionary) -> Dictionary:
 	# Returns {} when the payload cannot name a resumable scene; a corrupt save
@@ -59,6 +61,11 @@ static func sanitize(raw: Dictionary) -> Dictionary:
 		"route_snapshot": _route_snapshot(raw.get("route_snapshot", {})),
 		"secrets": _secrets(raw.get("secrets", {})),
 	}
+	var active_time: Variant = raw.get("active_time_msec")
+	if active_time is int or active_time is float:
+		var elapsed := float(active_time)
+		if elapsed >= 0.0 and elapsed <= MAX_PORTABLE_ACTIVE_TIME_MSEC and elapsed == floorf(elapsed):
+			sanitized["active_time_msec"] = int(active_time)
 	var unlocked := _weapon_ids(raw.get("unlocked_weapons", []))
 	if not unlocked.is_empty():
 		sanitized["unlocked_weapons"] = unlocked

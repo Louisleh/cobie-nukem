@@ -108,6 +108,11 @@ func _suppress_focus_pause() -> void:
 
 
 func _stop_target_audio() -> void:
+	# Shared menu playback belongs to the router, outside the staged scene.
+	# Release it while the remaining movie frames can still drain the mixer.
+	var router := get_node_or_null("/root/SceneRouter")
+	if router != null:
+		router.call("_stop_theme")
 	if not is_instance_valid(_target):
 		return
 	for sound in _target.find_children("*", "ProceduralAudio", true, false):

@@ -171,6 +171,16 @@ func _test_world_builder_navigation_contract() -> void:
 
 	var post_bake_sources: Array[Node] = _navigation_source_nodes(owner)
 	_expect(pre_bake_sources.size() == post_bake_sources.size(), "Navigation-floor bodies are retained after navigation baking")
+	var quality := root.get_node("QualityManager")
+	var previous: QualityProfile = quality.current
+	quality.apply_profile(quality.NATIVE)
+	for body in post_bake_sources:
+		var presentation := (body.get_child(0) as MeshInstance3D).material_override as ShaderMaterial
+		_expect(presentation != null, "Native waterfront shader restored on baked geometry")
+		if presentation == null: continue
+		for map in ["gallery","pavers","detail","grain"]:
+			_expect(presentation.get_shader_parameter(map) is Texture2D, "Waterfront carries a "+map+" texture")
+	quality.apply_profile(quality.WEB)
 	for body in post_bake_sources:
 		_expect(body != null and body.get_parent() != null, "Baked floor body remains in tree")
 		_expect(body.is_in_group(&"vancouver_navigation_source"), "Navigation source body keeps navigation group ownership")
@@ -178,6 +188,7 @@ func _test_world_builder_navigation_contract() -> void:
 		var floor_material := floor_mesh.material_override as StandardMaterial3D if floor_mesh != null else null
 		_expect(floor_material != null and floor_material.albedo_texture != null, "Critical-route floor retains its manifested production albedo after navigation baking")
 		_expect(floor_material != null and not floor_material.normal_enabled and floor_material.orm_texture == null, "Full-screen route floors use the bounded Web-safe material tier")
+	quality.apply_profile(previous)
 
 	if is_instance_valid(builder.navigation_region):
 		var navigation_map := builder.navigation_region.get_navigation_map()

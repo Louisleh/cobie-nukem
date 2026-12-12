@@ -110,14 +110,14 @@ landmarks = [{
 	"kind": "sign",
 	"id": &"ventura_service_sign",
 	"text": "OFFICIAL COMPLIANCE SERVICE ROUTE",
-	"position": Vector3(0.0, 4.0, -2.0),
+	"position": Vector3(0.0, 5.9, -4.6),
 	"route_anchor": Vector3(0.0, 1.0, 6.0),
 	"color": "f6d6a1"
 }, {
-	"kind": "box",
+	"kind": "boardwalk",
 	"id": &"ventura_service_barrier",
-	"position": Vector3(-0.0, 0.75, -5.0),
-	"size": Vector3(18.0, 2.0, 2.0),
+	"position": Vector3(0, 4.6, -5),
+	"size": Vector3(18, 0.72, 0.72),
 	"color": "dfb77a",
 	"collision": false
 }, {
@@ -142,10 +142,10 @@ landmarks = [{
 	"route_anchor": Vector3(-9.0, 1.0, -59.0),
 	"color": "f3d7ab"
 }, {
-	"kind": "box",
+	"kind": "boardwalk",
 	"id": &"ventura_pier_timber",
-	"position": Vector3(0.0, 1.0, -89.0),
-	"size": Vector3(20.0, 3.0, 2.8),
+	"position": Vector3(0, 4.6, -89),
+	"size": Vector3(18, 0.72, 0.72),
 	"color": "c58e54",
 	"collision": false
 }, {

@@ -1,13 +1,18 @@
 class_name BiomeMissionWorldBuilder
 extends Node
 
+const Locations := preload("res://scripts/level/afterlight_locations.gd")
+
+const Landmark := preload("res://scripts/level/rail_landmark.gd")
+
 signal navigation_bake_completed(success: bool)
 
 const CheckpointScene = preload("res://scenes/interactables/level_checkpoint.tscn")
 const SwitchScene = preload("res://scenes/interactables/level_switch.tscn")
 const ZoneScene = preload("res://scenes/interactables/zone_trigger.tscn")
-const GoldenBallScene = preload("res://scenes/interactables/golden_ball_finale.tscn")
+const GoldenBallScene = preload("res://scenes/interactables/salmon_golden_ball.tscn")
 
+var _relays: Array[Landmark] = []
 var on_zone_entered: Callable
 var on_checkpoint_activated: Callable
 var on_objective_action: Callable
@@ -47,6 +52,7 @@ func _build_authored_presentation() -> void:
 	var errors := BiomePresentationMaterialApplier.apply(kit, _profile.material_set_id)
 	for error in errors:
 		push_error(error)
+	Locations.biome(presentation, kit, _profile.material_set_id == &"moon")
 
 
 func _build_environment() -> void:
@@ -62,6 +68,19 @@ func _build_environment() -> void:
 	environment.ambient_light_energy = float(_profile.environment.get("ambient_energy", 0.7))
 	environment.fog_enabled = true; environment.fog_light_color = fog_color
 	environment.fog_density = float(_profile.environment.get("fog_density", 0.007))
+	if _profile.material_set_id == &"moon":
+		var stars := ShaderMaterial.new()
+		stars.shader = preload("res://assets/materials/moon/orbit.gdshader")
+		stars.set_shader_parameter("galaxy",preload("res://assets/textures/blue_hour/umbra.png"))
+		sky.sky_material = stars
+		environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		environment.ambient_light_color = Color("586686")
+		environment.fog_density = 0.0018
+		environment.fog_sky_affect = 0.0
+	else:
+		sky.sky_material = Locations.atmosphere(2)
+		environment.fog_sky_affect = 0.12
+		environment.fog_density = 0.0035
 	var world := WorldEnvironment.new(); world.name = "WorldEnvironment"; world.environment = environment; _owner.add_child(world)
 	var light := DirectionalLight3D.new(); light.name = "KeyLight"
 	light.rotation_degrees = Vector3(-48, float(_profile.environment.get("light_yaw", -24.0)), 0)
@@ -89,6 +108,7 @@ func _build_route() -> void:
 			connector.collision_layer = (1 << 19) | 1; connector.add_to_group(&"biome_navigation_source")
 			var gate_z := center.z - size.z * 0.5 + 1.0
 			var gate := _box("EncounterGate_%s" % zone.id, Vector3(0, 1.45, gate_z), Vector3(8.8, 2.9, 0.45), accent.darkened(0.3), true)
+			preload("res://scripts/level/afterlight.gd").stop(gate)
 			_route_gates[StringName(zone.id)] = gate
 
 
@@ -98,6 +118,13 @@ func _wall_pair(zone: Dictionary, color: Color) -> void:
 	var right := _box("%s_RightBoundary" % zone.id, Vector3(center.x + size.x * 0.5, 2.0, center.z), Vector3(0.7, 4.0, size.z), color, true)
 	_apply_surface_material(left, &"boundary")
 	_apply_surface_material(right, &"boundary")
+	for edge: StaticBody3D in [left,right]:
+		var rail := edge.get_child(0) as MeshInstance3D
+		rail.scale.y = 0.155
+		rail.position.y = -1.69
+		var fence := preload("res://scripts/level/afterlight.gd").fit(edge,
+				preload("res://assets/models/environment/afterlight_railing.glb"), 72.0)
+		fence.scale.z = size.z / 32.0
 
 
 func _apply_surface_material(body: StaticBody3D, surface: StringName) -> void:
@@ -113,7 +140,27 @@ func _apply_surface_material(body: StaticBody3D, surface: StringName) -> void:
 	var path := "res://assets/materials/%s/%s.tres" % [_profile.material_set_id, family]
 	if not ResourceLoader.exists(path): return
 	var mesh := body.get_child(0) as MeshInstance3D
-	if mesh != null: mesh.material_override = load(path) as Material
+	if mesh != null:
+		if surface in preload("res://scripts/level/bluehour_ground.gd").BIOMES:
+			mesh.material_override = preload("res://scripts/level/bluehour_ground.gd").terrain(surface,_materials)
+			return
+		if surface in [&"insulated_floor", &"marina_steel", &"timber_pier", &"offshore_metal"]:
+			var key := "deck_" + String(surface)
+			if not _materials.has(key):
+				var plank := surface == &"timber_pier"
+				var pattern := "parquet" if plank else ("culvert" if surface == &"marina_steel" else "casework")
+				var tone := Color("739fb7") if _profile.material_set_id == &"moon" else Color("ffca8b")
+				_materials[key] = Locations.deck(pattern, tone, 0.05 if plank else 0.4)
+			mesh.material_override = _materials[key]
+			return
+		var base := load(path) as StandardMaterial3D
+		var coat := base.duplicate() as StandardMaterial3D
+		coat.uv1_triplanar = true
+		coat.uv1_world_triplanar = true
+		coat.uv1_scale = Vector3.ONE * 0.21
+		coat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		coat.metallic = 0.08
+		mesh.material_override = coat
 
 
 func _build_landmarks() -> void:
@@ -122,13 +169,31 @@ func _build_landmarks() -> void:
 		var at: Vector3 = landmark.get("position", Vector3.ZERO)
 		var size: Vector3 = landmark.get("size", Vector3.ONE)
 		var color := Color(String(landmark.get("color", _profile.environment.get("accent_color", "27dce0"))))
-		if kind == "sign":
+		if kind == "boardwalk":
+			Landmark.fit(presentation, preload("res://assets/models/environment/raincheck_boardwalk.glb"),
+				String(landmark.id), at)
+		elif kind == "sign":
 			var sign := AuthoredWorldSign.new()
 			sign.configure(StringName(landmark.get("id", &"sign")), String(landmark.get("text", "COMPLIANCE NOTICE")), at, landmark.get("route_anchor", at + Vector3.FORWARD * 4.0), color)
 			sign.add_to_group(&"authored_world_signs"); presentation.add_child(sign)
 		elif kind == "sphere":
 			var mesh := MeshInstance3D.new(); mesh.name = String(landmark.get("id", "Landmark")); mesh.position = at
 			var sphere := SphereMesh.new(); sphere.radius = size.x; sphere.height = size.y; mesh.mesh = sphere; mesh.material_override = _material(color, bool(landmark.get("emissive", false))); presentation.add_child(mesh)
+			if mesh.name == &"earth_landmark":
+				# Put the planet well beyond the explorable world so it stays
+				# on the horizon all the way to the far platform.
+				mesh.position = Vector3(273,279,-675)
+				mesh.scale = Vector3.ONE * 49.0
+				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				sphere.radial_segments = 72
+				sphere.rings = 36
+				var seas := ShaderMaterial.new()
+				seas.shader = preload("res://assets/materials/moon/home_planet.gdshader")
+				seas.set_shader_parameter("world",preload("res://assets/textures/blue_hour/blue_marble.png"))
+				mesh.material_override = seas
+			elif mesh.name == &"ventura_sunset_ball" or mesh.name == &"ventura_horizon_sentinel":
+				# The horizon now has one sun, in the distant sky.
+				mesh.hide()
 		elif kind == "dish":
 			_dish(String(landmark.get("id", "SatelliteDish")), at, size, color)
 		elif kind == "palm":
@@ -139,11 +204,11 @@ func _build_landmarks() -> void:
 			_box(String(landmark.get("id", "Landmark")), at, size, color, bool(landmark.get("collision", false)), bool(landmark.get("emissive", false)))
 
 
-func _dish(name_value: String, at: Vector3, size: Vector3, color: Color) -> void:
-	var root := Node3D.new(); root.name = name_value; root.position = at; presentation.add_child(root)
-	var mast := MeshInstance3D.new(); var mast_mesh := CylinderMesh.new(); mast_mesh.top_radius = 0.12; mast_mesh.bottom_radius = 0.18; mast_mesh.height = maxf(size.y, 2.0); mast.mesh = mast_mesh; mast.position.y = size.y * 0.5; mast.material_override = _material(color.darkened(0.35)); root.add_child(mast)
-	var bowl := MeshInstance3D.new(); var bowl_mesh := SphereMesh.new(); bowl_mesh.radius = maxf(size.x, 1.2); bowl_mesh.height = maxf(size.x * 0.42, 0.5); bowl.mesh = bowl_mesh; bowl.position.y = maxf(size.y, 2.0); bowl.rotation_degrees.x = -28.0; bowl.scale.z = 0.28; bowl.material_override = _material(color); root.add_child(bowl)
-	var feed := MeshInstance3D.new(); var feed_mesh := SphereMesh.new(); feed_mesh.radius = 0.16; feed_mesh.height = 0.3; feed.mesh = feed_mesh; feed.position = Vector3(0, size.y + 0.35, -size.x * 0.7); feed.material_override = _material(Color("25efff"), true); root.add_child(feed)
+func _dish(name_value: String, at: Vector3, size: Vector3, _color: Color) -> void:
+	var relay: Landmark = Landmark.fit(presentation, preload("res://assets/models/environment/raincheck_relay.glb"),
+		name_value, at, Landmark.Motion.ARRAY)
+	relay.scale = Vector3.ONE * size.x / 2.4
+	_relays.append(relay)
 
 
 func _palm(name_value: String, at: Vector3, height: float, leaf_color: Color) -> void:
@@ -214,7 +279,7 @@ func enable_golden_ball() -> void:
 
 func _switch(id: StringName, prompt: String, at: Vector3) -> LevelSwitch:
 	var result := SwitchScene.instantiate() as LevelSwitch; result.switch_id = id; result.prompt = prompt; result.position = at
-	result.activated.connect(_on_switch); interactables.add_child(result); return result
+	result.activated.connect(_on_switch.bind(result)); interactables.add_child(result); return result
 
 
 func _box(name_value: String, at: Vector3, size: Vector3, color: Color, collision: bool, emissive := false) -> StaticBody3D:
@@ -256,9 +321,26 @@ func _on_zone(id: StringName, title: String, actor: Node) -> void:
 	if on_zone_entered.is_valid(): on_zone_entered.call(id, title, actor)
 func _on_checkpoint(id: StringName, at: Vector3) -> void:
 	if on_checkpoint_activated.is_valid(): on_checkpoint_activated.call(id, at)
-func _on_switch(id: StringName, _actor: Node) -> void:
-	if on_objective_action.is_valid(): on_objective_action.call(ObjectiveDefinition.Kind.ACTIVATE, id)
-	if on_narrative_message.is_valid(): on_narrative_message.call("%s // COMPLETE" % String(id).replace("_", " ").to_upper(), 2.5)
+func _on_switch(id: StringName, _actor: Node, button: LevelSwitch) -> void:
+	if not on_objective_action.is_valid() or not on_objective_action.call(ObjectiveDefinition.Kind.ACTIVATE, id):
+		button.is_active = false
+		if on_narrative_message.is_valid():
+			on_narrative_message.call("OFFLINE // FINISH THE CURRENT OBJECTIVE FIRST", 2.5)
+		return
+	apply_activation(id)
+	if not String(id).begins_with("secret_") and on_narrative_message.is_valid():
+		on_narrative_message.call("%s // COMPLETE" % String(id).replace("_", " ").to_upper(), 2.5)
+
+
+func apply_activation(id: StringName) -> void:
+	for child in interactables.get_children():
+		if child is LevelSwitch and child.switch_id == id:
+			child.is_active = true
+	if id == &"silence_satellite_array":
+		for relay in _relays:
+			relay.running = false
+
+
 func _on_ball_claimed(actor: Node) -> void:
 	if on_golden_ball_claimed.is_valid(): on_golden_ball_claimed.call(actor)
 func _on_lethal_body_entered(body: Node) -> void:

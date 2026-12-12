@@ -87,15 +87,15 @@ func _test_ammo_reservation(player: CobiePlayer) -> void:
 	_expect(detached_hud._touch_ammo_layout == null, "detached pre-ready HUD allocates no touch helper")
 	detached_hud.free()
 	var original_targets := {
-		&"fire_primary": Vector3(292, 111, 20), &"fire_secondary": Vector3(292, 152, 11),
-		&"use": Vector3(257, 92, 12), &"jump": Vector3(291, 71, 13),
+		&"fire_primary": Vector3(292, 108, 20), &"fire_secondary": Vector3(292, 149, 11),
+		&"use": Vector3(255, 90, 12), &"jump": Vector3(291, 66, 13),
 		&"reload": Vector3(259, 61, 11), &"weapon_previous": Vector3(274, 35, 10),
 		&"weapon_next": Vector3(303, 35, 10), &"pause": Vector3(304, 13, 10),
 	}
 	for action in original_targets:
 		var target: Vector3 = original_targets[action]
 		var data: Dictionary = MobileControls.BUTTONS[action]
-		_expect(Vector2(data.center).is_equal_approx(Vector2(target.x, target.y)) and is_equal_approx(float(data.radius), target.z), "original touch target preserved: %s" % action)
+		_expect(Vector2(data.center).is_equal_approx(Vector2(target.x, target.y)) and is_equal_approx(float(data.radius), target.z), "touch targets clear the 161-unit status boundary: %s" % action)
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(640, 360)
 	root.add_child(viewport)

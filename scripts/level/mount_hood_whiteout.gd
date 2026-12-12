@@ -143,8 +143,11 @@ func _restore_runtime_state() -> void:
 	secrets = restored.secrets
 	current_zone = restored.current_zone
 	_sync_route_gates()
-	if _mission_runtime.objectives.completed.has(&"restart_chairlift") and _world_builder.chairlift != null:
-		_world_builder.chairlift.set_enabled(true)
+	for definition in content_manifest.objectives:
+		if definition.kind == ObjectiveDefinition.Kind.ACTIVATE and _mission_runtime.objectives.completed.has(definition.id):
+			_world_builder.apply_activation(definition.target_id)
+	for id in secrets:
+		_world_builder.apply_activation(StringName(id))
 	# Encounter snapshots intentionally do not resurrect actors. Convert any
 	# restored in-progress marker back to a clean zone and activate it exactly once.
 	if current_zone != &"" and not _mission_runtime.encounters.completed.has(current_zone):
@@ -228,7 +231,7 @@ func _on_actor_spawned(enemy: Node, definition: EncounterDefinition) -> void:
 	if enemy is MunicipalSnowcat:
 		var boss := enemy as MunicipalSnowcat
 		boss.damaged.connect(_on_boss_damaged.bind(boss))
-		boss.boss_phase_changed.connect(_on_boss_phase_changed)
+		boss.boss_phase_changed.connect(_on_boss_phase_changed.bind(boss))
 	if _mission_presentation != null: _mission_presentation.bind_warning_enemy(enemy)
 
 
@@ -240,10 +243,10 @@ func _on_actor_defeated(enemy: Node, definition: EncounterDefinition) -> void:
 
 func _on_boss_damaged(_amount: float, _source: Node, _hit: Vector3, boss: MunicipalSnowcat) -> void:
 	boss_state_changed.emit(_boss_phase_label(boss.boss_phase), boss.health_fraction())
-func _on_boss_phase_changed(_previous: AnimalControlWalker.BossPhase, current: AnimalControlWalker.BossPhase) -> void:
+func _on_boss_phase_changed(_previous: AnimalControlWalker.BossPhase, current: AnimalControlWalker.BossPhase, boss: AnimalControlWalker) -> void:
 	var labels := ["ROAD CLOSED", "WHITEOUT WARNING", "CHAINS REQUIRED", "OFF-LEASH SUMMIT", "DESTROYED"]
 	var label: String = labels[clampi(int(current), 0, labels.size() - 1)]
-	boss_phase_caption.emit(label, 2.4); boss_state_changed.emit(label, 0.0 if current == AnimalControlWalker.BossPhase.DEFEATED else 1.0)
+	boss_phase_caption.emit(label, 2.4); boss_state_changed.emit(label, 0.0 if current == AnimalControlWalker.BossPhase.DEFEATED else boss.health_fraction())
 func _boss_phase_label(phase: AnimalControlWalker.BossPhase) -> String:
 	return ["ROAD CLOSED", "WHITEOUT WARNING", "CHAINS REQUIRED", "OFF-LEASH SUMMIT", "DESTROYED"][clampi(int(phase), 0, 4)]
 
@@ -289,18 +292,23 @@ func _sync_route_gates() -> void:
 		_world_builder.set_route_gate_open(id, _mission_runtime.encounters.completed.has(id))
 
 
-func _on_world_objective_action(kind: ObjectiveDefinition.Kind, id: StringName) -> void:
+func _on_world_objective_action(kind: ObjectiveDefinition.Kind, id: StringName) -> bool:
 	if String(id).begins_with("secret_"):
-		_record_secret(id); return
-	_mission_runtime.record_objective(kind, id)
+		_record_secret(id)
+		return true
+	if _mission_runtime.record_objective(kind, id).is_empty():
+		return false
 	if id == &"summit_relay" and _mission_runtime.objectives.completed.has(&"disable_summit_relay"):
 		_activate_zone_encounter(&"summit")
+	return true
+
+
 func _on_objective_activated(definition: ObjectiveDefinition) -> void: objective_changed.emit(definition.title)
 func _on_objective_completed(definition: ObjectiveDefinition) -> void:
 	if definition.id in [&"restore_lodge_power", &"restart_chairlift", &"disable_summit_relay"]:
 		var checkpoint_id := _route_runtime.current_checkpoint_id if _route_runtime != null else &"checkpoint_forest_start"
 		_save_checkpoint(checkpoint_id, CHECKPOINT_POSITIONS.get(checkpoint_id, checkpoint_position))
-	if definition.id == &"complete_mount_hood": _begin_completion()
+	if definition.id == &"complete_mount_hood": _begin_completion(definition.id)
 
 
 func _record_secret(id: StringName) -> void:
@@ -314,17 +322,25 @@ func _record_secret(id: StringName) -> void:
 
 
 func _on_golden_ball_claimed(_actor: Node) -> void:
+	if _world_builder == null or _world_builder.golden_ball == null or not _world_builder.golden_ball.claimed_once:
+		return
 	_mission_runtime.record_objective(ObjectiveDefinition.Kind.COMPLETE_LEVEL, &"golden_tennis_ball")
 
 
-func _begin_completion() -> void:
+func _begin_completion(objective_id: StringName) -> void:
 	if _completion_started: return
 	_completion_started = true; _completion_summary = get_level_summary()
 	var manager := get_node_or_null("/root/SaveManager")
 	var game_state := get_node_or_null("/root/GameState")
 	var difficulty: StringName = game_state.difficulty_id if game_state != null else &"classic"
 	var error := _mission_runtime.record_campaign_completion(metadata.level_id, _completion_summary, manager, difficulty, [], [MUNICIPAL_RECALL_OVERRIDE])
-	if error != OK: _completion_started = false; narrative_message.emit("CAMPAIGN SAVE FAILED // FETCH BALL TO RETRY", 4.0); return
+	if error != OK:
+		_completion_started = false
+		_mission_runtime.reset_objectives([objective_id])
+		_world_builder.golden_ball.reset_reward()
+		_world_builder.enable_golden_ball()
+		narrative_message.emit("CAMPAIGN SAVE FAILED // FETCH BALL TO RETRY", 4.0)
+		return
 	var checkpoint_error: Error = manager.delete_slot(&"checkpoint")
 	if checkpoint_error != OK:
 		# Campaign completion is already durable. Continue to victory rather than

@@ -1,15 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/doghouse_hub.gd" id="1"]
 [ext_resource type="Theme" path="res://resources/ui/retro_theme.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/procedural_audio.gd" id="3"]
 
 [node name="DoghouseHub" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 theme = ExtResource("2")
 script = ExtResource("1")
 
@@ -18,98 +17,90 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.025, 0.045, 0.04, 1)
+color = Color(0.035, 0.082, 0.18, 1)
 mouse_filter = 2
 
-[node name="Header" type="Panel" parent="."]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 48.0
-
-[node name="Title" type="Label" parent="Header"]
+[node name="Header" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 14.0
-offset_right = -14.0
-theme_override_colors/font_color = Color(1, 0.73, 0.22, 1)
-theme_override_font_sizes/font_size = 16
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 0
 text = "THE DOGHOUSE"
-vertical_alignment = 1
+
+[node name="Guest" type="Label" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "LOCAL GUEST PROFILE"
 
 [node name="WalletLabel" type="Label" parent="Header"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -230.0
-offset_top = -12.0
-offset_right = -14.0
-offset_bottom = 12.0
-text = "COMPLIANCE TAGS // 0000"
-horizontal_alignment = 2
-vertical_alignment = 1
+layout_mode = 0
+horizontal_alignment = 1
 
-[node name="Body" type="HBoxContainer" parent="."]
+[node name="Body" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 55.0
-offset_right = -10.0
-offset_bottom = -35.0
-theme_override_constants/separation = 8
+mouse_filter = 2
 
 [node name="Stations" type="VBoxContainer" parent="Body"]
-custom_minimum_size = Vector2(175, 0)
-layout_mode = 2
+unique_name_in_owner = true
+layout_mode = 0
 theme_override_constants/separation = 4
 
 [node name="MissionMapButton" type="Button" parent="Body/Stations"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 32)
+toggle_mode = true
 text = "MISSION MAP"
+custom_minimum_size = Vector2(0, 32)
+
 [node name="GearBenchButton" type="Button" parent="Body/Stations"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 32)
+toggle_mode = true
 text = "GEAR BENCH"
+custom_minimum_size = Vector2(0, 32)
+
 [node name="BallShelfButton" type="Button" parent="Body/Stations"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 32)
+toggle_mode = true
 text = "BALL SHELF"
+custom_minimum_size = Vector2(0, 32)
+
 [node name="ChallengeBoardButton" type="Button" parent="Body/Stations"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 32)
+toggle_mode = true
 text = "CHALLENGE BOARD"
+custom_minimum_size = Vector2(0, 32)
+
 [node name="KennelRecordsButton" type="Button" parent="Body/Stations"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 32)
+toggle_mode = true
 text = "KENNEL RECORDS"
+custom_minimum_size = Vector2(0, 32)
 
-[node name="ContentPanel" type="Panel" parent="Body"]
-layout_mode = 2
-size_flags_horizontal = 3
+[node name="ContentPanel" type="Control" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 0
 
 [node name="Scroll" type="ScrollContainer" parent="Body/ContentPanel"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = -10.0
-offset_bottom = -8.0
+horizontal_scroll_mode = 0
+follow_focus = true
 
 [node name="Content" type="VBoxContainer" parent="Body/ContentPanel/Scroll"]
 unique_name_in_owner = true
@@ -117,33 +108,25 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="Footer" type="HBoxContainer" parent="."]
+[node name="Footer" type="Control" parent="."]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = -31.0
-offset_right = -10.0
-offset_bottom = -5.0
+mouse_filter = 2
 
 [node name="BackButton" type="Button" parent="Footer"]
 unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(110, 0)
+layout_mode = 0
 text = "BACK"
+
 [node name="StatusLabel" type="Label" parent="Footer"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
-text = "LOCAL GUEST PROFILE"
+layout_mode = 0
+vertical_alignment = 1
 horizontal_alignment = 1
-[node name="BuildLabel" type="Label" parent="Footer"]
+autowrap_mode = 2
+
+[node name="ProceduralAudio" type="Node" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(160, 0)
-theme_override_font_sizes/font_size = 5
-text = "BUILD"
-horizontal_alignment = 2
+script = ExtResource("3")

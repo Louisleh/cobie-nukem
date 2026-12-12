@@ -25,6 +25,7 @@ static func calculate(run: Dictionary, profile: MissionProgressionProfile) -> Di
 	var normalized_run := _normalize_run(run, normalized_profile)
 	var par_time_msec := int(normalized_profile.get("par_time_msec", 0))
 	var completion_time_msec := int(normalized_run.get("completion_time_msec", 0))
+	var time_recorded := bool(normalized_run.get("time_recorded", true))
 	var enemies_total := int(normalized_run.get("enemies_total", 0))
 	var enemies_defeated := int(normalized_run.get("enemies_defeated", 0))
 	var secrets_total := int(normalized_run.get("secrets_total", 0))
@@ -36,7 +37,7 @@ static func calculate(run: Dictionary, profile: MissionProgressionProfile) -> Di
 	var collectibles_found := int(normalized_run.get("collectibles_found", 0))
 	var accuracy := _safe_divide(float(shots_hit), float(shots_fired))
 	var all_medals := {
-		"par_time": par_time_msec > 0 and completion_time_msec <= par_time_msec,
+		"par_time": time_recorded and par_time_msec > 0 and completion_time_msec <= par_time_msec,
 		"all_secrets": secrets_found >= secrets_total,
 		"all_enemies": enemies_defeated >= enemies_total,
 		"accuracy": accuracy >= 0.5,
@@ -56,9 +57,11 @@ static func calculate(run: Dictionary, profile: MissionProgressionProfile) -> Di
 		"medals": all_medals,
 		"completion_time_msec": completion_time_msec,
 		"duration_msec": completion_time_msec,
+		"time_recorded": time_recorded,
 		"accuracy": accuracy,
 		"shots_fired": shots_fired,
 		"shots_hit": shots_hit,
+		"damage_contacts": int(normalized_run.get("damage_contacts", shots_hit)),
 		"deaths": deaths,
 		"enemies_defeated": enemies_defeated,
 		"enemies_total": enemies_total,
@@ -113,12 +116,14 @@ static func _normalize_run(raw_run: Dictionary, normalized_profile: Dictionary) 
 	return {
 		"mission_id": run_mission_id if run_mission_id != "" else normalized_profile.get("mission_id", ""),
 		"completion_time_msec": completion_time_msec,
+		"time_recorded": raw_run.get("time_recorded", true) == true,
 		"enemies_total": enemies_total,
 		"enemies_defeated": enemies_defeated,
 		"secrets_total": secrets_total,
 		"secrets_found": secrets_found,
 		"shots_fired": shots_fired,
 		"shots_hit": shots_hit,
+		"damage_contacts": _to_nonnegative_int(raw_run.get("damage_contacts", shots_hit), shots_hit),
 		"deaths": deaths,
 		"collectible_total": collectible_total,
 		"collectibles_found": collectibles_found,

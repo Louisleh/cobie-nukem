@@ -1,11 +1,15 @@
 class_name DeathScreen
 extends CanvasLayer
 
+const Dugout := preload("res://scripts/ui/dugout.gd")
+@onready var _sheet := Dugout.new()
+
 signal retry_requested
 var _retrying := false
 var _routing := false
 
 func _ready() -> void:
+	_sheet.mount(self,Dugout.Page.RETRY)
 	visible = false
 	get_viewport().size_changed.connect(_layout_panel)
 	_layout_panel()
@@ -13,14 +17,7 @@ func _ready() -> void:
 	%MainMenuButton.pressed.connect(func() -> void: _route("res://scenes/menus/main_menu.tscn"))
 
 func _layout_panel() -> void:
-	var viewport := get_viewport()
-	var physical_size := Vector2(viewport.size)
-	if physical_size.y <= 0.0:
-		return
-	var panel := $Panel as Control
-	var canvas_height := float(viewport.content_scale_size.y)
-	var visible_width := minf(float(viewport.content_scale_size.x), canvas_height * physical_size.x / physical_size.y)
-	panel.position.x = maxf(0.0, (visible_width - panel.size.x) * 0.5)
+	_sheet.arrange()
 
 func show_death(quips: Array[String] = []) -> void:
 	_retrying = false
@@ -32,6 +29,7 @@ func show_death(quips: Array[String] = []) -> void:
 	var fallback: Array[String] = ["GOOD DOGS GET BACK UP.", "INCIDENT REPORT: INCOMPLETE.", "THE SIGN IS STILL WRONG."]
 	var choices: Array[String] = quips if not quips.is_empty() else fallback
 	%QuipLabel.text = choices.pick_random()
+	_layout_panel()
 	%RetryButton.grab_focus()
 
 func _retry() -> void:

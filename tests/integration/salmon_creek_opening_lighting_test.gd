@@ -27,7 +27,11 @@ func _run() -> void:
 		_expect(key.rotation_degrees.is_equal_approx(Vector3(-58, -25, 0)), "key direction unchanged")
 		_expect(key.shadow_enabled, "existing shadows retained")
 		_expect(key.light_color == Color("a9c5d6"), "cool storm key identity retained")
-		_expect(env.sky.sky_material is ProceduralSkyMaterial, "no new sky asset")
+		var canvas := env.sky.sky_material as ShaderMaterial
+		_expect(canvas != null and canvas.shader == preload("res://assets/materials/salmon_creek/incoming_front.gdshader"), "painted static sky retained")
+		if canvas != null:
+			var image := canvas.get_shader_parameter("mountains") as Texture2D
+			_expect(image != null and image.get_width() >= 2048 and image.get_height() >= 720, "sky texture has enough coverage at the widest supported view")
 	host.queue_free()
 	builder.queue_free()
 	for index in 4: await process_frame

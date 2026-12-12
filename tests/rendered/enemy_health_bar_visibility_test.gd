@@ -106,20 +106,26 @@ func _run() -> void:
 	wall.add_child(shape_node)
 	stage.add_child(wall)
 	wall.visible = false
+	gull._update_health_bar_presentation()
+	var fresh := await _capture("full_health_no_bar")
+	if not fresh.is_empty():
+		_expect(not gull.get_node("EnemyHealthBar").visible and int(fresh.green_pixels) == 0, "Pristine enemy has no bar")
+	gull.apply_damage(1.0)
+	_expect(gull.health_fraction() < 1.0 and gull.health_fraction() > 0.7, "Real damage preserves green range")
 	for heading in [0.0, PI]:
 		gull.rotation.y = heading
 		gull.reset_physics_interpolation()
 		gull._update_health_bar_presentation()
-		var sample := await _capture("full_health_yaw_0" if heading == 0.0 else "full_health_yaw_pi")
+		var sample := await _capture("damaged_yaw_0" if heading == 0.0 else "damaged_yaw_pi")
 		if sample.is_empty(): break
-		_expect(int(sample.green_pixels) >= 8, "full-health fill visibly green at yaw %s" % heading)
-		_expect(int(sample.red_pixels) == 0, "full-health bar has no red low-health fill at yaw %s" % heading)
-	if samples.size() == 2:
+		_expect(int(sample.green_pixels) >= 8, "damaged green fill visibly green at yaw %s" % heading)
+		_expect(int(sample.red_pixels) == 0, "slightly damaged bar has no red low-health fill at yaw %s" % heading)
+	if samples.size() == 3:
 		wall.visible = true
 		var sample := await _capture("opaque_wall_occlusion_yaw_pi")
 		if not sample.is_empty():
 			_expect(int(sample.green_pixels) == 0 and int(sample.red_pixels) == 0, "actual opaque world box occludes health fill")
-	if samples.size() == 3:
+	if samples.size() == 4:
 		wall.visible = false
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 		camera.fov = 40.0
@@ -129,7 +135,7 @@ func _run() -> void:
 		gull.rotation.y = PI * 0.5
 		gull.reset_physics_interpolation()
 		gull._update_health_bar_presentation()
-		var sample := await _capture("full_health_side_perspective_yaw_half_pi")
+		var sample := await _capture("damaged_side_perspective_yaw_half_pi")
 		if not sample.is_empty():
 			var fill := gull.get_node("EnemyHealthBar/Fill") as MeshInstance3D
 			var background := gull.get_node("EnemyHealthBar/Background") as MeshInstance3D
@@ -141,10 +147,10 @@ func _run() -> void:
 				"look_at": [bar.global_position.x, bar.global_position.y, bar.global_position.z]}
 			sample["camera_depth_offset"] = camera_depth_offset
 			sample["camera_alignment_dot"] = camera_alignment_dot
-			_expect(int(sample.green_pixels) >= 8 and int(sample.red_pixels) == 0, "quarter-turn full-health fill stays green from pitched side perspective")
+			_expect(int(sample.green_pixels) >= 8 and int(sample.red_pixels) == 0, "quarter-turn damaged green fill stays green from pitched side perspective")
 			_expect(camera_depth_offset > 0.0, "fill offset stays camera-facing under pitched side perspective")
 			_expect(camera_alignment_dot > 0.999, "fill offset follows the pitched camera basis rather than an actor or world axis")
-	_expect(samples.size() == 4, "all four native rendered cases retained")
+	_expect(samples.size() == 5, "one pristine and four damaged native rendered cases retained")
 	_expect(_source_identity() == source, "relevant source changed during capture")
 	call_deferred("_finish")
 

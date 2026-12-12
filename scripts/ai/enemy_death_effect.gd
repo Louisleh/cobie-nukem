@@ -12,19 +12,22 @@ static func spawn(enemy: Node) -> void:
 	var quality := enemy.get_node_or_null("/root/QualityManager")
 	if quality != null:
 		quality.claim_temporary_effect(pop)
+	var mesh := BoxMesh.new()
+	var colors: Array[StandardMaterial3D] = []
+	for tint in [Color("ffb22e"), Color("e94b35")]:
+		var finish := StandardMaterial3D.new()
+		finish.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		finish.albedo_color = tint
+		finish.emission_enabled = true
+		finish.emission = tint
+		finish.emission_energy_multiplier = 3.0
+		colors.append(finish)
 	for index in 10:
 		var fragment := MeshInstance3D.new()
 		fragment.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3.ONE * randf_range(0.05, 0.11)
+		fragment.scale = Vector3.ONE * randf_range(0.05, 0.11)
 		fragment.mesh = mesh
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_color = Color("ffb22e") if index % 2 == 0 else Color("e94b35")
-		material.emission_enabled = true
-		material.emission = material.albedo_color
-		material.emission_energy_multiplier = 3.0
-		fragment.material_override = material
+		fragment.material_override = colors[index % 2]
 		pop.add_child(fragment)
 		var direction := Vector3(randf_range(-1.0, 1.0), randf_range(0.2, 1.3), randf_range(-1.0, 1.0)).normalized()
 		var tween := fragment.create_tween().set_parallel()

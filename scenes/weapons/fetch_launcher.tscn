@@ -1,8 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/fetch_launcher.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/weapons/fetch_launcher.tres" id="2"]
 [ext_resource type="PackedScene" path="res://assets/models/weapons/fetch_launcher_viewmodel.glb" id="3_foundry"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_reload_motion.gd" id="4_reload"]
+
 [sub_resource type="StandardMaterial3D" id="Dark"]
 albedo_color = Color(0.04, 0.055, 0.045, 1)
 emission_enabled = true
@@ -33,12 +35,14 @@ material = SubResource("FlashMat")
 radius = 0.15
 height = 0.34
 
-[node name="FetchLauncher" type="Node3D" node_paths=PackedStringArray("muzzle_flash")]
+[node name="FetchLauncher" type="Node3D" node_paths=PackedStringArray("muzzle_flash", "reload_motion")]
 script = ExtResource("1")
 definition = ExtResource("2")
 muzzle_flash = NodePath("MuzzleFlash")
+reload_motion = NodePath("ReloadMotion")
 [node name="FoundryViewmodel" parent="." instance=ExtResource("3_foundry")]
 position = Vector3(0.24, -0.25, -0.08)
+rotation = Vector3(0, -2.928, 0)
 scale = Vector3(0.76, 0.76, 0.76)
 [node name="MuzzleFlash" type="OmniLight3D" parent="."]
 position = Vector3(0.24, -0.12, -0.78)
@@ -51,3 +55,10 @@ position = Vector3(0.24, -0.12, -0.82)
 scale = Vector3(0.9, 0.9, 1.35)
 mesh = SubResource("FlashMesh")
 cast_shadow = 0
+
+[node name="ReloadMotion" type="Node" parent="." node_paths=PackedStringArray("viewmodel", "moving_part", "insert")]
+script = ExtResource("4_reload")
+mechanism = 2
+viewmodel = NodePath("../FoundryViewmodel")
+moving_part = NodePath("../FoundryViewmodel/FetchDrum")
+insert = NodePath("../FoundryViewmodel/LoadedTennisBall")

@@ -1,6 +1,9 @@
 class_name PauseMenu
 extends CanvasLayer
 
+const Dugout := preload("res://scripts/ui/dugout.gd")
+@onready var _sheet := Dugout.new()
+
 signal restart_requested
 
 const OptionsScene := preload("res://scenes/menus/options_menu.tscn")
@@ -16,6 +19,7 @@ var _restarting := false
 var _routing := false
 
 func _ready() -> void:
+	_sheet.mount(self,Dugout.Page.PAUSE)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	%ResumeButton.pressed.connect(resume)
@@ -35,7 +39,8 @@ func _input_manager_service() -> Node:
 
 func _input(event: InputEvent) -> void:
 	var input_manager := _input_manager_service()
-	if input_manager != null and input_manager.is_action_event_pressed(event, &"pause"):
+	var back := visible and event is InputEventJoypadButton and event.is_action_pressed("ui_cancel")
+	if back or (input_manager != null and input_manager.is_action_event_pressed(event, &"pause")):
 		if _routing or _restarting:
 			get_viewport().set_input_as_handled()
 			return
@@ -85,6 +90,9 @@ func open() -> void:
 	visible = true
 	_set_paused(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	$Dim.show()
+	$Panel.show()
+	_sheet.arrange()
 	%ResumeButton.grab_focus()
 
 func resume() -> void:
@@ -136,11 +144,10 @@ func _set_paused(value: bool) -> void:
 func _go_main_menu() -> void:
 	if _restarting or _routing:
 		return
-	var router := get_node_or_null("/root/SceneRouter")
-	# An accepted scene change immediately detaches this pause menu. Retain
-	# the autoload/tree before routing so pause release cannot query a dead owner.
-	var game_state := get_node_or_null("/root/GameState")
+	# Accepted routes detach this menu immediately. Cache services before routing.
 	var tree := get_tree()
+	var game_state := get_node_or_null("/root/GameState")
+	var router := get_node_or_null("/root/SceneRouter")
 	if router == null or router.go_to("res://scenes/menus/main_menu.tscn") != OK:
 		return
 	_routing = true
@@ -173,6 +180,7 @@ func _close_options() -> void:
 	if is_instance_valid(_options_overlay):
 		_options_overlay.queue_free()
 	_options_overlay = null
+	_sheet.arrange()
 	$Dim.visible = true
 	$Panel.visible = true
 	%OptionsButton.grab_focus()

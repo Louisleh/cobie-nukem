@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1536" height="1152" viewBox="0 0 800 600">
+<defs>
+ <linearGradient id="frame" x1="0" y1="0" x2=".08" y2="1">
+  <stop stop-color="#b8d8d6"/><stop offset=".06" stop-color="#405469"/><stop offset=".22" stop-color="#182937"/><stop offset=".79" stop-color="#4e7488"/><stop offset=".93" stop-color="#213141"/><stop offset="1" stop-color="#617584"/>
+ </linearGradient>
+ <linearGradient id="foil" x1=".13" y1="0" x2=".35" y2="1">
+  <stop stop-color="#a75d1c"/><stop offset=".18" stop-color="#fff2b1"/><stop offset=".49" stop-color="#e8a653"/><stop offset=".55" stop-color="#ba6419"/><stop offset=".9" stop-color="#ffc76a"/><stop offset="1" stop-color="#ffedac"/>
+ </linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2=".37" y2="1">
+  <stop stop-color="#082835"/><stop offset=".26" stop-color="#1a747c"/><stop offset=".46" stop-color="#114657"/><stop offset=".95" stop-color="#071a2d"/>
+ </linearGradient>
+ <g id="screw">
+  <circle r="9" cy="2" fill="#183144"/><circle r="8" fill="#071726"/><circle r="6" fill="url(#frame)"/>
+  <path d="M-3 0L-2 -3H2L3 0L2 3H-2Z" fill="#122232"/>
+ </g>
+ <path id="plate" d="M99 64H701L739 102V498L701 536H99L61 498V102Z"/>
+ <g id="slot">
+  <rect x="-18" y="-16" width="36" height="32" rx="4" fill="url(#frame)" stroke="#799297" stroke-width="2"/>
+  <path d="M-15 -7H15V-2H-15ZM-15 3H15V8H-15Z" fill="#041627"/>
+ </g>
+ <g id="side">
+  <use xlink:href="#screw" x="29" y="29"/><use xlink:href="#screw" x="29" y="571"/>
+  <use xlink:href="#screw" x="29" y="200"/><use xlink:href="#screw" x="29" y="400"/>
+  <use xlink:href="#screw" x="196" y="29"/><use xlink:href="#screw" x="196" y="571"/>
+  <use xlink:href="#screw" x="348" y="29"/><use xlink:href="#screw" x="348" y="571"/>
+  <path d="M88 200H112V400H88Z" fill="#061f2a" stroke="#316579" stroke-width="3"/>
+  <path d="M94 214H106V241H94ZM94 248H106V275H94ZM94 282H106V309H94ZM94 316H106V343H94ZM94 350H106V377H94Z" fill="#affff7"/>
+  <use xlink:href="#slot" x="100" y="154"/><use xlink:href="#slot" x="100" y="446"/>
+  <path d="M139 364V105H330M139 411V495H330" stroke="#4c9296" stroke-width="2" fill="none"/>
+  <path d="M151 236H285L274 276H211ZM182 285H267V312H224ZM217 322H267V343H246Z" fill="url(#foil)"/>
+  <path d="M212 455H312M212 463H303M212 471H294" stroke="#518888" stroke-width="4"/>
+  <path d="M139 177H240V184H139M139 418H240V425H139" fill="#467c7f"/>
+  <path d="M135 74H245L234 84H124ZM252 74H276L265 84H241ZM283 74H307L296 84H272Z" fill="#092439"/>
+ </g>
+ <path id="tick" d="M400 143V157" stroke="#fee3a3" stroke-width="4"/>
+ <g id="ticks">
+  <use xlink:href="#tick"/><use xlink:href="#tick" transform="rotate(9 400 300)"/><use xlink:href="#tick" transform="rotate(18 400 300)"/>
+  <use xlink:href="#tick" transform="rotate(27 400 300)"/><use xlink:href="#tick" transform="rotate(36 400 300)"/>
+ </g>
+</defs>
+<rect width="800" height="600" fill="#0b1d2b"/>
+<rect x="6" y="6" width="788" height="588" rx="12" fill="url(#frame)" stroke="#789096" stroke-width="2"/>
+<use xlink:href="#plate" fill="url(#glass)" stroke="#081521" stroke-width="26"/>
+<use xlink:href="#plate" fill="none" stroke="url(#foil)" stroke-width="9"/>
+<use xlink:href="#side"/><use xlink:href="#side" transform="translate(800 0) scale(-1 1)"/>
+<circle cx="400" cy="302" r="173" fill="#092536" stroke="#081323" stroke-width="12"/>
+<circle cx="400" cy="300" r="168" fill="none" stroke="url(#foil)" stroke-width="10"/>
+<use xlink:href="#ticks"/><use xlink:href="#ticks" transform="rotate(45 400 300)"/>
+<use xlink:href="#ticks" transform="rotate(90 400 300)"/><use xlink:href="#ticks" transform="rotate(135 400 300)"/>
+<use xlink:href="#ticks" transform="rotate(180 400 300)"/><use xlink:href="#ticks" transform="rotate(225 400 300)"/>
+<use xlink:href="#ticks" transform="rotate(270 400 300)"/><use xlink:href="#ticks" transform="rotate(315 400 300)"/>
+<circle cx="400" cy="300" r="131" fill="url(#frame)" stroke="url(#foil)" stroke-width="7"/>
+<circle cx="400" cy="300" r="119" fill="url(#glass)" stroke="#0a1b28" stroke-width="7"/>
+<g fill="url(#foil)" stroke="#072b38" stroke-width="3">
+ <ellipse cx="328" cy="284" rx="21" ry="30" transform="rotate(-23 328 284)"/>
+ <ellipse cx="373" cy="253" rx="23" ry="34" transform="rotate(-12 373 253)"/>
+ <ellipse cx="427" cy="253" rx="23" ry="34" transform="rotate(12 427 253)"/>
+ <ellipse cx="472" cy="284" rx="21" ry="30" transform="rotate(23 472 284)"/>
+ <path d="M400 291 Q425 291 439 310L467 341 C490 376 454 391 427 380 Q400 368 373 380 C346 391 310 376 333 341L361 310Q375 291 400 291Z"/>
+</g>
+<path d="M400 78L407 93L424 100L407 107L400 122L393 107L376 100L393 93Z" fill="#fff0b9"/>
+<path d="M394 500L400 489L406 500L400 511Z" fill="#affff7"/>
+</svg>

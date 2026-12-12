@@ -10,9 +10,14 @@ signal target_changed(target: Node3D)
 
 var current_target: Node3D
 var _lock_time_remaining := 0.0
+var _target_id := 0
 
 func _process(delta: float) -> void:
+	if _target_id == 0:
+		return
 	_lock_time_remaining = maxf(0.0, _lock_time_remaining - delta)
+	if _lock_time_remaining <= 0.0 or not is_instance_valid(current_target) or not current_target.is_inside_tree() or current_target.get("is_dead") == true or tuning == null or tuning.mode == AutoAimTuning.Mode.OFF:
+		_set_target(null)
 
 func get_aim_direction(camera: Camera3D, range_limit := -1.0) -> Vector3:
 	var forward := -camera.global_basis.z.normalized()
@@ -114,7 +119,13 @@ func _target_position(target: Node3D) -> Vector3:
 	return marker.global_position if marker != null else target.global_position
 
 func _set_target(value: Node3D) -> void:
-	if current_target == value:
+	# A freed node compares equal to null. Track the id so the reticle still
+	# gets a falling edge when an enemy leaves the tree between frames.
+	var id := value.get_instance_id() if is_instance_valid(value) else 0
+	if _target_id == id:
 		return
+	_target_id = id
+	if id == 0:
+		_lock_time_remaining = 0.0
 	current_target = value
 	target_changed.emit(value)

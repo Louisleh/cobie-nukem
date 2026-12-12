@@ -5,12 +5,12 @@
 [resource]
 script = ExtResource("1")
 id = &"ventura_mission_audio"
-exploration_ambience_cue_id = &"vancouver_music_exploration"
-tension_ambience_cue_id = &"vancouver_music_tension"
-combat_ambience_cue_id = &"vancouver_music_combat"
-boss_ambience_cue_id = &"vancouver_music_boss"
-victory_ambience_cue_id = &"vancouver_music_victory"
-crossfade_seconds = 1.0
+exploration_ambience_cue_id = &"ventura_music_exploration"
+tension_ambience_cue_id = &"ventura_music_tension"
+combat_ambience_cue_id = &"ventura_music_combat"
+boss_ambience_cue_id = &"ventura_music_boss"
+victory_ambience_cue_id = &"ventura_music_victory"
+crossfade_seconds = 0.22
 web_voice_cap = 12
 native_voice_cap = 24
-ambience_cue_ids = [&"vancouver_ambience_dock", &"vancouver_ambience_terminal", &"vancouver_ambience_harbour"]
+ambience_cue_ids = [&"ventura_ambience_tide", &"ventura_ambience_pier", &"ventura_ambience_marina", &"ventura_ambience_platform"]

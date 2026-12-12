@@ -17,6 +17,18 @@ var active_control_method: StringName = &"keyboard_mouse"
 func _ready() -> void:
 	starting_profile = load("res://resources/input_profiles/keyboard_mouse.tres") as InputProfile
 	super._ready()
+	# Menu focus belongs to Godot Controls, including before a gameplay
+	# preset is chosen. Preserve keyboard events and every existing binding.
+	_bind_menu_button(&"ui_accept", JOY_BUTTON_A)
+	_bind_menu_button(&"ui_cancel", JOY_BUTTON_B)
+
+
+func _bind_menu_button(action: StringName, button: JoyButton) -> void:
+	var event := InputEventJoypadButton.new()
+	event.device = -1
+	event.button_index = button
+	if not InputMap.action_has_event(action, event):
+		InputMap.action_add_event(action, event)
 
 
 func _input(event: InputEvent) -> void:

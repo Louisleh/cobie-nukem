@@ -20,8 +20,8 @@ static func resolve_service(current: Node, owner: Node) -> Node:
 
 
 static func event_action(service: Node, event: InputEvent) -> StringName:
-	# Touch controls already emit named actions; their GUI mouse emulation must
-	# not also become a player action. Genuine mouse input remains available.
+	# Godot also creates a mouse event for the first touchscreen finger. The
+	# touch overlay already translates that finger into its own named action.
 	if event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
 		return &""
 	if service == null or not service.has_method("is_action_event_pressed"):
@@ -37,6 +37,17 @@ static func run_mode(owner: Node) -> String:
 	if settings != null and settings.has_method("get_value"):
 		return String(settings.call("get_value", &"gameplay", &"run_mode", "hold"))
 	return "hold"
+
+
+static func captured_motion(event: InputEventMouseMotion) -> Vector2:
+	# Mouse sensitivity was tuned at 1280 x 720 on a 640 x 360 canvas.
+	# The viewport scales relative with the menus. Keep that original 2:1
+	# feel at every window size, even after entering Retina fullscreen.
+	var travel := event.screen_relative * 0.5
+	if event.screen_relative == Vector2.ZERO:
+		# Local synthetic events may only carry viewport coordinates.
+		travel = event.relative
+	return travel.limit_length(180.0)
 
 
 static func look_axes(service: Node) -> Vector2:

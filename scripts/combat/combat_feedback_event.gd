@@ -10,6 +10,9 @@ var destination: Vector3
 var hit_type: HitType
 var surface_type: StringName
 var damage: float
+# Multiple physical contacts can resolve one trigger action. Metrics use this
+# flag to credit its first damaging contact, while feedback still sees each hit.
+var first_damage_contact := true
 var critical := false
 var killed := false
 var target: Node

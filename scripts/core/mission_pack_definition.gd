@@ -14,7 +14,8 @@ extends Resource
 @export var bundled_on_native := true
 @export_file("*.pck", "*.zip") var bundled_pack_path := ""
 @export var prerequisite_pack_id: StringName = &""
-@export var required_resource_paths: PackedStringArray = []
+# Explicit packed default preserves saved values during export conversion (Godot #124452).
+@export var required_resource_paths: PackedStringArray = PackedStringArray()
 
 
 func effective_cache_file() -> String:

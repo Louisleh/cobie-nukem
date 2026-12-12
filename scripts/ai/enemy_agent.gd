@@ -45,8 +45,8 @@ var _speed_scale := 1.0
 var _max_health := 1.0
 var _aggression_scale := 1.0
 var _stagger_accumulator := 0.0
-var _visual_base_position := Vector3.ZERO
-var _presentation_tween: Tween
+const ActorPosture := preload("res://scripts/ai/actor_posture.gd")
+var posture: ActorPosture
 var _navigator: EnemyNavigator
 var _ground_recovery := EnemyGroundRecovery.new()
 
@@ -67,8 +67,8 @@ func _ready() -> void:
 	auto_aim_threat = definition.threat_weight
 	target = initial_target
 	_build_health_bar()
-	var visual := get_node_or_null("Visual") as Node3D
-	if visual != null: _visual_base_position = visual.position
+	posture = ActorPosture.new()
+	add_child(posture)
 	if uses_gravity:
 		_navigator = EnemyNavigator.new()
 		_navigator.name = "EnemyNavigator"
@@ -80,7 +80,7 @@ func _physics_process(delta: float) -> void:
 	if definition == null or is_dead:
 		return
 	_stabilize_ground_height()
-	_update_locomotion_presentation()
+	posture.step()
 	_health_label_time = maxf(0.0, _health_label_time - delta)
 	_update_health_bar_presentation()
 	_state_time += delta
@@ -201,6 +201,7 @@ func _build_health_bar() -> void:
 	_health_bar_width = 2.4 if definition.max_health >= 1000.0 else 1.4
 	_health_bar = Node3D.new()
 	_health_bar.name = "EnemyHealthBar"
+	_health_bar.visible = false
 	_health_bar.position.y = maxf(target_height + 0.65, 1.15)
 	add_child(_health_bar)
 	var background := MeshInstance3D.new()
@@ -254,7 +255,7 @@ func _update_health_bar_presentation() -> void:
 		return
 	_health_bar.global_basis = view_camera.global_basis.orthonormalized() # Keep the fill offset toward the camera.
 	var distance := global_position.distance_to(view_camera.global_position)
-	_health_bar.visible = distance >= 2.6 and distance <= 24.0
+	_health_bar.visible = health < _max_health and distance >= 2.6 and distance <= 24.0
 	_health_bar.scale = Vector3.ONE * clampf(distance * 0.016, 0.08, 0.34)
 	if _health_label != null:
 		_health_label.visible = _health_bar.visible and distance <= (16.0 if definition.max_health >= 200.0 else 10.0) and _health_label_time > 0.0
@@ -394,31 +395,8 @@ func _set_state(next: State) -> void:
 	state = next
 	_state_time = 0.0
 	state_changed.emit(previous, state)
-	_animate_state(previous, next)
-func _update_locomotion_presentation() -> void:
-	var visual := get_node_or_null("Visual") as Node3D
-	if visual == null or state == State.DEAD or _presentation_tween != null and _presentation_tween.is_running(): return
-	var moving := Vector2(velocity.x, velocity.z).length() > 0.25
-	visual.position.y = _visual_base_position.y + (sin(Time.get_ticks_msec() * 0.012) * 0.035 if moving else 0.0)
-func _animate_state(_previous: State, next: State) -> void:
-	var visual := get_node_or_null("Visual") as Node3D
-	if visual == null or next == State.DEAD: return
-	if _presentation_tween != null: _presentation_tween.kill()
-	visual.scale = Vector3.ONE
-	visual.position = _visual_base_position
-	_presentation_tween = visual.create_tween()
-	match next:
-		State.ALERT:
-			_presentation_tween.tween_property(visual, "scale", Vector3(1.1, 1.1, 1.1), 0.08)
-			_presentation_tween.tween_property(visual, "scale", Vector3.ONE, 0.12)
-		State.ATTACK:
-			_presentation_tween.tween_property(visual, "position", _visual_base_position + Vector3(0.0, 0.08, -0.12), maxf(0.08, definition.telegraph_seconds * 0.75))
-			_presentation_tween.tween_property(visual, "position", _visual_base_position, 0.12)
-		State.HURT, State.STUNNED:
-			_presentation_tween.tween_property(visual, "scale", Vector3(1.12, 0.86, 1.0), 0.05)
-			_presentation_tween.tween_property(visual, "scale", Vector3.ONE, 0.14)
-		_:
-			_presentation_tween.tween_interval(0.01)
+	if posture != null:
+		posture.transition(next)
 
 func _die(source: Node) -> void:
 	is_dead = true

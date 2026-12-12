@@ -5,12 +5,12 @@
 [resource]
 script = ExtResource("1")
 id = &"mount_hood_mission_audio"
-exploration_ambience_cue_id = &"vancouver_music_exploration"
-tension_ambience_cue_id = &"vancouver_music_tension"
-combat_ambience_cue_id = &"vancouver_music_combat"
-boss_ambience_cue_id = &"vancouver_music_boss"
-victory_ambience_cue_id = &"vancouver_music_victory"
-crossfade_seconds = 1.0
+exploration_ambience_cue_id = &"mount_hood_music_exploration"
+tension_ambience_cue_id = &"mount_hood_music_tension"
+combat_ambience_cue_id = &"mount_hood_music_combat"
+boss_ambience_cue_id = &"mount_hood_music_boss"
+victory_ambience_cue_id = &"mount_hood_music_victory"
+crossfade_seconds = 0.35
 web_voice_cap = 12
 native_voice_cap = 24
-ambience_cue_ids = [&"vancouver_ambience_dock", &"vancouver_ambience_terminal", &"salmon_ambience_tunnel", &"vancouver_ambience_harbour", &"salmon_ambience_arena"]
+ambience_cue_ids = [&"mount_hood_ambience_forest", &"mount_hood_ambience_lodge", &"mount_hood_ambience_tunnel", &"mount_hood_ambience_summit"]

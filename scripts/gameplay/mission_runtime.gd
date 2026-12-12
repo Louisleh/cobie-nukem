@@ -76,6 +76,16 @@ func record_objective(kind: ObjectiveDefinition.Kind, target_id: StringName, amo
 	return objectives.record(kind, target_id, amount)
 
 
+func reset_objectives(ids: Array[StringName]) -> void:
+	# The mission announces the new objective after its replacement actors and
+	# interactables are ready. Keep unrelated progress and announcements intact.
+	for id in ids:
+		objectives.progress.erase(id)
+		objectives.completed.erase(id)
+		objectives.activated.erase(id)
+		_announced_objectives.erase(id)
+
+
 func activate_zone(zone_id: StringName, target: Node3D = null) -> Array[Node]:
 	if encounters == null:
 		return []
@@ -137,7 +147,8 @@ func record_campaign_completion(level_id: StringName, summary: Dictionary, save_
 	canonical["weapon_usage"] = combined.get("weapon_usage", {}).duplicate(true)
 	canonical["weapon_hits"] = combined.get("weapon_hits", {}).duplicate(true)
 	canonical["boss_defeated"] = bool(combined.get("boss_defeated", true))
-	canonical["best_time_msec"] = canonical.completion_time_msec
+	if bool(canonical.time_recorded):
+		canonical["best_time_msec"] = canonical.completion_time_msec
 	canonical["best_secrets"] = canonical.secrets_found
 	canonical["total_secrets"] = canonical.secrets_total
 	canonical["unlocked_missions"] = unlocks

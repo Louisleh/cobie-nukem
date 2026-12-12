@@ -2,7 +2,8 @@ class_name MissionWarmupProfile
 extends Resource
 
 @export var id: StringName = &"mission_warmup"
-@export var critical_paths: PackedStringArray = []
+# Explicit packed default preserves saved values during export conversion (Godot #124452).
+@export var critical_paths: PackedStringArray = PackedStringArray()
 
 
 func effective_paths(scene_path: String) -> PackedStringArray:

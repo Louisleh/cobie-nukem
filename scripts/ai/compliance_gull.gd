@@ -18,6 +18,9 @@ enum DivePhase { NONE, DIVING, RECOVERING }
 
 @onready var searchlight: GeometryInstance3D = get_node_or_null("Visual/Searchlight") as GeometryInstance3D
 
+var _wing_phase := 0.0
+var _bank: Node3D
+var _aerofoils: Array[Node3D] = []
 var _telegraph_active := false
 var _recovering_until_msec := 0
 var _searchlight_timer: Timer
@@ -31,6 +34,27 @@ func _ready() -> void:
 	uses_gravity = false
 	attack_kind = &"gull_mark_dive"
 	super._ready()
+	var skin: PackedScene
+	match definition.id:
+		&"vacuum_compliance_orb": skin = preload("res://assets/models/environment/afterlight_orb.glb")
+		&"citation_pelican": skin = preload("res://assets/models/environment/afterlight_pelican.glb")
+		&"compliance_gull": skin = preload("res://assets/models/environment/afterlight_seabird.glb")
+	if skin != null:
+		_bank = get_node("Visual") as Node3D
+		for item in ["WingLeft","WingRight","Body","Eye"]:
+			_bank.get_node(item).hide()
+		var shell := preload("res://scripts/level/afterlight.gd").fit(_bank,skin)
+		shell.name = "Patrol"
+		for part: MeshInstance3D in shell.find_children("*","MeshInstance3D",true,false):
+			var left := part.name.begins_with("Left")
+			if left or part.name.begins_with("Right"):
+				var pivot := Node3D.new()
+				shell.add_child(pivot)
+				pivot.position.x = -0.182 if left else 0.182
+				# This is an identity-space GLB root. Keep the shoulder at the body.
+				part.reparent(pivot, false)
+				part.position.x -= pivot.position.x
+				_aerofoils.append(pivot)
 	_searchlight_timer = Timer.new()
 	_searchlight_timer.name = "SearchlightTimer"
 	_searchlight_timer.one_shot = true
@@ -38,6 +62,16 @@ func _ready() -> void:
 	add_child(_searchlight_timer)
 	telegraph_started.connect(_on_telegraph_started)
 	state_changed.connect(_on_gull_state_changed)
+
+
+func _process(delta: float) -> void:
+	if _bank == null or is_dead:
+		return
+	var gliding := _dive_phase == DivePhase.DIVING or posture.still
+	_wing_phase = fmod(_wing_phase + 8.4 * delta, TAU)
+	for pivot in _aerofoils:
+		var target_angle := 0.0 if gliding else (0.14 + 0.4 * sin(_wing_phase)) * signf(pivot.position.x)
+		pivot.rotation.z = lerpf(pivot.rotation.z, target_angle, 1.0 - exp(-27.0 * delta))
 
 
 func _physics_process(delta: float) -> void:
@@ -54,7 +88,7 @@ func _physics_process(delta: float) -> void:
 		_advance_dive(delta)
 	var visual := get_node_or_null("Visual") as Node3D
 	if visual != null:
-		visual.rotation.z = lerp_angle(visual.rotation.z, clampf(-velocity.x * 0.045, -0.28, 0.28), minf(1.0, delta * 7.0))
+		visual.rotation.z = lerp_angle(visual.rotation.z, (0.0 if posture.still else clampf(-velocity.x * 0.045, -0.28, 0.28)), minf(1.0, delta * 7.0))
 		visual.position.y = 0.15 + sin(Time.get_ticks_msec() * 0.008) * 0.12
 
 

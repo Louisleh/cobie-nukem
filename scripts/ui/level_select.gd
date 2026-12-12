@@ -1,29 +1,15 @@
 class_name LevelSelectController
-extends Control
+extends "res://scripts/ui/mission_card_art.gd"
 
 @export var levels: Array[LevelCardData] = []
 @export var episode_definition: EpisodeDefinition
 @export_file("*.tscn") var menu_scene_path := "res://scenes/menus/main_menu.tscn"
 @export var campaign_unlock_override := false
-# Legacy inspector/test switch; production now stages safe main-thread loads.
+# Compatibility flag: true spreads main-thread loads across frames; false drains
+# the same real loads synchronously for deterministic tests. Neither uses workers.
 @export var threaded_warmup_enabled := true
 
-@onready var card_row: HBoxContainer = %CardRow
-@onready var preview: TextureRect = %Preview
-@onready var episode_label: Label = %EpisodeLabel
-@onready var title_label: Label = %LevelTitle
-@onready var description_label: Label = %Description
-@onready var difficulty_label: Label = %Difficulty
-@onready var details_label: Label = %Details
-@onready var status_label: Label = %StatusLabel
-@onready var play_button: Button = %PlayButton
-@onready var sounds: ProceduralAudio = %ProceduralAudio
-@onready var difficulty_row: HBoxContainer = %DifficultyRow
-@onready var difficulty_blurb: Label = %DifficultyBlurb
-
 var _selected := 0
-var _cards: Array[Button] = []
-var _difficulty_buttons: Array[Button] = []
 var _campaign_progress: CampaignProgressRuntime
 var _difficulty_group := ButtonGroup.new()
 var _mission_group := ButtonGroup.new()
@@ -36,14 +22,24 @@ var _warmup_failures: Dictionary = {}
 var _warmup_ready := false
 var _warmup_failed := false
 var _warmup_locked := false
+var _back_pending := false
 var _pending_launch_index := -1
 var _warmup_error_announced := false
+var _menu_frame_cap := 0
+
+const WEB_MENU_FPS := 60
 
 func _ready() -> void:
+	_dress_cards()
+	if OS.has_feature("web"):
+		# The static selector can sample gestures at browser refresh rate.
+		# Gameplay restores the active quality profile’s frame cap on exit.
+		_menu_frame_cap = Engine.max_fps
+		if _menu_frame_cap > 0:
+			Engine.max_fps = maxi(_menu_frame_cap, WEB_MENU_FPS)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if episode_definition != null:
 		levels = episode_definition.cards.duplicate()
-	%BuildLabel.text = BuildInfo.label()
 	GameState._set_phase(GameState.Phase.MENU)
 	_prepare_campaign_progress()
 	_build_cards()
@@ -51,7 +47,14 @@ func _ready() -> void:
 	play_button.pressed.connect(_activate_selected)
 	%BackButton.pressed.connect(_back)
 	play_button.focus_neighbor_bottom = play_button.get_path_to(%BackButton)
+	play_button.focus_neighbor_left = play_button.get_path_to(%BackButton)
+	%BackButton.focus_neighbor_right = %BackButton.get_path_to(play_button)
 	%BackButton.focus_neighbor_top = %BackButton.get_path_to(play_button)
+	play_button.focus_entered.connect(_move_cue)
+	%BackButton.focus_entered.connect(_move_cue)
+	resized.connect(_layout)
+	_layout()
+	Cascades.reveal(preview)
 	var first_available := _first_available_index()
 	if first_available >= 0:
 		_select(first_available)
@@ -69,25 +72,34 @@ func _process(_delta: float) -> void:
 	if _warmup_requests.is_empty():
 		if _pending_launch_index >= 0:
 			_commit_launch(_pending_launch_index)
+		elif _back_pending:
+			_finish_pending_back()
 		return
-	# Prepare at most one resource per frame so cards can change between loads.
-	# The pinned engine leaks LoadTokens from threaded menu loads, including with
-	# sub-threads disabled. No worker request survives scene replacement here.
-	var path := String(_warmup_requests.keys()[0])
-	var resource := load(path) as Resource if ResourceLoader.exists(path) else null
-	_warmup_requests.erase(path)
-	if resource == null:
-		_warmup_failures[path] = true
-	else:
-		_warmup_cache[path] = resource
+	# One real load per frame keeps progress truthful without worker-owned
+	# ResourceLoader transactions surviving scene teardown on Godot 4.7.
+	_load_next_warmup_resource()
 	_refresh_current_warmup()
 	if _warmup_requests.is_empty():
 		if _pending_launch_index >= 0:
 			_commit_launch(_pending_launch_index)
+		elif _back_pending:
+			_finish_pending_back()
+
+
+func _load_next_warmup_resource() -> void:
+	if _warmup_requests.is_empty():
+		return
+	var path := String(_warmup_requests.keys()[0])
+	_warmup_requests.erase(path)
+	var resource: Resource = ResourceLoader.load(path) if ResourceLoader.exists(path) else null
+	if resource == null:
+		_warmup_failures[path] = true
+	else:
+		_warmup_cache[path] = resource
 
 
 func _refresh_current_warmup() -> void:
-	if _launching or _warmup_paths.is_empty():
+	if _launching or _back_pending or _warmup_paths.is_empty():
 		return
 	var completed := 0.0
 	_warmup_failed = false
@@ -98,13 +110,12 @@ func _refresh_current_warmup() -> void:
 		if _warmup_cache.has(path):
 			completed += 1.0
 			continue
-		# Pending resources contribute only after their load completes.
 	if _warmup_failed:
 		_warmup_ready = false
 		play_button.disabled = true
 		play_button.focus_mode = Control.FOCUS_NONE
 		play_button.text = "LOAD FAILED"
-		status_label.text = "MISSION ASSETS OFFLINE // SELECT AGAIN TO RETRY"
+		status_label.text = "COULDN’T LOAD MISSION. SELECT AGAIN TO RETRY."
 		if not _warmup_error_announced:
 			_warmup_error_announced = true
 			sounds.play(ProceduralAudio.Cue.ERROR)
@@ -112,7 +123,7 @@ func _refresh_current_warmup() -> void:
 	if completed < float(_warmup_paths.size()):
 		_warmup_ready = false
 		if _selected >= 0 and _selected < levels.size():
-			status_label.text = "PREPARING %s // %d%%" % [levels[_selected].title.to_upper(), roundi(completed / float(_warmup_paths.size()) * 100.0)]
+			status_label.text = "PREPARING %s   •   %d%%" % [levels[_selected].title.to_upper(), roundi(completed / float(_warmup_paths.size()) * 100.0)]
 		return
 	_warmup_resources.clear()
 	for path in _warmup_paths:
@@ -126,8 +137,22 @@ func _refresh_current_warmup() -> void:
 	_refresh_selected_action()
 
 
+func _finish_pending_back() -> void:
+	_back_pending = false
+	_launching = true
+	_set_launch_controls_disabled(true)
+	var result := SceneRouter.go_to(menu_scene_path)
+	if result != OK:
+		_launching = false
+		_set_launch_controls_disabled(false)
+		status_label.text = "MENU ROUTE OFFLINE"
+		sounds.play(ProceduralAudio.Cue.ERROR)
+
+
 func _exit_tree() -> void:
-	# Unstarted queued loads can be discarded immediately; no loader worker owns them.
+	if OS.has_feature("web"):
+		Engine.max_fps = _menu_frame_cap
+	# Pending entries are local work only and can be cancelled immediately.
 	_warmup_requests.clear()
 	_warmup_cache.clear()
 	_warmup_resources.clear()
@@ -148,12 +173,13 @@ func _build_cards() -> void:
 	for index in levels.size():
 		var data := levels[index]
 		var card := Button.new()
-		card.custom_minimum_size = Vector2(105.0, 43.0)
-		card.add_theme_font_size_override("font_size", 6)
-		card.text = "%02d  %s\n%s" % [index + 1, data.status_badge(_campaign_progress, _development_unlock_override()), data.title]
-		card.icon = data.preview
-		card.expand_icon = true
-		card.tooltip_text = data.description
+		card.custom_minimum_size = Vector2(78, 28)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var badge := data.status_badge(_campaign_progress, _development_unlock_override())
+		var location: String = PLACES[index] if index < PLACES.size() else data.title
+		card.text = "%02d    %s\n%s" % [index + 1, badge if badge != "ACTIVE" else "OPEN", location]
+		card.accessibility_name = data.title + "  " + badge
+		Cascades.decorate(card, Cascades.Treatment.CARD, Cascades.Icon.NONE, 12)
 		# Hover and keyboard focus are previews of intent, not committed mission
 		# choices. All cards remain activatable so locked teasers can deliberately
 		# show their details; only their footer Start action stays disabled.
@@ -164,6 +190,7 @@ func _build_cards() -> void:
 		# Keeping launch behind the explicit footer action prevents an exploratory
 		# click (or a touch used to inspect a card) from dropping into gameplay.
 		card.pressed.connect(_on_card_pressed.bind(index))
+		card.focus_entered.connect(_move_cue)
 		card_row.add_child(card)
 		_cards.append(card)
 	if _cards.is_empty():
@@ -186,13 +213,12 @@ func _build_difficulty_selector() -> void:
 		button.toggle_mode = true
 		button.button_group = _difficulty_group
 		button.text = profile.display_name
-		button.tooltip_text = profile.description
 		button.focus_mode = Control.FOCUS_ALL
-		button.custom_minimum_size = Vector2(58.0, 11.0)
-		button.add_theme_font_size_override("font_size", 5)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		Cascades.decorate(button, Cascades.Treatment.DIFFICULTY, Cascades.Icon.NONE, 12)
 		button.set_pressed_no_signal(profile.id == GameState.difficulty_id)
 		button.pressed.connect(_on_difficulty_pressed.bind(profile))
-		button.mouse_entered.connect(button.grab_focus)
+		button.focus_entered.connect(_move_cue)
 		difficulty_row.add_child(button)
 		_difficulty_buttons.append(button)
 	for index in _difficulty_buttons.size():
@@ -202,15 +228,12 @@ func _build_difficulty_selector() -> void:
 		button.focus_neighbor_left = button.get_path_to(previous)
 		button.focus_neighbor_right = button.get_path_to(next)
 		button.focus_neighbor_bottom = button.get_path_to(play_button)
-		if not _cards.is_empty():
-			var first_available := _first_available_index()
-			if first_available >= 0:
-				button.focus_neighbor_top = button.get_path_to(_cards[first_available])
-	if not _difficulty_buttons.is_empty():
-		for card in _cards:
-			card.focus_neighbor_bottom = card.get_path_to(_difficulty_buttons[0])
-		play_button.focus_neighbor_top = play_button.get_path_to(_difficulty_buttons[0])
 	_update_difficulty_blurb()
+
+
+func _move_cue() -> void:
+	if is_node_ready() and not _launching and DisplayServer.get_name() != "headless":
+		sounds.play(ProceduralAudio.Cue.MOVE, -9)
 
 func _on_difficulty_pressed(profile: DifficultyProfile) -> void:
 	if _launching or _warmup_locked:
@@ -232,11 +255,17 @@ func _sync_difficulty_buttons() -> void:
 
 
 func _update_difficulty_blurb() -> void:
+	for choice in _difficulty_buttons:
+		if choice.button_pressed:
+			for card in _cards:
+				card.focus_neighbor_bottom = card.get_path_to(choice)
+			play_button.focus_neighbor_top = play_button.get_path_to(choice)
+			break
 	var profile := GameState.get_difficulty_profile()
 	if profile == null:
 		difficulty_blurb.text = ""
 		return
-	difficulty_blurb.text = "%s  //  ENEMY HP x%.2f • DMG x%.2f • PICKUPS x%.2f • AIM ASSIST %d%%" % [
+	difficulty_blurb.text = "%s\nEnemy health ×%.2f    •    Damage ×%.2f\nPickups ×%.2f    •    Aim assist %d%%" % [
 		profile.description.strip_edges(),
 		profile.enemy_health_multiplier,
 		profile.enemy_damage_multiplier,
@@ -250,16 +279,36 @@ func _select(index: int) -> void:
 	_selected = index
 	for card_index in _cards.size():
 		_cards[card_index].set_pressed_no_signal(card_index == index)
+	for choice in _difficulty_buttons:
+		choice.focus_neighbor_top = choice.get_path_to(_cards[index])
 	var data := levels[index]
 	var available := data.is_available(_campaign_progress, _development_unlock_override())
-	episode_label.text = data.episode
+	episode_label.text = "MISSION %02d     /     %s" % [index + 1, data.episode.get_slice("//", 1).strip_edges()]
 	title_label.text = data.title
-	description_label.text = data.description
-	difficulty_label.text = "DIFFICULTY  %d / 5 PAWS" % clampi(data.difficulty, 1, 5)
+	var briefs := {
+		&"episode_1_vancouver_waterfront": "A citation convoy is loose. Chase it through downtown and along the seawall.",
+		&"mount_hood_whiteout": "A snowplow mech buried the road. Clear the lodge and ride the lifts.",
+		&"dark_side_fetch": "Follow the cyan safety lines to a silent lab behind the crater wall.",
+		&"ventura_pier_pressure": "Open the permit lane and take back the pier before sunset."
+	}
+	description_label.text = briefs.get(data.level_id, data.description)
+	difficulty_label.text = "FIELD RATING"
+	difficulty_label.accessibility_name = "Field rating %d of 5 paws" % clampi(data.difficulty, 1, 5)
+	for i in _paws.size():
+		_paws[i].modulate = Cascades.GOLD if i < data.difficulty else Color("455978")
 	details_label.text = "%s  •  %d SECRETS  •  %s" % [data.expected_minutes, data.secrets, data.encounter]
-	preview.texture = data.preview
+	preview.texture = SCENES[index] if index < SCENES.size() else data.preview
+	_scene.show_page(index)
+	_rain.visible = index in [0, 1]
+	_rain.set_process(_rain.visible and not Cascades.reduced(self))
+	_layout()
+	if not Cascades.reduced(self):
+		if _entry != null:
+			_entry.kill()
+		_entry = create_tween()
+		_entry.tween_property($SafeArea/Main/MissionPanel, "position:x", 0.0, .2).from(-7.0).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	if not available:
-		status_label.text = "COMING SOON // FUTURE MISSION"
+		status_label.text = "MISSION LOCKED"
 	elif data.is_preview_release(_campaign_progress, _development_unlock_override()):
 		status_label.text = data.launch_notice if not data.launch_notice.strip_edges().is_empty() else "%s // PUBLIC WORK IN PROGRESS" % data.status_badge(_campaign_progress, _development_unlock_override())
 	else:
@@ -268,37 +317,34 @@ func _select(index: int) -> void:
 
 
 func _begin_warmup(data: LevelCardData) -> void:
+	_warmup_requests.clear()
 	_warmup_resources.clear()
 	_warmup_paths = data.warmup_paths() if data != null else PackedStringArray()
 	_warmup_ready = _warmup_paths.is_empty()
 	_warmup_failed = false
 	_warmup_error_announced = false
-	# Loading a selected card must not trap the player on it. Other cards,
-	# difficulty, and Back stay responsive between staged loads.
+	# Selection cancels unstarted local work; completed resources remain reusable.
 	_set_warmup_controls_locked(false)
-	if not data.is_available(_campaign_progress, _development_unlock_override()):
-		_refresh_selected_action()
-		return
-	# Focused layout fixtures validate paths without loading whole missions.
-	# The separate runtime preparation smoke test exercises the enabled queue.
-	if not threaded_warmup_enabled:
-		for path in _warmup_paths:
-			if not ResourceLoader.exists(path):
-				_warmup_failed = true
-				break
-		_warmup_ready = not _warmup_failed
-		_set_warmup_controls_locked(false)
+	if data == null or not data.is_available(_campaign_progress, _development_unlock_override()):
 		_refresh_selected_action()
 		return
 	play_button.disabled = true
 	play_button.focus_mode = Control.FOCUS_NONE
 	play_button.text = "PREPARING…"
-	status_label.text = "PREPARING %s // 0%%" % data.title.to_upper()
+	status_label.text = "PREPARING %s   •   0%%" % data.title.to_upper()
 	for path in _warmup_paths:
 		_warmup_failures.erase(path)
-		if _warmup_cache.has(path) or _warmup_requests.has(path):
+		if _warmup_cache.has(path):
 			continue
+		if ResourceLoader.has_cached(path):
+			var resource := ResourceLoader.load(path)
+			if resource != null:
+				_warmup_cache[path] = resource
+				continue
 		_warmup_requests[path] = true
+	if not threaded_warmup_enabled:
+		while not _warmup_requests.is_empty():
+			_load_next_warmup_resource()
 	_refresh_current_warmup()
 	if _warmup_paths.is_empty():
 		_set_warmup_controls_locked(false)
@@ -320,7 +366,7 @@ func _refresh_selected_action() -> void:
 		play_button.text = "PREPARING…"
 	else:
 		play_button.text = ("START %s" % data.status_badge(_campaign_progress, _development_unlock_override())) if data.is_preview_release(_campaign_progress, _development_unlock_override()) else "START MISSION"
-		status_label.text = data.launch_notice if data.is_preview_release(_campaign_progress, _development_unlock_override()) and not data.launch_notice.strip_edges().is_empty() else "READY // PRESS START"
+		status_label.text = data.launch_notice.replace(" // ", "   •   ") if data.is_preview_release(_campaign_progress, _development_unlock_override()) and not data.launch_notice.strip_edges().is_empty() else "PRESS START TO BEGIN"
 	_set_warmup_controls_locked(false)
 
 
@@ -370,6 +416,13 @@ func _commit_launch(index: int) -> void:
 	var data := levels[index]
 	_pending_launch_index = -1
 	status_label.text = "LOADING %s..." % data.title.to_upper()
+	# Let cold routes present the loading status before building the mission.
+	# A prepared Salmon world can switch scenes in the current frame.
+	if OS.has_feature("web") and not SceneRouter.has_prepared_scene(data.scene_path):
+		await RenderingServer.frame_post_draw
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	var result := SceneRouter.go_to(data.scene_path)
 	if result != OK:
 		_launching = false
@@ -404,10 +457,8 @@ func _set_warmup_controls_locked(value: bool) -> void:
 	%BackButton.disabled = value
 
 func _back() -> void:
-	if _launching:
+	if _launching or _back_pending:
 		return
-	# Back cancels unstarted preparation; loaded cache references release on exit.
-	_warmup_requests.clear()
 	_launching = true
 	_set_launch_controls_disabled(true)
 	if SceneRouter.go_to(menu_scene_path) != OK:
@@ -429,6 +480,6 @@ func _development_unlock_override() -> bool:
 	return campaign_unlock_override and OS.is_debug_build()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"menu_back") or event.is_action_pressed(&"pause"):
+	if event.is_action_pressed(&"menu_back") or event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_back()

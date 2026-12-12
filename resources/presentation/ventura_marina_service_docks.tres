@@ -21,4 +21,4 @@ fog_color = Color(0.36, 0.52, 0.58, 1.0)
 fog_density = 0.009
 fog_enabled = true
 landmark_ids = [&"ventura_marina_mast", &"ventura_service_dock_grid"]
-ambience_cue_id = &"vancouver_ambience_terminal"
+ambience_cue_id = &"ventura_ambience_marina"

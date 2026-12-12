@@ -21,8 +21,14 @@ const SAVE_VERSION := 6
 const SAVE_DIRECTORY := "user://saves"
 
 func save_slot(slot: StringName, payload: Dictionary) -> Error:
-	DirAccess.make_dir_recursive_absolute(_save_directory_absolute())
 	var path := _slot_path(slot)
+	# A rejected newer save must survive later autosaves in this older build.
+	# Inspect backups without restoring/renaming them: either complete envelope
+	# may be the only surviving progress from an interrupted transaction.
+	for candidate: String in [path, _backup_path(path)]:
+		if _has_future_schema(candidate):
+			return ERR_FILE_UNRECOGNIZED
+	DirAccess.make_dir_recursive_absolute(_save_directory_absolute())
 	var temp_path := _temp_path(path)
 	var backup_path := _backup_path(path)
 	_remove_if_present(temp_path)
@@ -34,16 +40,22 @@ func save_slot(slot: StringName, payload: Dictionary) -> Error:
 		"saved_at": Time.get_datetime_string_from_system(true),
 		"payload": payload.duplicate(true),
 	}
-	file.store_string(JSON.stringify(envelope, "\t"))
+	var encoded := JSON.stringify(envelope, "\t").to_utf8_buffer()
+	var stored := file.store_buffer(encoded)
 	file.flush()
+	var write_error := file.get_error()
 	file.close()
+	if not stored or write_error != OK:
+		_remove_if_present(temp_path)
+		return write_error if write_error != OK else ERR_FILE_CANT_WRITE
 
 	# Godot cannot replace an existing file portably with a single rename. Keep
 	# the previous complete file as a transaction backup until the new complete
 	# file is in place. load_slot() can read that backup if the process exits in
 	# the narrow interval between the two same-directory renames.
-	_remove_if_present(backup_path)
+	# After an interrupted rename, the backup can be the only durable generation.
 	if FileAccess.file_exists(path):
+		_remove_if_present(backup_path)
 		var backup_error := DirAccess.rename_absolute(path, backup_path)
 		if backup_error != OK:
 			_remove_if_present(temp_path)
@@ -97,6 +109,19 @@ func delete_slot(slot: StringName) -> Error:
 		if result == OK and remove_error != OK:
 			result = remove_error
 	return result
+
+func _has_future_schema(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return false
+	var json := JSON.new()
+	var parse_error := json.parse(file.get_as_text())
+	file.close()
+	# Keep the existing replacement policy for corrupt or non-envelope files.
+	return parse_error == OK and json.data is Dictionary and _envelope_version(json.data) > SAVE_VERSION
+
 
 func _envelope_version(parsed: Dictionary) -> int:
 	# Version 0 means "unversioned legacy": the dictionary itself is the payload.

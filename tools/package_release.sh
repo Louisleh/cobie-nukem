@@ -80,6 +80,9 @@ if find "$PAGES_DIR/play" -maxdepth 1 -type f \
   exit 1
 fi
 cp web/landing/styles.css "$PAGES_DIR/styles.css"
+cp web/landing/kickoff.js web/landing/pennant.svg "$PAGES_DIR/"
+cp assets/ui/blue_hour/halftime.png assets/ui/blue_hour/comeback.png assets/ui/blue_hour/brass.ttf assets/ui/blue_hour/wordmark.svg "$PAGES_DIR/assets/"
+cp assets/audio/music/mud_on_the_seats.wav "$PAGES_DIR/assets/mud-on-the-seats.wav"
 cp assets/brand/cobie_nukem_cover.png "$PAGES_DIR/assets/cobie-nukem-cover.png"
 sed -e "s/__BUILD_VERSION__/$VERSION/g" \
     -e "s/__GIT_REVISION__/$RUNTIME_REVISION/g" \

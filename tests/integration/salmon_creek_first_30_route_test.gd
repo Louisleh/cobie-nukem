@@ -131,8 +131,15 @@ func _run() -> void:
 	tunnel_gate.access_denied.connect(func(message: String) -> void: tunnel_denials.append(message))
 	var starting_process := Engine.get_process_frames()
 	var starting_physics := Engine.get_physics_frames()
-	weapon.fired.connect(func(_source: WeaponBase, _secondary: bool) -> void:
-		shots.append(Engine.get_process_frames() - starting_process))
+	# The route now crosses a pickup that equips the new item. Check the
+	# selected item and its exact delta at each press, including after Retry.
+	var action_sources: Array[WeaponBase] = []
+	var before_second := 0
+	var second: WeaponBase
+	for item: WeaponBase in player.weapons:
+		item.fired.connect(func(source: WeaponBase, _secondary: bool) -> void:
+			action_sources.append(source)
+			shots.append(Engine.get_process_frames() - starting_process))
 	for actor in level._opening_enemies:
 		if not actor is EnemyAgent: continue
 		var enemy := actor as EnemyAgent
@@ -161,7 +168,10 @@ func _run() -> void:
 			if shed >= 0:
 				var shed_frame := frame - shed
 				if shed_frame == 5: _strafe(true, true)
-				if shed_frame == 28: _mouse_fire(true)
+				if shed_frame == 28:
+					second = player.weapons[player.current_weapon_index]
+					before_second = second.ammo
+					_mouse_fire(true)
 				if shed_frame == 31: _mouse_fire(false)
 				if shed_frame == 50: _strafe(false, true)
 				if shed_frame == 75: _strafe(true, false)
@@ -233,10 +243,10 @@ func _run() -> void:
 		print("FIRST 30 INPUT DIAGNOSTIC: paused_start=%s paused_end=%s menu_start=%s focus_end=%s player_physics=%s player_pos=%s move_strength=%.1f phase=%s" % [paused_at_start, paused, pause_menu_visible, root.has_focus(), player.is_physics_processing(), player.global_position, Input.get_action_strength(&"move_forward"), root.get_node_or_null("/root/GameState").phase])
 	if elapsed_process != FRAMES or abs(elapsed_physics - FRAMES * 2) > 2:
 		failures.append("30 simulated seconds must contain 900 rendered and 1800 physics frames")
-	if shots.is_empty() or shots[0] < 60 or shots[0] > 63 or ammo_at_shed != initial_ammo - weapon.definition.ammo_per_primary:
+	if shots.is_empty() or action_sources[0] != weapon or shots[0] < 60 or shots[0] > 63 or ammo_at_shed != initial_ammo - weapon.definition.ammo_per_primary:
 		failures.append("first real mapped mouse input must consume one Pawstol shot before shed")
-	if active_route and (shots.size() != 2 or shots[1] < shed + 28 or shots[1] > shed + 31 or weapon.ammo != initial_ammo - 2 * weapon.definition.ammo_per_primary or max_lateral < 2.0):
-		failures.append("active shed route must move laterally and consume a second mapped Pawstol shot")
+	if active_route and (shots.size() != 2 or shots[1] < shed + 28 or shots[1] > shed + 31 or second == null or action_sources[1] != second or second.ammo != before_second - second.definition.ammo_per_primary or max_lateral < 2.0):
+		failures.append("active shed route must move laterally and consume exactly one charge of the selected item on the second press")
 	if not active_route and shots.size() != 1:
 		failures.append("Retry route must consume exactly one Pawstol shot")
 	if awake < 0 or combat < awake or warnings.is_empty() or attacks.is_empty() or warnings[0] <= awake or attacks[0] <= warnings[0]:
@@ -266,9 +276,15 @@ func _run() -> void:
 		else:
 			file.store_string(JSON.stringify({"route": "active" if active_route else "retry", "viewport": [root.size.x, root.size.y], "frames": captures, "process": elapsed_process, "physics": elapsed_physics, "shot": shots, "warning": warnings, "attack": attacks, "mower_warning": charge_warnings, "mower_attack": charge_attacks, "mower_warning_x": charge_warning_x, "mower_attack_x": charge_attack_x, "mower_warning_distance": charge_warning_distance, "lateral": max_lateral, "health_shed": health_at_shed, "health_end": player.health_armor.health, "gate": opened, "shed": shed, "death": death, "recovered": recovered}, "	"))
 			file.close()
+	director.reset()
 	for audio in level.find_children("*", "ProceduralAudio", true, false): audio.stop_all()
+	for audio in level.find_children("*", "AudioStreamPlayer", true, false): audio.stop()
+	for audio in level.find_children("*", "AudioStreamPlayer3D", true, false): audio.stop()
 	level.queue_free()
-	for index in 12: await process_frame
+	# The Dummy mixer advances on its own clock, even during fixed-fps tests.
+	var drain_until := Time.get_ticks_msec() + 320
+	while Time.get_ticks_msec() < drain_until:
+		await process_frame
 	if failures.is_empty():
 		print("SALMON FIRST 30 ROUTE: PASS (simulated native input, not human play)")
 		quit(0)

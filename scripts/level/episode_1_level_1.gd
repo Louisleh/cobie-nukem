@@ -7,6 +7,7 @@ signal narrative_message(text: String, duration: float)
 signal objective_changed(text: String)
 signal secret_found(secret_id: StringName, title: String, found: int, total: int)
 signal checkpoint_activated(checkpoint_id: StringName, respawn_position: Vector3)
+signal checkpoint_save_failed(checkpoint_id: StringName, error: Error)
 signal enemy_spawned(enemy: Node, zone_id: StringName)
 signal enemy_defeated(enemy: Node, zone_id: StringName)
 signal boss_state_changed(state: StringName, fraction: float)
@@ -29,7 +30,7 @@ const ROUTE_PROGRESS := [
 ]
 const ZONE_AMBIENCE: Dictionary = {
 	&"forbidden_field": &"salmon_ambience_exterior",
-	&"equipment_shed": &"salmon_ambience_exterior",
+	&"equipment_shed": &"salmon_ambience_shed",
 	&"maintenance_tunnels": &"salmon_ambience_tunnel",
 	&"compliance_lab": &"salmon_ambience_lab",
 	&"walker_arena": &"salmon_ambience_arena",
@@ -56,7 +57,10 @@ var spawned_zones: Dictionary = {}
 var enemies_defeated := 0
 var enemies_total := 0
 var completion_started := false
-var _run_started_ms := 0
+var _completion_emitted := false
+var _active_run_seconds := 0.0
+var _run_time_recorded := true
+var _committed_summary: Dictionary = {}
 var _golden_ball: GoldenBallFinale
 var _geometry: Node3D
 var _actors: Node3D
@@ -74,6 +78,10 @@ var _route_recovery_timer: Timer
 var _restored_checkpoint: Dictionary = {}
 var _mission_runtime: MissionRuntime
 var _mission_presentation: MissionPresentation
+const Hands := preload("res://scripts/player/blue_hour_hands.gd")
+var _paws: Hands
+const Guide := preload("res://scripts/level/salmon_guide.gd")
+var _guide: Guide
 var _spawn_registry: MissionSpawnRegistry
 var _navigation_region: NavigationRegion3D
 var _world_builder: SalmonCreekWorldBuilder
@@ -82,13 +90,39 @@ var _walker: Node:
 	get: return _boss_runtime.walker if _boss_runtime != null else null
 var _baseline_attack_budget := 3
 var _collectible_runtime: MissionCollectibleRuntime
+var _launch_staged := false
+
+
+func stage_launch() -> void:
+	assert(not is_inside_tree())
+	_launch_staged = true
+	process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func activate_staged_launch() -> void:
+	assert(_launch_staged and is_inside_tree())
+	_launch_staged = false
+	process_mode = Node.PROCESS_MODE_INHERIT
+	_start_level()
+
 
 func _ready() -> void:
-	_run_started_ms = Time.get_ticks_msec()
+	if _launch_staged:
+		_world_builder = SalmonCreekWorldBuilderScene.new()
+		_world_builder.name = "SalmonCreekWorldBuilder"
+		add_child(_world_builder)
+		_world_builder.build_render_preview(self)
+		_world_builder.prepare_parked_collision()
+		return
+	_start_level()
+
+
+func _start_level() -> void:
 	_apply_requested_checkpoint()
 	_setup_gameplay_systems()
 	_build_level()
 	_setup_interaction_runtime()
+	_world_builder.lab_checkpoint.used = _restored_lab_checkpoint()
 	if spawn_player: _spawn_player()
 	if setup_presentation: _setup_presentation()
 	if start_run_automatically and get_node_or_null("/root/GameState"):
@@ -103,8 +137,27 @@ func _ready() -> void:
 	var announced := _mission_runtime.announce_available_objectives()
 	if announced.is_empty():
 		objective_changed.emit(metadata.opening_objective)
-	# Ensure the opening encounter exists even when body-enter events settle before connections.
-	_enter_zone(&"forbidden_field", "FORBIDDEN FIELD", player)
+	# Seed the loaded checkpoint's zone before fallback route recovery, which
+	# otherwise reads the lab respawn point as the end of the tunnels.
+	if _restored_lab_checkpoint():
+		_enter_zone(&"compliance_lab", "ANIMAL COMPLIANCE LAB", player)
+	else:
+		_enter_zone(&"forbidden_field", "FORBIDDEN FIELD", player)
+
+
+
+func loaded_encounter_resources() -> Array:
+	return _spawn_registry.loaded_scenes() if _spawn_registry != null else []
+
+
+func _restored_lab_checkpoint() -> bool:
+	return StringName(_restored_checkpoint.get("checkpoint_id", "")) == &"lab_entry"
+
+
+func _process(delta: float) -> void:
+	# Inherited pause processing stops the run clock with gameplay.
+	if not completion_started and (not player is CobiePlayer or not player.is_dead):
+		_active_run_seconds += delta
 
 
 func _setup_collectibles() -> void:
@@ -153,7 +206,7 @@ func _setup_gameplay_systems() -> void:
 	_completion_timer = Timer.new()
 	_completion_timer.name = "CompletionTimer"
 	_completion_timer.one_shot = true
-	_completion_timer.wait_time = 1.2
+	_completion_timer.wait_time = 3.5
 	_completion_timer.timeout.connect(_finalize_level_completion)
 	add_child(_completion_timer)
 	_route_recovery_timer = Timer.new()
@@ -173,6 +226,8 @@ func _apply_requested_checkpoint() -> void:
 		game_state.continue_requested = false
 		return
 	_restored_checkpoint = saved
+	_run_time_recorded = saved.has("active_time_msec")
+	_active_run_seconds = float(saved.get("active_time_msec", 0)) / 1000.0
 	var position_values: Array = saved.get("position", [])
 	var checkpoint_id := StringName(saved.get("checkpoint_id", "start"))
 	if int(saved.get("content_revision", 0)) == CONTENT_REVISION and position_values.size() == 3:
@@ -224,14 +279,21 @@ func _check_route_recovery() -> void:
 			_activate_opening_encounter()
 	# Low-frequency indexed recovery keeps the route playable if a browser drops
 	# an Area3D transition without spending every physics frame scanning progress.
+	var resumed_at_lab := _restored_lab_checkpoint()
 	for milestone in ROUTE_PROGRESS:
 		var zone_id := StringName(milestone[1])
+		# A cold lab restart already traversed the shed and tunnels. Their real
+		# zone triggers still handle a deliberate return to those areas.
+		if resumed_at_lab and (zone_id == &"equipment_shed" or zone_id == &"maintenance_tunnels"):
+			continue
 		if player.global_position.z <= float(milestone[0]) and not spawned_zones.has(zone_id):
 			_enter_zone(zone_id, String(milestone[2]), player)
 
 func _build_level() -> void:
-	_world_builder = SalmonCreekWorldBuilderScene.new()
-	_world_builder.name = "SalmonCreekWorldBuilder"
+	if _world_builder == null:
+		_world_builder = SalmonCreekWorldBuilderScene.new()
+		_world_builder.name = "SalmonCreekWorldBuilder"
+		add_child(_world_builder)
 	_world_builder.pickup_spawn_callable = Callable(self, "_spawn_pickup")
 	_world_builder.on_zone_entered = Callable(self, "_enter_zone")
 	_world_builder.on_narrative_message = Callable(self, "_emit_narrative_message")
@@ -240,7 +302,6 @@ func _build_level() -> void:
 	_world_builder.on_objective_action = Callable(_objective_tracker, "record")
 	_world_builder.on_checkpoint_activated = Callable(self, "_on_checkpoint")
 	_world_builder.on_golden_ball_claimed = Callable(self, "_on_golden_ball_claimed")
-	add_child(_world_builder)
 	_world_builder.build(self)
 	_geometry = _world_builder.geometry
 	_actors = _world_builder.actors
@@ -257,7 +318,6 @@ func _build_level() -> void:
 	_boss_runtime.set_off_leash(_off_leash_requested())
 	_boss_runtime.boss_state_changed.connect(boss_state_changed.emit)
 	_boss_runtime.narrative_message.connect(narrative_message.emit)
-	_boss_runtime.objective_changed.connect(objective_changed.emit)
 	_boss_runtime.phase_caption.connect(boss_phase_caption.emit)
 
 
@@ -367,25 +427,37 @@ func _discover_secret(secret_id: StringName, title: String) -> void:
 	if game_state: game_state.run_stats.secrets_found = secrets.size()
 	if secret_id == &"optional_sign": _spawn_pickup("res://scenes/pickups/golden_tag.tscn", Vector3(-6, 0.8, 7))
 	elif secret_id == &"ball_return": _spawn_pickup("res://scenes/pickups/squeaker.tscn", Vector3(25, 0.8, -105))
+	elif secret_id == &"salmon_secret_hatch":
+		_spawn_pickup("res://scenes/pickups/tennis_balls.tscn", Vector3(9.1, 0.8, -112.8))
 
 func _on_sign_read(_id: StringName, text: String, _actor: Node, times: int) -> void:
 	var suffix := "\nSIGN SEEMS OPTIONAL." if times >= 2 else ""
 	narrative_message.emit(text + suffix, 2.5)
 
 func _on_checkpoint(id: StringName, position_value: Vector3) -> void:
-	checkpoint_position = position_value; checkpoint_activated.emit(id, position_value)
+	# A checkpoint Area can enter before the wider encounter registers the lab.
+	if id == &"lab_entry":
+		_mission_runtime.record_objective(ObjectiveDefinition.Kind.REACH_ZONE, &"compliance_lab")
+	checkpoint_position = position_value
+	var save_error := _save_checkpoint_payload(id, position_value)
+	if save_error != OK:
+		if id == &"lab_entry":
+			_world_builder.lab_checkpoint.rearm()
+		checkpoint_save_failed.emit(id, save_error)
+		narrative_message.emit("SESSION CHECKPOINT ACTIVE — RE-ENTER TO SAVE", 2.5)
+		return
+	checkpoint_activated.emit(id, position_value)
 	if _mission_presentation != null:
 		_mission_presentation.on_checkpoint_caption("CHECKPOINT: GOOD DOG STATUS TEMPORARILY RESTORED.")
 	narrative_message.emit("CHECKPOINT: GOOD DOG STATUS TEMPORARILY RESTORED.", 2.5)
-	_save_checkpoint_payload(id, position_value)
 	var game_state := get_node_or_null("/root/GameState")
 	if game_state:
 		game_state.run_stats["checkpoint_id"] = String(id)
 
-func _save_checkpoint_payload(id: StringName, position_value: Vector3) -> void:
+func _save_checkpoint_payload(id: StringName, position_value: Vector3) -> Error:
 	var save_manager := get_node_or_null("/root/SaveManager")
 	if save_manager == null:
-		return
+		return ERR_UNCONFIGURED
 	var difficulty_state := get_node_or_null("/root/GameState")
 	var runtime_snapshot := _mission_runtime.snapshot()
 	var active_loadout: Dictionary = player.mission_loadout_snapshot(metadata.level_id) if player is CobiePlayer else {}
@@ -408,17 +480,22 @@ func _save_checkpoint_payload(id: StringName, position_value: Vector3) -> void:
 		active_loadout,
 		player_state,
 	)
-	var save_error: Error = save_manager.save_slot(&"checkpoint", payload)
-	if save_error != OK:
-		push_error("Salmon Creek checkpoint save failed: %s" % error_string(save_error))
+	if _run_time_recorded:
+		payload["active_time_msec"] = roundi(_active_run_seconds * 1000.0)
+	return save_manager.save_slot(&"checkpoint", payload)
 
 func restart_from_checkpoint() -> void:
+	# A committed result owns the short victory beat; retry must not revive its boss.
+	if completion_started:
+		return
 	if _interaction_runtime != null:
 		# Secrets are permanent for the current run even when the player dies;
 		# checkpoint saves persist the same dictionary across app restarts.
 		_interaction_runtime.reset_for_checkpoint({"secrets": secrets})
 	if _mission_presentation != null:
 		_mission_presentation.reset_for_checkpoint()
+	if _paws != null:
+		_paws.rest()
 	_reset_active_encounter_for_checkpoint()
 	if player:
 		if player.has_method("respawn"):
@@ -438,6 +515,8 @@ func restart_from_checkpoint() -> void:
 	var game_state := get_node_or_null("/root/GameState")
 	if game_state != null:
 		game_state.run_stats["last_zone"] = String(respawn_zone)
+	if game_state != null and game_state.phase == game_state.Phase.GAME_OVER:
+		game_state.set_paused(false)
 
 func _reset_active_encounter_for_checkpoint() -> void:
 	if _encounter_runner == null or _last_combat_zone == &"" or not _encounter_runner.definitions.has(_last_combat_zone): return
@@ -448,10 +527,13 @@ func _reset_active_encounter_for_checkpoint() -> void:
 		_spawn_registry.reset_staged_enemies()
 	if zone_id == &"walker_arena":
 		_boss_runtime.reset()
+		_mission_runtime.reset_objectives([&"defeat_walker", &"fetch_ball"])
 	_resetting_encounter = true
 	_spawn_wave(zone_id)
 	_resetting_encounter = false
 	_sync_spawn_runtime_state()
+	if zone_id == &"walker_arena":
+		_mission_runtime.announce_available_objectives()
 
 func _on_golden_ball_claimed(_actor: Node) -> void:
 	if completion_started: return
@@ -466,29 +548,49 @@ func _on_golden_ball_claimed(_actor: Node) -> void:
 	var save_error := _mission_runtime.record_campaign_completion(metadata.level_id, summary, save_manager, game_state.difficulty_id if game_state != null else &"classic", [&"episode_1_vancouver_waterfront"])
 	if save_error != OK:
 		completion_started = false
+		_golden_ball.reset_reward()
 		_golden_ball.enable_as_reward()
 		narrative_message.emit("CAMPAIGN SAVE FAILED // CLAIM THE GOLDEN BALL TO RETRY", 4.0)
 		return
+	_committed_summary = summary
 	_objective_tracker.record(ObjectiveDefinition.Kind.COLLECT_ITEM, &"golden_tennis_ball")
-	narrative_message.emit("THEY SAID NO ANIMALS. THEY SHOULD HAVE SAID PLEASE.", 5.0)
 	if save_manager != null and save_manager.delete_slot(&"checkpoint") != OK:
 		push_warning("Campaign result saved, but Salmon Creek checkpoint cleanup failed")
+	if player is CobiePlayer:
+		player.health_armor.invulnerable_remaining = maxf(player.health_armor.invulnerable_remaining, 4.0)
+	if _mission_presentation != null:
+		_mission_presentation.celebrate_reward()
+	if _paws != null:
+		_paws.recover()
+		_guide.celebrate()
+	narrative_message.emit("THEY SAID NO ANIMALS. THEY SHOULD HAVE SAID PLEASE.", 5.0)
 	_completion_timer.start()
 
 func _finalize_level_completion() -> void:
+	if _completion_emitted:
+		return
+	_completion_emitted = true
 	var summary := get_level_summary(); level_completed.emit(summary)
 	var game_state := get_node_or_null("/root/GameState")
 	if game_state: game_state.finish_run(summary)
 
 func get_level_summary() -> Dictionary:
-	return {
+	if not _committed_summary.is_empty():
+		return _committed_summary.duplicate(true)
+	var elapsed_msec := roundi(_active_run_seconds * 1000.0)
+	var summary := {
 		"level_id": metadata.level_id, "title": metadata.title,
-		"completion_time_msec": Time.get_ticks_msec() - _run_started_ms,
+		"completion_time_msec": elapsed_msec, "duration_msec": elapsed_msec,
+		"time_recorded": _run_time_recorded,
 		"enemies_defeated": enemies_defeated, "enemies_total": enemies_total,
 		"secrets_found": secrets.size(), "secrets_total": metadata.total_secrets,
 		"control_method": get_node("/root/InputManager").active_control_method if get_node_or_null("/root/InputManager") else &"unknown",
 		"victory_line": "THEY SAID NO ANIMALS. THEY SHOULD HAVE SAID PLEASE.",
 	}
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state != null:
+		summary.merge(game_state.run_stats, false)
+	return summary
 
 func _spawn_player() -> void:
 	player = _spawn_scene("res://scenes/player/cobie_player.tscn", checkpoint_position) as Node3D
@@ -498,6 +600,11 @@ func _spawn_player() -> void:
 			if metadata.mission_loadout != null:
 				cobie.apply_mission_loadout(metadata.mission_loadout, _restored_checkpoint)
 			RainCityCheckpointState.restore_player_state(cobie, _restored_checkpoint)
+			cobie.finish_spawn_equip()
+			# The lab gate only admits a player with a collar. Treat the checkpoint
+			# milestone as proof of possession for both existing and new saves.
+			if _restored_lab_checkpoint():
+				cobie.add_to_group(&"has_access_collar")
 		if _mission_presentation != null:
 			_mission_presentation.set_player(player)
 		for weapon in player.weapons:
@@ -516,6 +623,13 @@ func _setup_presentation() -> void:
 		add_child(_mission_presentation)
 	_mission_presentation.configure(self, content_manifest, _actors, _encounter_runner, _mission_runtime, player, get_node_or_null("/root/GameState"), &"forbidden_field", &"walker_arena", ZONE_AMBIENCE, "ANIMAL CONTROL WALKER")
 	_mission_presentation.bind_restart_requests(restart_from_checkpoint)
+	if player is CobiePlayer and _paws == null:
+		_paws = Hands.new()
+		_paws.prepare(player, not _restored_lab_checkpoint())
+		_guide = Guide.new()
+		_guide.follow(self,_world_builder,player,_mission_presentation.get_hud())
+	if not _world_builder.facility_sound.is_connected(_mission_presentation.play_spatial_cue):
+		_world_builder.facility_sound.connect(_mission_presentation.play_spatial_cue)
 
 func _spawn_enemy_drop(drop_id: StringName, position_value: Vector3) -> Node:
 	return _spawn_registry.spawn_enemy_drop(drop_id, position_value)
@@ -548,6 +662,8 @@ func _sync_spawn_runtime_state() -> void:
 	_opening_encounter_active = _spawn_registry.opening_enemies_active()
 
 func _exit_tree() -> void:
+	if _launch_staged:
+		return
 	var pressure := get_node_or_null("/root/CombatPressure")
 	if pressure != null:
 		pressure.configure_limit(_baseline_attack_budget, true)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyPresentationProfile" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_presentation_profile.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/atlases/salmon_creek_leash_drone_foundry.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"leash_enforcement_drone_foundry"
+atlas_texture = ExtResource("2")
+scale_metadata_required = true
+directional_reaction_rows = PackedInt32Array(3, 4, 5, 6, 6, 3, 7)
+cell_size = Vector2i(192, 192)
+opaque_frame_height = 104
+feet_baseline = 148
+intended_world_height = 1.16
+direction_order = PackedStringArray("front", "front_left", "left", "back_left", "back", "back_right", "right", "front_right")
+animation_fps = 10.0
+far_animation_fps = 4.0
+far_distance = 34.0

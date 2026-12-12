@@ -36,12 +36,12 @@ theme_override_constants/separation = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.73, 0.19, 1)
 theme_override_font_sizes/font_size = 10
-text = "PLAYTEST FEEDBACK"
+text = "RUN REPORT"
 
 [node name="BuildLabel" type="Label" parent="Panel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 5
-text = "COPY THE REPORT AND TEXT IT TO LOUIS"
+text = "THIS REPORT STAYS ON YOUR DEVICE UNTIL YOU SHARE IT"
 
 [node name="ReportText" type="TextEdit" parent="Panel/VBox"]
 unique_name_in_owner = true

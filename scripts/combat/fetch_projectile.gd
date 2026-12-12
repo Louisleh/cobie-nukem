@@ -4,6 +4,7 @@ extends CharacterBody3D
 signal exploded(position: Vector3)
 signal recalled(projectile: FetchProjectile)
 signal shot_resolved(kind: StringName, position: Vector3)
+signal damage_contact(event: CombatFeedbackEvent)
 
 @export var speed := 18.0
 @export var fuse_seconds := 2.5
@@ -20,13 +21,14 @@ var direction := Vector3.FORWARD
 var recalling := false
 var bounces := 0
 var _age := 0.0
+var _trigger_landed := false
 var _damaged_on_recall: Dictionary = {}
 var _damaged_on_bounce: Dictionary = {}
 var _is_active := false
 var _shot_token := 0
 
 @onready var _ball := get_node_or_null("Ball") as MeshInstance3D
-@onready var _trail := get_node_or_null("GoldenTrail") as CPUParticles3D
+@onready var _trail := get_node_or_null("GoldenTrail") as GeometryInstance3D
 @onready var _glow := get_node_or_null("Glow") as OmniLight3D
 @onready var _collision_shape := get_node_or_null("CollisionShape3D") as CollisionShape3D
 
@@ -46,6 +48,65 @@ var _base_ball_material: Material
 var _base_glow_color := Color.WHITE
 var _trail_enabled := false
 var _golden_ball_material := StandardMaterial3D.new()
+
+
+func _enter_tree() -> void:
+	var trail := get_node_or_null("GoldenTrail") as GPUParticles3D
+	if trail == null:
+		return
+	if _uses_cpu_particles():
+		var cpu_trail := create_cpu_trail(trail)
+		remove_child(trail)
+		trail.free()
+		add_child(cpu_trail)
+		return
+	# The pool and launcher preload this scene for the process lifetime. Keep
+	# the particle shader material owned by the live emitter, not PackedScene,
+	# so it is released before the rendering server shuts down. Pool reuse does
+	# not leave the tree and therefore does not allocate a material per shot.
+	trail.process_material = create_trail_process_material()
+
+
+static func create_trail_process_material() -> ParticleProcessMaterial:
+	var trail_process := ParticleProcessMaterial.new()
+	trail_process.direction = Vector3.ZERO
+	trail_process.spread = 180.0
+	trail_process.gravity = Vector3.ZERO
+	trail_process.initial_velocity_min = 0.1
+	trail_process.initial_velocity_max = 0.35
+	trail_process.scale_min = 0.45
+	trail_process.scale_max = 1.0
+	return trail_process
+
+
+static func create_cpu_trail(authored: GPUParticles3D) -> CPUParticles3D:
+	var trail := CPUParticles3D.new()
+	trail.name = authored.name
+	trail.transform = authored.transform
+	trail.amount = authored.amount
+	trail.lifetime = authored.lifetime
+	trail.local_coords = authored.local_coords
+	trail.mesh = authored.draw_pass_1
+	trail.direction = Vector3.ZERO
+	trail.spread = 180.0
+	trail.gravity = Vector3.ZERO
+	trail.initial_velocity_min = 0.1
+	trail.initial_velocity_max = 0.35
+	trail.scale_amount_min = 0.45
+	trail.scale_amount_max = 1.0
+	trail.emitting = false
+	return trail
+
+
+func _uses_cpu_particles() -> bool:
+	return ParticleBackend.requires_cpu_particles()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_trail):
+		_trail.emitting = false
+		if _trail is GPUParticles3D:
+			_trail.process_material = null
 
 
 func _ready() -> void:
@@ -72,6 +133,7 @@ func _ready() -> void:
 
 func begin_shot(shot_token: int, owner_node: Node3D, bounce_bonus: int = 0) -> void:
 	_shot_token = shot_token
+	_trigger_landed = false
 	_is_active = true
 	recalling = false
 	_age = 0.0
@@ -89,9 +151,11 @@ func can_recall(shot_token: int) -> bool:
 
 
 func set_golden_trail(enabled: bool) -> void:
-	_trail_enabled = enabled
 	if _trail != null:
+		if _trail is CPUParticles3D and enabled and not _trail_enabled:
+			(_trail as CPUParticles3D).restart()
 		_trail.emitting = enabled
+	_trail_enabled = enabled
 	if _ball != null:
 		_ball.material_override = _golden_ball_material if enabled else _base_ball_material
 	if _glow != null:
@@ -276,6 +340,17 @@ func _damage_receiver(receiver: Node, amount: float) -> void:
 		receiver.apply_damage(amount, instigator, global_position)
 	elif receiver.has_method("damage"):
 		receiver.damage(amount)
+	var event := CombatFeedbackEvent.new()
+	event.shot_id = _shot_token
+	event.destination = global_position
+	event.target = receiver
+	event.damage = amount
+	event.killed = receiver.get("is_dead") == true
+	var destructible := not receiver.is_in_group(&"enemies") and receiver.get("is_dead") == null
+	event.hit_type = CombatFeedbackEvent.HitType.DESTRUCTIBLE if destructible else CombatFeedbackEvent.HitType.ENEMY
+	event.first_damage_contact = not _trigger_landed
+	_trigger_landed = true
+	damage_contact.emit(event)
 
 
 func _apply_recall_stagger(receiver: Node) -> void:

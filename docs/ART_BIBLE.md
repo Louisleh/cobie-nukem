@@ -119,3 +119,33 @@ All effects have reduced-flash and lower-density variants, bounded lifetime, poo
 ## Canonical review views
 
 The fixed review set is title, mission selection, Salmon Creek opening, sports-field encounter, shed, laboratory, tunnel, Walker arena/defeat, Vancouver waterfront, Mount Hood foundry pilot, and 4:3 touch HUD. Capture before and candidate views at the same revision-controlled staging, seed, aspect, quality tier, and frame. Visual differences prompt review; only malformed captures, missing assets, safe-area failures, and measured budget violations fail mechanically.
+
+## WCB-SC1 Salmon Creek route refinement (2026-11-11)
+
+The mission identity stays rain-soaked Pacific Northwest municipal sports grounds concealing Animal Compliance infrastructure. The route progresses from staggered fir silhouettes and a warm cedar shed gateway to overhead utility trays, bone-enamel inspection bays and an ochre impound crane. Cream practical light separates interior paths from dark recesses; reduced interior fog preserves depth. The inspection arch stays open and all Foundry geometry is presentation-only. Verdict signage changes with Walker phase and becomes “GOOD DOG STATUS: UNDENIABLE” on defeat. The Golden Ball has a 3.5-second protected in-world victory beat before the results screen.
+
+The new Walker is an authored industrial biped with broad teal torso, ochre armor, hydraulic legs, front sensor and cyan core. Its fixed-camera Blender atlas uses measured feet/opaque-height metadata instead of viewport-specific sizing. Its geometric finish is intentionally a candidate for human style review beside the older generated enemies. The November 17 Walker pass preserves facing through attacks, bracing, hits, stagger and collapse. Older enemy sheets still need scale measurement. See ASSET_MANIFEST and WORLD_CLASS_BUILDOUT_LOG for source and validation.
+
+The Walker approach gains low industrial guardrails with ochre caps and steel ribs, authored in the facility source over separate gameplay-owned collision. Their purpose is to keep ordinary evasion on the narrow connector and its outer lab shoulders; they do not widen or bypass the gate.
+
+### November 17 pursuit and facility pass
+
+The turf theft and the arena claim use the same ochre felt ball with an inset ivory seam. The retrieval drone carries it toward the cedar shed while the player keeps control. At the shed a conduit runs from the power switch to the shutter motor. Molten ochre flanges and a six-rib pump mark the lower tunnel lane. In the lab the floor stripe turns toward the release station, where twin green accumulator cells feed the relay. Shutter and bay signs acknowledge the switches visually. These pieces share the eight existing facility material batches.
+
+### December 11 • Afterlight, private local.7
+
+The park belongs to one civic department, from open-air pitches to the final hearing. Use a dark teal structural line, varnished wood, stamped brass, warm enamel signs and a circular paw seal. Against the storm, the shed gable is the first destination. Keep the stolen ball clear of the brightest bulbs. Rain scatters light in a soft halo around the lamps. Outdoors the silhouettes step back through two layers of Douglas fir into the ridgeline. Indoors, low light at the wall bases should seat cabinets on the floor.
+
+| Area | Most legible from a distance | Detail at walking distance |
+| --- | --- | --- |
+| Field | Amber gable, paired banks of floodlights, emerald ground | Clipped grass, seam of the gold ball, bolted sign frame |
+| Equipment shed | Line of lockers, green and amber status lamps | Clear finish over offset maple, grain and floor fasteners |
+| Maintenance | Cold pools along the raised lane | Pressed steel lozenges, recessed bolts and worn joins |
+| Compliance | Pale floor against shaded gantry, turquoise route | Grout, glaze variation and repeated scanner teeth |
+| Hearing | Gallery framing the Walker, light around the recovery point | Fitted dark panels, safety stripes and stamped tickets |
+
+The Compatibility shader derives material relief from two slope channels. A third holds roughness. A small analytic reflection follows the camera beneath the practicals. The result approximates reflected light. It cannot mirror actors. The separate lamp layer keeps ordinary depth testing, so a wall can occlude it. Avoid full-screen bloom. Read the actual floor and sign from eye height at 4∶3 and widescreen before moving any prop. Keep unlit depth cues on the glove and the edge of the status plate.
+
+The Compliance Hound uses eight views per pose, 192 px cells and a 156 px ground line. The nominal standing silhouette is 112 px high over 1.456 m. Its paws and collar set the stride. Leave that motion to the atlas. Rigid actors ease into a step by distance travelled. Keep the two wing roots independent. Movement on Cobie’s foreleg follows gait, sideways lean and landing and yields to the motion preferences. The player collision and camera keep ownership of movement.
+
+In the beta routes, distinguish Rain City by its ferry and harbour lights, Hood by clearings between snowy firs and the chalet, the Moon by the service hull and exposed trusses, and Ventura by the passenger wheel and seaside kiosks. Rain City floors keep one filtered color map for Web. Every scene uses original architecture. Keep the scenery outside the playable lane and preserve the current mission order.
