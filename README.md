@@ -13,6 +13,8 @@ This preview has a separate local profile. Existing campaign saves are left in t
 - Python 3 for serving a local Web export
 - Godot 4.7 export templates for export commands
 
+The [Blue Hour art brief](docs/art-briefs/sc1-blue-hour.md) and [release notes](docs/RELEASE_NOTES.md) cover the newest work. The site archive includes the illustrated launcher. The itch.io archive opens the game directly.
+
 The project deliberately uses GDScript and the Compatibility renderer so it can export to the Web. The retro UI is authored on an adaptive 360-unit-high canvas, while the 3D world renders at the output resolution for cleaner geometry and illustrated enemy sprites.
 
 ## Quick start
@@ -64,6 +66,8 @@ Open `http://localhost:8060`. Browser joystick support is experimental; keyboard
 ## Default controls
 
 Keyboard/mouse defaults use WASD, mouse look, left/right mouse fire, E interact, Space jump, Shift run, R reload, Up/Down or debounced-wheel weapon cycle (or 1/2/3 direct selection), and Escape pause. Flight-stick Classic 1996, Hybrid, remapping, and calibration are implemented through the input subsystem and remain subject to physical hardware verification.
+
+Select **Gamepad** in Input Setup for two sticks, A to jump, X to interact, Y to reload and Start to pause. Custom profiles retain their saved mappings.
 
 The target Thrustmaster USB Joystick model 2960623 is **not verified on macOS** until it passes the physical checklist in the PRD. An M4 Mac mini requires a USB-A-to-USB-C adapter or hub.
 

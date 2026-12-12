@@ -579,6 +579,7 @@ These are original Cobie Nukem project assets. The art brief records the source 
 | `assets/materials/salmon_creek/championship.gdshader` | Editable Godot 4.7 material | `0c636166dda6abe398493cdcbef16dab2019c16b637307e1ab94db05732861a7` |
 | `assets/materials/salmon_creek/club.gdshader` | Editable Godot 4.7 material | `f36ef437f4faa2c59c50d189d9d5e214dc5ba07bbeca5b6a634f7dba06619da7` |
 | `assets/materials/salmon_creek/club.gdshader.uid` | Project-original | `ed0d1696803d25b3d7b49ee0e9f4fe866915f00c6c65bf4fa680c6ced7ad2166` |
+| `assets/materials/salmon_creek/estuary.gdshader` | Editable Godot 4.7 material | `2c9e2b81c2fc380d136511a107cd447079088e0ca01b280f42b4cb5f91ae24c9` |
 | `assets/materials/salmon_creek/field_rain.gdshader` | Editable Godot 4.7 material | `e7f56d38efb4170d0b22d5a6ba7c0a23a74d86679ac41c6808d31bc545591678` |
 | `assets/materials/salmon_creek/field_rain.tres` | Editable Godot 4.7 material | `470cba9daea6359e61c197bb8240fb0218c8ecc3079411de7edb4961e9f8b07d` |
 | `assets/materials/salmon_creek/fleece.gdshader` | Editable Godot 4.7 material | `0b42cbd1531eef87b8114d317a4002e091c3c385488ad278fcf8200c530958b4` |
@@ -590,15 +591,18 @@ These are original Cobie Nukem project assets. The art brief records the source 
 | `assets/materials/salmon_creek/marsh.gdshader.uid` | Project-original | `ff8351d06550e32f6734d5dad47d6d3c293404257e4aac902220e2f6c010dc3a` |
 | `assets/materials/salmon_creek/night_market.gdshader` | Editable Godot 4.7 material | `239dc27913f7e92720c97947c8856e763d6214a1e1ae463b5278b0c5f27d9d50` |
 | `assets/materials/salmon_creek/night_market.gdshader.uid` | Project-original | `b78445e6b812763a71e72a4bb602e69d5f68f9030fe7c475fc81d7ff54a48ff7` |
-| `assets/materials/salmon_creek/terrain.gdshader` | Editable Godot 4.7 material | `1d41d466b67bc63818578be2bff79eb31815f82aa197a2e1ad50c2a2c054bc1c` |
+| `assets/materials/salmon_creek/terrain.gdshader` | Editable Godot 4.7 material | `4c3b283be0324d3590fb7b857d8949b8f3477b7fd8d1a4c80756ab732b0a3e99` |
 | `assets/materials/salmon_creek/terrain.gdshader.uid` | Project-original | `57a710dff1e1452dd360cf50a59dfac779fcda255ed6232271c807ae6106350e` |
 | `assets/materials/salmon_creek/travel.gdshader` | Editable Godot 4.7 material | `06589bf3d02513d5d36f64c941779194ef4675c43acd5ca971906d3ac358abd4` |
+| `assets/materials/salmon_creek/weather.gdshader` | Editable Godot 4.7 material | `5d5060c32fcd1f2b8f983ded3c93d71de223f50480b1eef0f7e528576acce78c` |
+| `assets/materials/salmon_creek/weather.gdshader.uid` | Project-original | `139b9ed6968cddf4db2fc399d54d20a2a3bfbcc0fd073d086aff72d301ec98be` |
 | `assets/materials/salmon_creek/wet_glass.gdshaderinc` | Project-original | `a3503d0a98b9b143219cf0e0683e94cb41172adbc54753a05c309b46c6bbd18c` |
 | `assets/materials/salmon_creek/wet_glass.gdshaderinc.uid` | Project-original | `d92abb604ab4bcb603bf82e5c6c36c0d1479743dce214de21ee7edadbb194843` |
 | `assets/materials/salmon_creek/winner.gdshader` | Editable Godot 4.7 material | `a06524932f4eab3f62fba8b715f7ae229c666bb0011cd9a8412348f92ac598f3` |
 | `assets/materials/salmon_creek/winner.gdshader.uid` | Project-original | `2424c9c78039bf3945b65d3c45b87e190e0981ce4732a7fc23c9d1b42363002d` |
-| `assets/models/environment/afterlight_coast.glb` | Original Blender 5.2 geometry | `73cea611e52627ec2fe58955b8b294d2c266111393d317d3bc66f7820a5fda6c` |
+| `assets/models/environment/afterlight_coast.glb` | Original Blender 5.2 geometry | `a49ebc854f3cbad5627c9f75e1d6e7f649ab6bdc54f53d10c368a1ee53ad9607` |
 | `assets/models/environment/afterlight_highland.glb` | Original Blender 5.2 geometry | `1d9ff90ea07d87dcfe018a4f8cfd0f6ceda8db1f5d30291f606aa502dce5c1e3` |
+| `assets/models/environment/afterlight_midway.glb` | Original Blender 5.2 geometry | `2536efb0c3bd81cc6bfd13406ea7a443251fbdf779d82316de8c3cac8c7b66fc` |
 | `assets/models/environment/afterlight_port.glb` | Original Blender 5.2 geometry | `31d2be4b03e858b0ee1c0edc96ef27482abbab1645547a8ce3c1d4f5286bfc5f` |
 | `assets/models/environment/blue_hour_badges.glb` | Original Blender 5.2 geometry | `54a38569e66e9eaf3f6657b8f9695b57ce5006d41d71a8b1a9d3f33ffc244561` |
 | `assets/models/environment/blue_hour_grip.glb` | Original Blender 5.2 geometry | `6ee0b21b6779c3157b5fd1d98e299666e2ec0fa472166642c05bbf6ed850c755` |
@@ -614,11 +618,13 @@ These are original Cobie Nukem project assets. The art brief records the source 
 | `assets/models/environment/bluehour_venue.glb` | Original Blender 5.2 geometry | `7d3bc6de6da2dc806b1fe256e3688fb65ba787c8356e309f636b80db312cbb87` |
 | `assets/models/environment/rain_city_run_foundry.glb` | Original Blender 5.2 geometry | `dbe14f94e1aab1233d8ce9365a71344d4d3e9193d9b8769429f2c82a93138abd` |
 | `assets/models/environment/rain_city_slice_landmark.glb` | Original Blender 5.2 geometry | `cbac4184412798fd8553e548d1c812ea2eba5e3677c7531f9764f03e18af706f` |
+| `assets/models/environment/raincheck_ferry.glb` | Original Blender 5.2 geometry | `54f0879fdef9147a67af58831274fe1b541b0e7eb1e6f8d70fd9c550b0061679` |
 | `assets/models/environment/salmon_creek_opening_foundry.glb` | Original Blender 5.2 geometry | `9979f254cfadc7c1c90a55a35d5e88493e4f6ccc05ac6e7a1561da5d81a96afa` |
 | `assets/models/props/blue_hour_bailiff.glb` | Original Blender 5.2 geometry | `d1cd776e465de611b4559cec4465b8e58a73cf79ef23f2a75c694eb716a10c2b` |
 | `assets/models/props/blue_hour_supplies.glb` | Original Blender 5.2 geometry | `f113b645bb465c1be16dd2fd809511266c1df3a525bb2ac9f8c451ccc17b7a81` |
-| `assets/source/blender/afterlight_coast.blend` | Original Blender 5.2 geometry | `961a15822243e40afa087112dce28a09d789df0b54ab5d309637d4ba07e9cae1` |
+| `assets/source/blender/afterlight_coast.blend` | Original Blender 5.2 geometry | `01c3bb051253b5ec8a3bf6cacceb43f898764596a8d656d8638b85ba6bd0d139` |
 | `assets/source/blender/afterlight_highland.blend` | Original Blender 5.2 geometry | `56ab60aa9e88d1563d14cb215e79ea8462dd06984e7e13f74d827acc2b3dd72c` |
+| `assets/source/blender/afterlight_midway.blend` | Original Blender 5.2 geometry | `5b621fb2692a764b4ad6cd7b45b2be4802d8d4022dbdfd76f25da27bdde7e572` |
 | `assets/source/blender/afterlight_port.blend` | Original Blender 5.2 geometry | `6583d2ec827b17d7edeb98f4ea2ff70b025322d5af57463eda63f62f6758a292` |
 | `assets/source/blender/blue_hour_badges.blend` | Original Blender 5.2 geometry | `adfea31c9bb8ac0f3a43a8d7663bfeb0d95b0b73c1173561c36b0e3e0b660645` |
 | `assets/source/blender/blue_hour_bailiff.blend` | Original Blender 5.2 geometry | `398e66306ef4291fbcfb8d8c426f3e3e6f820e13b302753eb69d9375494a5abd` |
@@ -641,6 +647,7 @@ These are original Cobie Nukem project assets. The art brief records the source 
 | `assets/source/blender/bluehour_landmarks_slice.blend` | Original Blender 5.2 geometry | `fe05f08a87ca4892f2495b09683219ef82849761e2578856a2a55f0ede823cbd` |
 | `assets/source/blender/bluehour_venue.blend` | Original Blender 5.2 geometry | `5d7eef83981c797ed6c53215cf0dbda647fbfddd6ecc17752db4e1607658a2fd` |
 | `assets/source/blender/rain_city_run_foundry.blend` | Original Blender 5.2 geometry | `97adda2c203166079969d8e6e334afdb43cc33a4c69eae67d921b8833094c637` |
+| `assets/source/blender/raincheck_ferry.blend` | Original Blender 5.2 geometry | `f89371b09dab3da3362581df2f1f441d5910ce57f34d4d5d96f2ede86abdb472` |
 | `assets/source/blender/salmon_creek_walker.blend` | Original Blender 5.2 geometry | `19d72a3688c9e645425669e6487a477880a88a4c6e01b3d41370c0c1b8ff3a54` |
 | `assets/source/ui/blue_hour/README.md` | Project-original | `a1ac1688e04a43947f364f26fe0b208420423a82ce0e3ac7be0472ea72795b8c` |
 | `assets/source/ui/blue_hour/lettering.py` | Editable procedural source | `7106a9d7f1534a47cf0ea95e97d70cadd3be2183a95aa025898647e10db068f7` |
@@ -659,15 +666,15 @@ These are original Cobie Nukem project assets. The art brief records the source 
 | `assets/textures/blue_hour/channel.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `81b570dd1def327002a88be8bce08f625f41a6d0660fdada0adb56a616b2e9a8` |
 | `assets/textures/blue_hour/court_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `94cf4bf6dad0b7dd87b22ab2329cafa53748bcbe670ee116ea2fac202b4657cc` |
 | `assets/textures/blue_hour/downtown_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `4c7ca74c061cc7bec7a5a055f0438167c19f05de9beb2a2557229c4d25cad5e2` |
-| `assets/textures/blue_hour/harbour_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `6ea78427b4ac619af9359c8267e46a7c22905127a1aea6b4fe3c47119d2ddb5b` |
+| `assets/textures/blue_hour/harbour_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `a20c29ebb24b906d8eb5bd3514ed862d5159ee1bc3fd386fdf51f900f652cc5b` |
 | `assets/textures/blue_hour/last_light.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `d9603ccc866f387c1d6bef7bdb3b984ca2cf0735f8845a95069b9ebf6cc1cec6` |
 | `assets/textures/blue_hour/lockers_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `6357772ac075826d719a5a04a876c69225c801085241564f481cd9bce34c67eb` |
 | `assets/textures/blue_hour/loophole.svg` | Original editable Bézier illustration | `44a454216c4e9c41091fb3743b9914dc7837406ecb12ba9d9027dd494f86c1d1` |
 | `assets/textures/blue_hour/palmer.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `786d6da89867bf8711e6fb28d759ee498015e35098f66eb13fabe3bccdc34616` |
 | `assets/textures/blue_hour/registry_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `c134a6294b0a8ed888034cccabeb8f6e9b83a4790aa5a87b64412c0aef4437d6` |
-| `assets/textures/blue_hour/seawall_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `d9573064963f8ee1c6892087b96c79abeef0ecf283f74a2c626428082e477391` |
-| `assets/textures/blue_hour/slice_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `15894f46fc0be75796e669dc187deaeaf84e39f426e0d43b2ba1e5219508d1df` |
-| `assets/textures/blue_hour/terminal_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `e2aa2686c22d47b4294a190eda449ce7a1c46b647968b43415b9ef667c614271` |
+| `assets/textures/blue_hour/seawall_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `0950e16a2d54d1b194fd0be11431175c1cf5cd7a584408023015943fa62c799d` |
+| `assets/textures/blue_hour/slice_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `416297f9f895355e9bd607dc7f3ffa77ea05c3d884351a3248e725b96db343d3` |
+| `assets/textures/blue_hour/terminal_probe.webp` | In-engine reflection bake • tools/bake_blue_hour_probes.gd | `b9ba5d68202c65054a31856dd14c329292922560077889c22e476dbc63562949` |
 | `assets/textures/blue_hour/umbra.png` | Original illustrated plate • built-in image generation • Blue Hour art brief | `c2b4589949c21a97346d4948b6a9b73de45d592517d989431861e6f43808b1ee` |
 | `assets/textures/bluehour_venue/bluehour_clubs.png` | Original material maps or baked vector artwork | `10754974ad0d0d7c93798a0987e57a3019808aa7c7340cec1b49736e760e8343` |
 | `assets/textures/bluehour_venue/bluehour_inventory.png` | Original material maps or baked vector artwork | `087c33213046672e9e7895dddbd181875f46b754035a00df3ce54a04b185ab0e` |
@@ -711,7 +718,7 @@ These are original Cobie Nukem project assets. The art brief records the source 
 | `assets/ui/touch/rotate.svg` | Original editable Bézier illustration | `472b2a8ec335a101f1c2887c11fd065a7e30faa52aaa3a532ef3e146623af786` |
 | `assets/ui/touch/use.svg` | Original editable Bézier illustration | `577bf914c52fbfef5f9f8ec65491367e53eaf54ae30810104b8ce763d9f5ebd3` |
 | `assets/ui/touch/well.svg` | Original editable Bézier illustration | `9dd6445f8f4d72d71578d3201648e6d5d79c6a3192f95b880c13a2503b369818` |
-| `tools/blender/build_afterlight.py` | Editable procedural source | `5895957796c1f976a508eafecdcd322fb57ec723cdfdf29af4293ce7c7a6d973` |
+| `tools/blender/build_afterlight.py` | Editable procedural source | `e32baeaa4af47f8c1d615f987b72644516abd97db5ff004636141573d9c3f928` |
 | `tools/blender/build_blue_hour_badges.py` | Editable procedural source | `0b5e7ec73c96481da299011726ed2ed61c08aabd202a9e2bdaa1adc503fd92dc` |
 | `tools/blender/build_blue_hour_bailiff.py` | Editable procedural source | `790a82ad079063534075f4a0d699479405a299e8d2a55a98b27c39a95165a185` |
 | `tools/blender/build_blue_hour_cobie.py` | Editable procedural source | `ca46f48d1dc5e712395ed41124558bf3fc6f1e78d78342a92d2748f3b79a5646` |
@@ -724,6 +731,7 @@ These are original Cobie Nukem project assets. The art brief records the source 
 | `tools/blender/build_bluehour_venue_mesh.py` | Editable procedural source | `faabd348ce79846a411b863eed8a7f3bfdf08c15953ac9fdcb8ae8c4a3c65f8a` |
 | `tools/blender/build_rain_city_foundry.py` | Editable procedural source | `efdd19ac86f3e45880bd2373e9542072516412a7be417b5684699fa5db4ed5e4` |
 | `tools/blender/build_rain_city_slice_landmark.py` | Editable procedural source | `0428237e213a6d29f2b35922b3982aee96c877cb6d08193dcbd5d95277553d3b` |
+| `tools/blender/build_raincheck_landmarks.py` | Editable procedural source | `bfa97e1ebbbccb0943d7db269f0a2968a34e53177c95fe520bcb828d15b80fd1` |
 | `tools/blender/build_salmon_opening_foundry.py` | Editable procedural source | `e939b90fee323ddf8a1e1e55223d920a8b34df1d11dfaae604fd1ee28e8839d6` |
 | `tools/blender/build_salmon_walker_atlas.py` | Editable procedural source | `b39d0df796d48ce86b6a3bcb91d75537ea2db3618c51653f1c5936794cfaa384` |
 | `tools/materials/blue_hour.py` | Editable procedural source | `522c103fcb5f4e1c804d152c044a8401ab418a82779d043c405ee7785f10e1fc` |

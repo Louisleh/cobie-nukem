@@ -1,3 +1,17 @@
+# Blue Hour • 0.12.0-alpha.1
+
+Start at **No Dogs Allowed** on the mission map. Watch the scoreboard when Animal Control impounds the Golden Ball.
+
+* The new opening leads through a wet sports ground, machinery rooms, the Animal Compliance Lab and a hearing with the Walker. The original fifty Mini Balls follow a new trail.
+* Visit all five maps from the illustrated Doghouse. Rain City, Mount Hood, the Moon and Ventura Pier remain in beta.
+* The five-part score follows action and exploration. Options include separate sound levels, reduced motion, larger text and a left-handed touch layout.
+* Choose Gamepad under Input Setup to see named controls. Existing custom bindings stay intact. The results screen has its own focus and controls.
+* A late collectible preserves the completed run. Retrying checkpoint cleanup in Rain City no longer pays twice in the same run. Automatic cleanup protects newer saves and backups.
+
+Use the site archive for the illustrated launcher or the itch archive for the direct Web game. Serve from a local web server. The preview uses its own profile. See [known issues](KNOWN_ISSUES.md) for compatibility and testing limits.
+
+## Release history
+
 # Release Notes — 0.11.0-alpha.1-rc3 Feedback Candidate
 
 Local preparation only; not published. Build `2026-10-03-feedback-rc3`, gameplay revision `cb52fce42ada92336b1fbba8dd10a033ba446dac`, Godot4.7.1. This candidate includes all reviewed repairs through `a8e1a321c97c5924faa157421c9c046d00888e44` and the independently reviewed HUD mouse-routing fix. Exact stamped source, packages and validation are recorded in `RELEASE_0_11_0_ALPHA1_RC3_EVIDENCE.md`.

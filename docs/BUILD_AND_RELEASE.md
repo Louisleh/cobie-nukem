@@ -1,5 +1,15 @@
 # Build and Release
 
+## Blue Hour • 0.12.0-alpha.1
+
+The local preview uses the Godot 4.7 stable standard binary and matching templates. The hosted Linux workflow uses the 4.7.1 patch and Python 3.11. Keep the editor, runner and export templates paired on each machine. The preview profile name is `Cobie Blue Hour Preview`.
+
+For a fresh pair of exports run `QA_EXPORTS=1 bash tools/release_validate.sh` from the project root. Follow a successful run immediately with `SKIP_VALIDATION=1 bash tools/package_release.sh` on the same source. Running the packager without that environment variable repeats validation. Do not reuse a prior build directory after an edit without repeating export.
+
+The `-site.zip` archive includes a launcher, illustrated controls and a versioned game under `play/`. The `-itch.zip` archive opens the game directly at its root. Serve either extracted folder over HTTP. The packaging check compares the site pack with the newly exported Web pack. Keep unsigned or locally signed Mac builds off the public release.
+
+The historical notes below describe previous candidates and the general release process.
+
 ## Toolchain pin
 
 Use the standard Godot **4.7.1 stable** executable and matching export templates. Do not use a .NET editor/build. `project.godot` declares the `4.7` and `GL Compatibility` features; CI requests 4.7.1 explicitly to match the recovered workstation baseline.

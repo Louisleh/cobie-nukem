@@ -2,6 +2,16 @@
 
 This is the durable continuation ledger for the Cobie Nukem 3/6/9 quality program. New Hermes, Codex, or human sessions read this file after `AGENTS.md`, `docs/PRD.md` §1.5, and `docs/IMPLEMENTATION_PLAN.md`. Chat history is not a source of truth.
 
+## December 12, 2026 Pacific • WCB-SC1 • Blue Hour
+
+The owner authorized parallel production, integration and publication. The Studio checkout has one integration owner. Art, score and input work arrived from separate local branches. Public source at [PR 76](https://github.com/Louisleh/cobie-nukem/pull/76) continues the older feedback work, including the changes in PR 75. The Studio history and private playtest captures stay local.
+
+**Current build** — 0.12.0-alpha.1, Blue Hour. Start with [the art brief](art-briefs/sc1-blue-hour.md), [release notes](RELEASE_NOTES.md) and [asset ledger](ASSET_MANIFEST.md). Salmon Creek is the priority. Four beta maps share the presentation and input improvements. No new maps or progression system were added. Desktop preview profiles use the dedicated Cobie Blue Hour Preview directory.
+
+**Rehearsals** — The 4.7.1 Linux export and package workflow passed on 9c6c33f. The later HUD and input pass ran opening and retry at both 1280 × 720 and 1024 × 768 with a fixed simulation clock. The full viewport dispatch fixture now catches presses lost to capture or pause. Separate tests reproduce an overwritten campaign win during the reward animation, a second Rain City award after a cleanup failure and automatic deletion of a future checkpoint. Level launch, campaign and menu checks use disposable slots.
+
+**Final source checks** — Use the [build procedure](BUILD_AND_RELEASE.md) on the stamped revision. Preserve both the gameplay revision in BuildInfo and the final source commit. Use the final CI result and the release hashes for the published candidate. Earlier rehearsal numbers are not acceptance results. Physical devices, long sessions, blind play and comfort remain open.
+
 ## December 11, 2026 Pacific • WCB-SC1 • Afterlight
 
 **Private playable local.7.** The owner requested a second production pass on image quality, movement and frame pacing. The November 11 decision in PRD §1.5 still places the entire Salmon Creek chase first. The acceptance path runs from the initial menu through the theft, powered intake, tunnel, lab, Walker, Golden Ball and a saved result. Retry and Continue must survive. All four later missions keep beta status.

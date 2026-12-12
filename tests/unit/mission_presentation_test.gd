@@ -47,11 +47,13 @@ func _run() -> void:
 func _finish(exit_code: int) -> void:
 	# Let the async test stack unwind before SceneTree exits. This gives queued
 	# presentation nodes, audio resources, particles, and signal closures two
-	# complete frames to release. Live touch fire can also start an empty-weapon
-	# WAV voice; give AudioServer its bounded mix drain before deferred exit.
+	# complete frames to release. AudioServer needs real mixer time even when
+	# a fixed frame rate advances simulation faster than its audio driver.
 	await process_frame
 	await process_frame
-	await create_timer(0.25).timeout
+	var deadline := Time.get_ticks_msec() + 300
+	while Time.get_ticks_msec() < deadline:
+		await process_frame
 	quit.call_deferred(exit_code)
 
 

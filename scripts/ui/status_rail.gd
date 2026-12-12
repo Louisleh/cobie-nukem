@@ -69,8 +69,9 @@ func _draw() -> void:
 	if badge.visible:
 		_slash(Vector2(87,-9), Vector2(120,15),INK)
 		draw_line(Vector2(95,-9), Vector2(202,-9), AQUA, 1.1,true)
-		draw_circle(Vector2(98,-1),3.6,AQUA,true,-1,true)
-		draw_circle(Vector2(98,-1),1.45,INK,true,-1,true)
+		var eyelet := Vector2(badge.position.x, -1)
+		draw_circle(eyelet,3.6,AQUA,true,-1,true)
+		draw_circle(eyelet,1.45,INK,true,-1,true)
 	# Tactical numeral, magazine, and reload line share a compact plate.
 	var start := w - tail
 	var ammo_frame := PackedVector2Array([Vector2(w-9,6),Vector2(w-9,54),Vector2(start-1,54),Vector2(start+10,6)])

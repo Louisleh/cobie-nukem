@@ -13,8 +13,8 @@ config_version=5
 config/use_custom_user_dir=true
 config/custom_user_dir="Cobie Blue Hour Preview"
 
-config/name="Cobie Nukem: Retro Mayhem 3D"
-config/description="An original macOS-first retro FPS vertical slice."
+config/name="Cobie Nukem Blue Hour"
+config/description="Follow the Golden Ball through five original missions with Cobie. Blue Hour alpha preview."
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.0235, 0.065, 0.141, 1)

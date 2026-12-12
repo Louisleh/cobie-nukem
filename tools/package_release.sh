@@ -13,7 +13,7 @@ RUNTIME_REVISION="$(sed -n 's/^const REVISION := "\([^"]*\)"/\1/p' scripts/core/
 [[ -n "$RUNTIME_REVISION" ]] || { echo "ERROR runtime revision missing from BuildInfo"; exit 1; }
 PACKAGES_DIR="builds/packages"
 PAGES_DIR="builds/pages"
-WEB_CACHE_KEY="$(printf '%s' "$VERSION" | tr -c 'A-Za-z0-9._-' '-')"
+WEB_CACHE_KEY="$(printf '%s-%s' "$VERSION" "$RUNTIME_REVISION" | tr -c 'A-Za-z0-9._-' '-')"
 
 if [[ "${SKIP_VALIDATION:-0}" != "1" ]]; then
   QA_EXPORTS=1 bash tools/release_validate.sh
@@ -95,12 +95,23 @@ import sys
 import zipfile
 
 version = sys.argv[1]
-source = Path("builds/web")
-target = Path("builds/packages") / f"cobie-nukem-{version}-itch.zip"
-with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-    for path in sorted(source.rglob("*")):
-        if path.is_file() and not path.name.endswith(".import") and " 2" not in path.stem:
-            archive.write(path, path.relative_to(source).as_posix())
+for origin, kind in [("web", "itch"), ("pages", "site")]:
+    source = Path("builds") / origin
+    target = Path("builds/packages") / f"cobie-nukem-{version}-{kind}.zip"
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for path in sorted(source.rglob("*")):
+            if path.is_file() and not path.name.endswith(".import") and " 2" not in path.stem and path.name != ".DS_Store":
+                archive.write(path, path.relative_to(source).as_posix())
+    with zipfile.ZipFile(target) as archive:
+        if archive.testzip() or "index.html" not in archive.namelist():
+            raise SystemExit(f"Unreadable package {target}")
+        if kind == "site":
+            names = set(archive.namelist())
+            if not {"kickoff.js", "styles.css", "play/index.html", "assets/wordmark.svg"} <= names:
+                raise SystemExit("Missing site files")
+            packs = [n for n in names if n.startswith("play/index-") and n.endswith(".pck")]
+            if len(packs) != 1 or archive.read(packs[0]) != Path("builds/web/index.pck").read_bytes():
+                raise SystemExit("The site must serve the validated Web pack")
 PY
 
 cp builds/macos/CobieNukem.zip "$PACKAGES_DIR/cobie-nukem-$VERSION-macos-unsigned.zip"
@@ -136,6 +147,7 @@ Runtime gameplay/export revision: $RUNTIME_REVISION
 Generated UTC: $(date -u +%FT%TZ)
 Web entry: builds/web/index.html
 Pages entry: builds/pages/index.html
+Site archive: cobie-nukem-$VERSION-site.zip
 itch.io archive: cobie-nukem-$VERSION-itch.zip
 macOS archive: cobie-nukem-$VERSION-macos-unsigned.zip
 EOF

@@ -259,7 +259,7 @@ dialog h2 { font-size: 2.4rem }
 dialog h3 { font-size: 1.4rem; color: var(--aqua) }
 dialog p { margin-top: .75rem }
 .instructions dl { margin: 1rem 0 1.5rem }
-.instructions dl div { border-bottom: 1px solid #405576; padding: .7rem 0 }
+.instructions dl div { border-bottom: 1px solid #405576; padding: .52rem 0; gap: .65rem; flex-wrap: wrap }
 .instructions dd { font-weight: 750; color: var(--yellow) }
 #confirm { width: min(26rem, 88vw) }
 #confirm form { margin-top: 1.5rem }
@@ -327,7 +327,7 @@ dialog p { margin-top: .75rem }
   .version, .platform { font-size: .65rem }
   .manual { width: min(38rem, 82vw) }
   .cover { display: none }
-  .instructions dl { display: grid; gap: 0 1.5rem; grid-template-columns: 1fr 1fr }
+  .instructions dl { display: grid; gap: 0 1.5rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)) }
   .instructions { padding: 1rem 1.5rem }
   .instructions h2 { font-size: 1.8rem }
   .instructions h3 { font-size: 1.25rem }

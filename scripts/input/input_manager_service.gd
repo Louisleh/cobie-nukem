@@ -62,6 +62,8 @@ func _input(event: InputEvent) -> void:
 	if event.is_pressed() or event is InputEventJoypadMotion:
 		last_input_timestamp_ms = Time.get_ticks_msec()
 		last_input_description = event.as_text()
+	if event is InputEventJoypadMotion and is_inside_tree() and get_tree().paused:
+		PlayerInputAdapter.observe_paused_motion(self, event)
 
 	if _capture_action.is_empty():
 		return

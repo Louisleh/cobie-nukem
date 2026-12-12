@@ -39,11 +39,9 @@ static func configure(weather: GeometryInstance3D, weather_id: StringName) -> vo
 	var maximum_speed := 20.0 if raining else 4.5
 	var flake := QuadMesh.new()
 	flake.size = Vector2(0.018, 0.48) if raining else Vector2(0.075, 0.075)
-	var material := StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	material.albedo_color = Color(0.58, 0.76, 0.86, 0.5) if raining else Color(0.92, 0.97, 1.0, 0.78)
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://assets/materials/salmon_creek/weather.gdshader")
+	material.set_shader_parameter("snow", snowing)
 	flake.material = material
 	if weather is CPUParticles3D:
 		var cpu := weather as CPUParticles3D

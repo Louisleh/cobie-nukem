@@ -4,10 +4,14 @@ extends RefCounted
 
 
 
-static func apply_caption(caption: Label, viewport_size: Vector2) -> void:
+static func apply_caption(hud: CanvasLayer, viewport_size: Vector2) -> void:
+	var caption := hud.get_node(^"%CaptionLabel") as Label
+	var prompt := hud.get_node(^"%InteractionLabel") as Label
+	var controls := hud.get_node_or_null(^"Root/MobileControls") as MobileControls
+	var mixed := controls != null and controls.is_visible_in_tree()
 	var viewport_width := maxf(320.0, viewport_size.x)
 	var viewport_height := maxf(360.0, viewport_size.y)
-	var target_width := clampf(viewport_width * 0.86, 240.0, 900.0)
+	var target_width := minf(viewport_width - 224.0, 900.0)
 	if viewport_width <= viewport_height * 1.5:
 		target_width = viewport_width * 0.5
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -18,8 +22,14 @@ static func apply_caption(caption: Label, viewport_size: Vector2) -> void:
 	caption.anchor_bottom = 1.0
 	caption.offset_left = left_margin
 	caption.offset_right = left_margin + target_width
-	caption.offset_top = -maxf(98.0, roundf(viewport_height * 0.072))
-	caption.offset_bottom = caption.offset_top + 36.0
+	# Leave both lines above the collar. Mixed input already has a floating
+	# readout below the reticle, so use the space just above it for captions.
+	# Dedicated touch layouts use apply_touch and keep their separate lanes.
+	var line := caption.get_theme_font("font").get_height(caption.get_theme_font_size("font_size"))
+	caption.offset_bottom = -viewport_height * 0.5 - 13.0 if mixed else -80.0
+	caption.offset_top = caption.offset_bottom - maxf(34.0, 2.0 * line + 4.0)
+	prompt.offset_bottom = -94.0 if mixed else caption.offset_top - 8.0
+	prompt.offset_top = prompt.offset_bottom - 23.0
 
 
 static func apply_touch(hud: CanvasLayer, viewport_size: Vector2, boss_visible: bool) -> void:
@@ -81,7 +91,7 @@ static func bottom_bar_layout_for(viewport_size: Vector2) -> Dictionary[StringNa
 	var w := maxf(320.0, viewport_size.x)
 	var start := w - 175.0
 	return {
-		&"access": Rect2(98, -10, 103, 16),
+		&"access": Rect2(106, -10, 103, 16),
 		&"weapon": Rect2(start + 21, 5, 116, 16),
 		&"ammo": Rect2(start + 79, 21, 80, 32),
 		&"reload": Rect2(start + 13, 36, 66, 16),
@@ -94,6 +104,20 @@ static func apply_bottom_bar(hud: CanvasLayer, viewport_size: Vector2) -> void:
 	_apply_control_rect(hud.get_node(^"%WeaponLabel") as Label, layout[&"weapon"])
 	_apply_control_rect(hud.get_node(^"%AmmoLabel") as Label, layout[&"ammo"])
 	_apply_control_rect(hud.get_node(^"%ReloadHint") as Label, layout[&"reload"])
+
+
+static func apply_desktop_banners(hud: CanvasLayer, viewport_size: Vector2) -> void:
+	var objective := hud.get_node(^"%ObjectiveLabel") as Label
+	var notice := hud.get_node(^"%NotificationLabel") as Label
+	var boss := hud.get_node(^"%BossPanel") as Panel
+	objective.offset_right = minf(519.0, viewport_size.x - 30.0)
+	# At 4:3 the boss occupies the upper left. Give the ribbon the opposite
+	# half of that row so the full 150% lettering clears both neighbours.
+	var paired := boss.visible and viewport_size.x <= 1.5 * viewport_size.y
+	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice.offset_left = boss.get_rect().end.x + 18.0 if paired else 15.0
+	notice.offset_top = boss.position.y if paired else 34.0
+	notice.offset_bottom = boss.get_rect().end.y if paired else 62.0
 
 
 static func apply_boss(boss_panel: Panel, viewport_size: Vector2, touch_layout: bool) -> void:

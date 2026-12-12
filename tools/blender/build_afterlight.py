@@ -539,6 +539,101 @@ def night_market():
     # Catenary street names are drawn separately by Godot with the game's own lettering.
 
 
+def midway():
+    """Fourteen individual counter fronts, merged by finish at the pier."""
+    for side in (-1,1):
+        n=-X*side
+        u=Z*side
+        for bay in range(7):
+            z=21.-bay*4.65
+            t=Part("Midway","Cabinet %s %02d"%("Pacific" if side<0 else "Channel",bay))
+            c=Vector((6.51*side,.983,z))
+            tint=["lake","cherry","teal","brick","teal","wine","navy"][(bay+side)%7]
+            fruit=["scarlet","jade","sun","cherry","orange","mint","buff"]
+            # Timber bar, brass edge, red footrest and recessed lamp boxes.
+            t.box(c,(.34,.091,4.35),"cedar")
+            t.box(c+n*.164,(.037,.09,4.38),"brass")
+            t.box(c+n*.185+Y*.022,(.018,.018,4.36),"paper")
+            t.box(c-Y*.739,(.068,.07,4.08),"walnut")
+            t.box(c-Y*.722+n*.034,(.022,.027,4.08),"gold")
+            t.box(c-Y*.481-n*.103,(.104,.38,1.44),"navy")
+            for k in [-1,1]:
+                t.box(c-Y*.481-n*.038+u*k*.466,(.039,.035,.4),"buff")
+                t.box(c+u*1.665*k+Y*1.26,(.17,.58,.065),"brass")
+                t.box(c+u*1.665*k+Y*1.324+n*.06,(.088,.31,.132),"lamp")
+                t.beam(c+u*1.82*k+Y*1.636,c+u*1.25*k+Y*1.001,.084,.066,"oak")
+            medallion(t,c-n*.037-Y*.481,.213,u,Y)
+            # Inset fan canopy over a row of cloth scallops. Each gore has a
+            # sunlit cream underside and a slightly darker radius at the edge.
+            for j in range(11):
+                a=c+Y*1.78+n*.585+u*((j-5)*.406)
+                b=a+Y*.477-n*1.011
+                stripe=tint if j%2 else "paper"
+                t.panel([a-u*.203,a+u*.203,b+u*.203,b-u*.203],stripe,Y)
+                t.panel([a-u*.203,a+u*.203,b+u*.203,b-u*.203],"wool",-Y)
+                edge=[a+u*.202*cos(k*pi/6)-Y*(.084+.136*sin(k*pi/6)) for k in range(7)]
+                t.panel([a+u*.202]+edge+[a-u*.202],stripe,n)
+                t.panel([a+u*.202]+edge+[a-u*.202],"wool",-n)
+                if not j%2:
+                    t.disc(a+n*.008-Y*.121,.042,"gold",6,u,Y)
+            # The shutter behind each display remains visible between goods.
+            t.box(c+Y*.812-n*.15,(.09,1.446,3.29),"deep")
+            for k in range(4):
+                t.box(c+Y*(.235+.224*k)-n*.09,(.016,.022,3.13),"slate")
+            kind=(bay+(2 if side>0 else 0))%4
+            if kind==0:
+                # Lacquered rental boards with contrasting stringers and crests.
+                for j in range(4):
+                    a=c+u*(j-1.5)*.716+Y*.817
+                    lean=(Y-u*.153).normalized()
+                    across=lean.cross(n)
+                    outline=[a+across*.229*cos(k*tau/16)+lean*.78*sin(k*tau/16) for k in range(16)]
+                    t.extrusion(outline,n*.071,fruit[(j+bay)%7])
+                    t.panel([a+n*.074+lean*d+across*w for d,w in [(-.743,-.026),(.743,-.026),(.743,.026),(-.743,.026)]],"paper",n)
+                    t.disc(a+n*.075+lean*.338,.157,"navy",10,u,Y)
+                    t.disc(a+n*.079+lean*.338,.088,"lamp",10,u,Y)
+            elif kind==1:
+                # Soda pumps, striped tumblers, tall paper straws.
+                for j in range(3):
+                    a=c+u*(j-1)*.965
+                    t.box(a+Y*.59,(.23,1.067,.681),"chrome")
+                    t.box(a+Y*.54+n*.121,(.12,.763,.592),"navy")
+                    t.box(a+Y*1.204,(.27,.45,.774),fruit[(j+bay+1)%7])
+                    t.disc(a+Y*1.204+n*.141,.181,"paper",10,u,Y)
+                    t.disc(a+Y*1.204+n*.144,.121,"lamp",10,u,Y)
+                    t.box(a+Y*.856+n*.243,(.19,.12,.136),"brass")
+                    cup=a+n*.207+Y*.065
+                    for y0,y1,r,color in [(0,.235,.097,"paper"),(.044,.136,.101,tint),(.235,.271,.119,"gold")]:
+                        t.tube(cup+Y*y0,cup+Y*y1,r,color,8)
+                    t.tube(cup+Y*.268,cup+Y*.449+u*.064,.019,"cherry",6)
+            elif kind==2:
+                # Ribbon candy in three rows of round glass jars.
+                for row in range(3):
+                    a=c+Y*(.094+.451*row)
+                    t.box(a,(.292,.068,3.124),"oak")
+                    t.box(a+n*.156,(.028,.048,3.089),"gold")
+                    for j in range(6):
+                        b=a+Y*.207+u*((j-2.5)*.49)
+                        t.disc(b+n*.127,.181,fruit[(j+row*2+side)%7],9,u,Y)
+                        t.disc(b+n*.13+u*.049+Y*.072,.048,"paper",7,u,Y)
+                        t.box(b+Y*.161,(.236,.052,.212),"teal")
+                        t.box(b+Y*.195,(.229,.023,.192),"gold")
+            else:
+                # Illuminated prize wheels. The arrow hangs from the lintel.
+                for j in [-1,1]:
+                    a=c+Y*.732+u*(j*.761)
+                    t.disc(a,.666,"wool",24,u,Y)
+                    for sector in range(12):
+                        t.band(a+n*.018,.21,.61,fruit[(sector+j+bay)%7],2,
+                            start=sector*tau/12+.013,sweep=tau/12-.026,u=u,v=Y)
+                        ang=(sector+.5)*tau/12
+                        t.disc(a+n*.023+(u*cos(ang)+Y*sin(ang))*.52,.042,"lamp",6,u,Y)
+                    medallion(t,a+n*.038,.211,u,Y)
+                    pin=a+n*.087+Y*.677
+                    t.panel([pin-u*.095,pin+u*.095,pin-Y*.237],"navy",n)
+                    t.disc(pin+n*.012,.05,"paper",8,u,Y)
+
+
 def resort():
     for j,z in enumerate([12,4,-5,-15]):
         t=Part("Coast","Boardwalk pennants %d"%j)
@@ -559,8 +654,6 @@ def resort():
             for k in range(7):
                 zz=z+(k-3)*.579
                 t.box((s*6.708,.49,zz),(.052,.53,.51),"jade" if j%2 else "oak")
-                t.box((s*6.37,3.02,zz),(.33,.22,.278),"paper" if k%2 else color)
-                t.box((s*6.70,1.13,zz),(.228,.34,.397),["gold","teal","scarlet","jade","paper"][k%5])
             for k in [-1,1]:
                 t.box((s*6.71,1.74,z+k*1.9),(.209,1.761,.17),"oak")
         for i,z in enumerate([-19,-28,-42,-57,-86,-99,-109]):
@@ -986,7 +1079,7 @@ def railing():
     for h in [-.663,.423,1.94]:
         p.box((0,h,0),(.054,.051,32),"chrome")
 
-KITS = [pressure,contact,notice,park,hearing,forepaw,highland,orbit,port,coast,powdercat,lunar,tug,seabird,pelican,orb,docket,cowl,parcel,cycle,oceanfront,bulkhead,railing]
+KITS = [midway,pressure,contact,notice,park,hearing,forepaw,highland,orbit,port,coast,powdercat,lunar,tug,seabird,pelican,orb,docket,cowl,parcel,cycle,oceanfront,bulkhead,railing]
 
 args=sys.argv[sys.argv.index("--")+1:]
 out=Path(args[0]).resolve()

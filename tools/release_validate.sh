@@ -174,7 +174,7 @@ run_godot_test res://tests/integration/pickup_overlap_lifecycle_test.gd
 run_godot_test res://tests/integration/checkpoint_physics_test.gd
 # These fixtures deliberately simulate write failure or cold Continue. Give
 # each invocation its own empty disk directory as well as the runner's HOME.
-for fixture in raincheck afterlight blue_hour_route bluehour_venue bluehour_inventory bluehour_alpine bluehour_landmarks bluehour_horizons salmon_checkpoint_save_failure salmon_checkpoint_clock salmon_route_safety salmon_tunnel_fork salmon_walker_retry salmon_lab_hatch salmon_ball_return; do
+for fixture in raincheck afterlight blue_hour_route bluehour_venue bluehour_inventory gamepad_dispatch bluehour_alpine bluehour_landmarks bluehour_horizons salmon_checkpoint_save_failure salmon_checkpoint_clock salmon_route_safety salmon_tunnel_fork salmon_walker_retry salmon_lab_hatch salmon_ball_return; do
   run_with_test_slot "res://tests/integration/${fixture}_test.gd"
 done
 run_godot_test res://tests/integration/salmon_navigation_asset_test.gd

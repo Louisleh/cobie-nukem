@@ -4,7 +4,7 @@ const Trim := preload("res://scripts/level/afterlight.gd")
 const Episode := preload("res://resources/campaign/episode_one.tres")
 const PARTS := [
 	"pressure", "contact", "notice", "park", "hearing", "forepaw", "highland", "orbit",
-	"port", "coast", "powdercat", "lunar", "tug", "seabird", "pelican", "orb", "docket",
+	"port", "coast", "midway", "powdercat", "lunar", "tug", "seabird", "pelican", "orb", "docket",
 	"cowl", "parcel", "cycle", "oceanfront", "bulkhead", "railing"
 ]
 var failures: Array[String] = []
@@ -105,7 +105,7 @@ func _run() -> void:
 		level.free()
 	await process_frame
 	if failures.is_empty():
-		print("AFTERLIGHT: PASS (23 kits, grove clearance, floors, light batch, 6 silhouettes, motion, Moon and Ventura)")
+		print("AFTERLIGHT: PASS (%d kits, grove clearance, floors, light batch, 6 silhouettes, motion, Moon and Ventura)" % PARTS.size())
 	else:
 		for failure in failures:
 			push_error(failure)

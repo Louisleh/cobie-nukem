@@ -1,5 +1,15 @@
 # Known Issues
 
+## Blue Hour • 0.12.0-alpha.1
+
+Salmon Creek remains the reference mission. The other four maps are beta. Controller dispatch and mirrored touch tests use simulated input. A physical flight stick and gamepad, iPad, Safari, comfort, independent playthroughs, difficulty balance and long-session behaviour still need direct review.
+
+Web play can stall on first entry or on the first appearance of a material. Local tests cannot predict network time. The lighting uses local reflection captures, and decorative models can simplify or disappear at a distance. The Mac preview uses a separate profile and local signing. It has no Developer ID signature or notarization.
+
+The default gamepad bindings changed. Existing profiles keep their bindings, including any old conflict, until the player loads the built-in Gamepad profile or resets it. Automatic checkpoint cleanup leaves newer save schemas intact. A profile created by a later build can block saving progress in an older one.
+
+The entries below refer to earlier builds unless explicitly marked otherwise.
+
 ## RC3 local feedback preparation — October 3
 
 Browser first-entry and first-fire stalls remain unresolved; the input repair is not a performance fix.

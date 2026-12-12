@@ -98,12 +98,22 @@ void fragment() {
 		float edge = smoothstep(5.,10.9,x+wash*1.16);
 		float ripple = sin(q.x*14.2+wash*2.88+s.b*.38);
 		float dune = smoothstep(-.76,.92,ripple);
-		normal += vec2(.081*ripple,.026*dune);
+		// Darker, combed sand where the breakers passed. Let the wet edge
+		// wander rather than drawing a straight boundary along the beach.
+		float detail = 1.-smoothstep(.032,.21,length(fwidth(q)));
+		float ridge = pow(max(0.,ripple),2.)*detail;
+		float rake = smoothstep(.0,.47,abs(fract(q.y*.187+.501*s.b)-.5));
+		normal += vec2(.081*ripple,.026*dune)*detail;
 		rock = mix(vec3(.518,.315,.189),vec3(.882,.643,.413),.14+.76*shade+.14*dune);
-		rock *= (1.-.47*edge);
-		fill = vec3(.146,.079,.063)*(1.-.48*edge);
-		fill += vec3(.32,.128,.09)*edge*dune;
-		rough = .86-.55*edge;
+		rock *= (.91+.074*ridge+.05*rake)*(1.-.54*edge);
+		float runup = (1.-smoothstep(.03,.52,abs(x+wash*.96-8.26)))*edge;
+		float seafoam = runup*smoothstep(.32,.79,s.a+.278*g.b);
+		vec3 ray = normalize(world-CAMERA_POSITION_WORLD);
+		float sunset = pow(max(0.,dot(ray,normalize(vec3(-.34,-.11,-.94)))),13.);
+		fill = vec3(.114,.068,.059)*(1.-.68*edge);
+		fill += edge*(vec3(.071,.134,.182)+vec3(.57,.232,.098)*(dune*.38+sunset*.43));
+		fill += seafoam*vec3(.677,.65,.58);
+		rough = .81-.586*edge;
 	} else {
 		// Terrazzo promenade. Cast-in brass strips and a faded fan motif.
 		vec2 tile = q/1.48;
@@ -117,10 +127,26 @@ void fragment() {
 		rock = mix(vec3(.46,.315,.222),vec3(.79,.638,.48),.26+.49*shade);
 		rock = mix(rock,vec3(.086,.34,.34),inset*.88);
 		rock = mix(rock,vec3(1.,.644,.204),clamp(fan+stripe(band-.309,.032),0.,1.));
-		rock *= 1.-edge*.55;
-		normal *= .68;
-		fill = rock*vec3(.26,.16,.21);
-		rough = .66;
+		// Late sun falls across the polished centre. The recessed counter
+		// fronts cast long soft strips of shade toward the line of play.
+		float stall = course(q.y-23.13+(.91*x-5.94),4.65);
+		float cast = 1.-smoothstep(.08,.57,stall);
+		float roll = smoothstep(1.82,6.29,x);
+		float shade_edge = smoothstep(5.41,6.79,x);
+		float canopy = clamp(roll*(.17+.42*cast)+.72*shade_edge,0.,1.);
+		float body = fract(dot(floor(tile),vec2(.7296,.6469)));
+		rock *= (.86+body*.19+shade*.13)*(1.-edge*.56);
+		rock *= mix(vec3(1.),vec3(.24,.37,.52),canopy);
+		float grits = smoothstep(.51,.88,s.b)*.25;
+		normal *= .41+.99*grits;
+		vec3 sight = normalize(world-CAMERA_POSITION_WORLD);
+		float shine = pow(clamp(1.-abs(sight.y),0.,1.),3.);
+		float path = abs(sight.x+.33+.014*normal.x)+abs(sight.z+1.)*.36;
+		float hot = (1.-smoothstep(.03,.69,path)) * shine;
+		fill = rock*vec3(.21,.13,.18) + vec3(.84,.292,.088)*hot*(.37+grits)*(1.-edge);
+		fill += vec3(.145,.061,.191)*shine*(1.-canopy*.75);
+		metal = mix(.042,.27,inset);
+		rough = .41+.29*grits+.27*edge;
 	}
 	vec3 dir = normalize(vec3(normal.x*gain,1.,normal.y*gain));
 	NORMAL = normalize(mat3(VIEW_MATRIX)*dir);

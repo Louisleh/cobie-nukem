@@ -54,9 +54,13 @@ func _test_weather() -> void:
 		presentation._apply_zone_render_profile(profile)
 		_expect(weather.amount == 21 and weather.emitting and is_equal_approx(weather.lifetime, 1.25), "Zone budget and rain lifetime are preserved")
 		var rain_mesh := weather.mesh as QuadMesh
+		var rain_shader := rain_mesh.material as ShaderMaterial
+		_expect(rain_shader != null and rain_shader.shader != null and not rain_shader.get_shader_parameter("snow"), "Rain uses the tapered view-space material")
 		_expect(rain_mesh.size.is_equal_approx(Vector2(0.018, 0.48)) and weather.emission_box_extents == Vector3(14, 1, 14), "Rain keeps billboard and authored volume")
 		_expect(weather.direction.is_equal_approx(Vector3(0.12, -1, 0.05)) and weather.spread == 4 and weather.initial_velocity_min == 15 and weather.initial_velocity_max == 20, "Rain keeps spread, direction and speed")
 		presentation._configure_player_weather(&"snow")
+		var snow_shader := (weather.mesh as QuadMesh).material as ShaderMaterial
+		_expect(snow_shader != null and snow_shader.get_shader_parameter("snow"), "Snow uses soft circular flakes")
 		_expect((weather.mesh as QuadMesh).size.is_equal_approx(Vector2(0.075, 0.075)) and weather.spread == 20 and weather.initial_velocity_min == 2.5 and weather.initial_velocity_max == 4.5, "Snow keeps particle size and motion")
 		presentation._configure_player_weather(&"none")
 		_expect(not weather.emitting, "An indoor zone stops CPU weather emission")

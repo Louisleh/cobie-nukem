@@ -49,6 +49,9 @@ static func harbour(parent: Node3D, warm: bool) -> void:
 	sea.material_override = water
 	parent.add_child(sea)
 	var district := Trim.fit(parent, Coast if warm else Port, 275.0)
+	if warm:
+		var midway := Trim.fit(district, preload("res://assets/models/environment/afterlight_midway.glb"), 64.)
+		midway.name = "BoardwalkArcade"
 	preload("res://scripts/level/blue_hour_shopfronts.gd").install(parent,district,warm)
 	Landmarks.install(parent, Landmarks.PIER if warm else Landmarks.VANCOUVER)
 

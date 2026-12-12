@@ -1,5 +1,7 @@
 # Cobie Nukem visual art bible
 
+The [Blue Hour brief](art-briefs/sc1-blue-hour.md) describes the current chase, later locations, art sources and rendering checks.
+
 ## Direction
 
 Cobie uses **high-resolution retro 2.5D**: authored low-poly 3D spaces with illustrated or pre-rendered directional characters, modern readability, selective atmospheric effects, and no deliberate low-resolution pixelation as a default. The tone is rainy municipal absurdity seen through an action-comedy lens: dangerous shapes read instantly, quiet surfaces support the action, and jokes reward a second look.

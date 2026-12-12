@@ -285,8 +285,9 @@ func _draw() -> void:
 	var x := _edge - 22*_rise
 	var edge := PackedVector2Array([Vector2(0,0),Vector2(x+50,0),Vector2(x-22,360),Vector2(0,360)])
 	draw_polygon(edge,PackedColorArray([INK,Color("0a1b37"),Color("08152d"),INK]))
+	# Run the opaque border beneath the accent to seal the cut at every scale.
+	draw_line(edge[1]+Vector2(4,0),edge[2]+Vector2(4,0),INK,9.0,true)
 	draw_line(edge[1],edge[2],accent,2.4,true)
-	draw_line(edge[1]+Vector2(6,0),edge[2]+Vector2(6,0),INK,6.0,true)
 	for i in 4:
 		var p := Vector2(x+26-i*6,0)
 		draw_line(p,p+Vector2(-5,25),GOLD,3.5,true)

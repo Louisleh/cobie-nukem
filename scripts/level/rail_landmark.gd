@@ -24,6 +24,11 @@ static func fit(parent: Node3D, packed: PackedScene, label: String, at: Vector3,
 			var finish := mat.duplicate() as StandardMaterial3D
 			finish.vertex_color_use_as_albedo = true
 			finish.vertex_color_is_srgb = false
+			if kind == Motion.FERRY:
+				finish.emission_enabled = true
+				finish.emission = Color.WHITE
+				finish.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+				finish.emission_energy_multiplier = .32
 			mesh.material_override = finish
 	parent.add_child(rig)
 	return rig

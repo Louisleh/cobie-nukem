@@ -221,14 +221,18 @@ static func default_bindings_for(profile_preset: String) -> Dictionary:
 			}
 		"generic_gamepad":
 			return {
-				"strafe_left": [_axis(0, -1)], "strafe_right": [_axis(0, 1)],
-				"move_forward": [_axis(1, -1)], "move_backward": [_axis(1, 1)],
-				"look_left": [_axis(2, -1)], "look_right": [_axis(2, 1)],
-				"look_up": [_axis(3, -1)], "look_down": [_axis(3, 1)],
-				"jump": [_button(0)], "use": [_button(2)], "fire_primary": [_button(7)],
-				"fire_secondary": [_button(6)], "weapon_previous": [_button(9)],
-				"weapon_next": [_button(10)], "run": [_button(8)],
-				"menu_accept": [_button(0)], "menu_back": [_button(1)], "pause": [_button(6)],
+				"strafe_left": [_axis(JOY_AXIS_LEFT_X, -1)], "strafe_right": [_axis(JOY_AXIS_LEFT_X, 1)],
+				"move_forward": [_axis(JOY_AXIS_LEFT_Y, -1)], "move_backward": [_axis(JOY_AXIS_LEFT_Y, 1)],
+				"look_left": [_axis(JOY_AXIS_RIGHT_X, -1)], "look_right": [_axis(JOY_AXIS_RIGHT_X, 1)],
+				"look_up": [_axis(JOY_AXIS_RIGHT_Y, -1)], "look_down": [_axis(JOY_AXIS_RIGHT_Y, 1)],
+				"fire_primary": [_axis(JOY_AXIS_TRIGGER_RIGHT, 1)],
+				"fire_secondary": [_axis(JOY_AXIS_TRIGGER_LEFT, 1)],
+				"jump": [_button(JOY_BUTTON_A)], "use": [_button(JOY_BUTTON_X)],
+				"reload": [_button(JOY_BUTTON_Y)], "run": [_button(JOY_BUTTON_RIGHT_STICK)],
+				"weapon_previous": [_button(JOY_BUTTON_LEFT_SHOULDER)],
+				"weapon_next": [_button(JOY_BUTTON_RIGHT_SHOULDER)],
+				"menu_accept": [_button(JOY_BUTTON_A)], "menu_back": [_button(JOY_BUTTON_B)],
+				"pause": [_button(JOY_BUTTON_START)],
 			}
 	return {}
 

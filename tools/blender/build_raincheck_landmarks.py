@@ -18,30 +18,74 @@ PALETTE.update(snow="e1ebed", navy="193245", cherry="bc3b31", surf="49bdb6",
 
 
 def ferry():
-    p = Part("Harbour", "Double ended car deck")
-    p.extrusion([(-5,0,0),(-4,-.66,0),(4,-.66,0),(5,0,0),(5,.46,0),(-5,.46,0)],Z*3.8,"navy")
-    for y, h, c in [(.48,.14,"brick"),(.69,.32,"porcelain"),(1.65,.12,"jade"),
-                    (1.87,.32,"porcelain"),(2.82,.19,"porcelain"),(2.97,.11,"teal")]:
-        p.box((0,y,1.9),(10 if y<1 else 8.7,h,3.86),c)
+    p=Part("Harbour","Burrard packet • sheer and strakes")
+    # A double-ender. Both bows are chamfered so the water has a clear run
+    # along either side. The water plane lies .175 m below the pivot.
+    profile=[(-5,-1.16),(-4.27,-1.93),(4.27,-1.93),(5,-1.16),
+             (5,1.16),(4.27,1.93),(-4.27,1.93),(-5,1.16)]
+    def deck(y,h,width,paint):
+        p.extrusion([(x*width,y,1.9+z*width) for x,z in profile],Y*h,paint)
+    deck(-.65,1.11,1.,"navy")
+    deck(.155,.067,1.009,"surf")
+    deck(.365,.117,1.013,"cherry")
+    deck(.48,.27,1.006,"porcelain")
+    deck(.753,.079,1.017,"safety")
+    deck(1.74,.228,.903,"porcelain")
+    deck(1.94,.065,.926,"surf")
+    deck(2.77,.136,.911,"porcelain")
+    deck(2.91,.069,.922,"teal")
+    p.box((0,1.264,1.9),(7.469,.933,2.95),"iron")
+    p.box((0,2.394,1.9),(8.01,.846,3.16),"navy")
     for s in [-1,1]:
-        b = Part("Harbour", "Pilot house %d" % s)
-        b.box((s*2.91,3.42,1.9),(1.76,.95,2.72),"porcelain")
-        b.box((s*2.91,3.53,1.9),(1.82,.45,2.77),"glass")
-        b.box((s*2.91,3.94,1.9),(2.02,.12,2.97),"safety")
-        b.tube((s*2.91,4,1.9),(s*2.91,5.2,1.9),.046,"iron")
-        b.box((s*2.91,5.13,1.9),(.63,.095,.21),"ice")
-        for i in range(13):
-            x=(i-6)*.64
-            b.box((x,1.25,1.9+s*1.73),(.095,.81,.15),"porcelain")
-            b.box((x,2.37,1.9+s*1.71),(.56,.42,.23),"lamp" if i%4 else "glass")
+        side=Part("Harbour","Promenade and companionway %d"%s)
+        for j in range(11):
+            x=(j-5)*.739
+            z=1.9+s*1.74
+            side.box((x,1.28,z),(.093,.984,.1),"porcelain")
+            if j%2==0:
+                side.beam((x,1.38,z),(x+.25*(1 if j<5 else -1),1.76,z),.07,.066,"jade")
+            side.box((x,2.373,1.9+s*1.615),(.62,.516,.104),"glass" if j%5==3 else "lamp")
+            side.box((x+.117,2.373,1.9+s*1.681),(.024,.526,.04),"jade")
+            side.box((x,3.19,1.9+s*1.68),(.037,.47,.037),"chalk")
+            if j%3==1:
+                side.box((x,.55,1.9+s*1.963),(.26,.128,.04),"ink")
+                side.box((x,.577,1.9+s*1.99),(.168,.044,.015),"lamp")
+        for y in [3.157,3.403]:
+            side.box((0,y,1.9+s*1.682),(7.51,.032,.031),"porcelain")
+        side.box((0,1.719,1.9+s*1.773),(7.94,.063,.071),"lamp")
         for x in [-2.9,2.9]:
-            b.band((x,1.98,1.9+s*1.98),.15,.245,"cherry",20,u=X*s,v=Y)
-        b.box((0,.0,1.9+s*2.24),(8,.04,.3),"glint")
-    p.box((0,1.75,1.9),(7.6,1.9,3.33),"navy")
-    for x in [-.58,.58]:
-        p.tube((x,3,1.9),(x,4.31,1.9),.4,"teal")
-        p.tube((x,4.05,1.9),(x,4.2,1.9),.409,"safety")
-    paw(p,(0,2.3,3.98),.41,"chalk")
+            for k in range(8):
+                side.band((x,1.953,1.9+s*1.99),.157,.239,"cherry" if k%2==0 else "chalk",2,
+                           start=k*tau/8,sweep=tau/8,u=X*s,v=Y)
+            side.tube((x,.026,1.9+s*1.963),(x,.736,1.9+s*1.963),.128,"rubber",7)
+        b=Part("Harbour","Wheelhouse %d"%s)
+        c=Vector((2.91*s,0,1.9))
+        for h,d,w,span,col in [(3.234,.514,1.8,2.62,"porcelain"),(3.415,.084,1.88,2.68,"teal"),
+                 (3.74,.553,1.84,2.65,"glass"),(4.018,.064,2.061,2.941,"lamp"),
+                 (4.104,.128,2.19,3.03,"safety"),(4.18,.044,2.075,2.904,"teal")]:
+            b.box(c+Y*h,(w,d,span),col)
+        for j in [-1,1]:
+            b.box(c+Y*3.74+X*j*.902,(.034,.533,2.589),"ice" if s*j==-1 else "lamp")
+            for k in range(4):
+                b.box(c+Y*3.74+X*j*.918+Z*(k-1.5)*.851,(.088,.566,.084),"navy")
+                b.box(c+Y*3.74+Z*j*1.336+X*(k-1.5)*.594,(.081,.56,.051),"navy")
+            b.box((4.028*s,2.356,1.9+j*.664),(.063,.409,.931),"lamp")
+        b.tube(c+Y*4.202,c+Y*5.918,.045,"chalk",7)
+        b.beam(c+Y*4.2-X*.62*s,c+Y*5.032,.039,.049,"foil")
+        b.box(c+Y*5.126,(.143,.068,1.37),"chalk")
+        b.box(c+Y*5.481,(.683,.092,.209),"ice")
+        b.box(c+Y*5.93,(.148,.143,.147),"lamp")
+        for j in [-1,1]:
+            b.box(c+Y*5.226+Z*.623*j,(.103,.136,.139),"cherry" if j<0 else "ice")
+        # Open safety chains across the car ramp.
+        for j in [-1,0,1]:
+            b.box((s*4.929,1.074,1.9+j*1.051),(.082,.544,.091),"teal")
+            b.box((s*4.929,1.349,1.9+j*1.051),(.086,.09,.097),"lamp")
+        for h in [1.067,1.247]:
+            b.box((s*4.927,h,1.9),(.041,.036,2.157),"safety")
+        for h0,h1,r,tone in [(2.994,4.12,.426,"teal"),(4.12,4.312,.434,"safety"),(4.312,4.521,.45,"ink")]:
+            b.tube((s*.567,h0,1.9),(s*.567,h1,1.9),r,tone,10)
+        paw(b,(0,2.347,1.9+s*1.718),.279,"cherry",X*s,Y)
 
 
 def chair():

@@ -46,6 +46,22 @@ func _run() -> void:
 	_expect(ui.binding_label(&"jump")=="ENTER","Enter captured")
 	ui.device_selected(0)
 	_expect(ui.manager.active_device_id==-1,"Keyboard and mouse have no joystick index")
+	ui.profile_picker.select(3)
+	ui.profile_selected(3)
+	_expect(ui.binding_label(&"reload")=="Y" and ui.binding_label(&"pause")=="START","Show named gamepad buttons")
+	_expect(ui.binding_label(&"fire_primary")=="RT" and ui.binding_label(&"fire_secondary")=="LT","Show distinct triggers")
+	_expect(ui.binding_label(&"look_up")=="RS UP","Right stick direction")
+	var hud := preload("res://scenes/ui/hud.tscn").instantiate() as GameHUD
+	root.add_child(hud)
+	hud._touch_layout = false
+	hud._on_interaction_available("Claim")
+	hud._reload_available = true
+	hud._update_reload_hint()
+	_expect(hud.interaction_label.text == "[X] CLAIM" and hud.reload_hint.text == "[Y] RELOAD","Gamepad prompts follow the selected profile")
+	ui.manager.active_profile.set_binding(&"use", {"type":"key", "index":KEY_F})
+	hud._on_interaction_available("Claim")
+	_expect(hud.interaction_label.text == "[F] CLAIM","Rebound controls reach the HUD")
+	hud.queue_free()
 	ui.profile_picker.select(0)
 	ui.profile_selected(0)
 	_expect(ui.manager.active_profile.preset=="keyboard_mouse","Profile picker changes preset")

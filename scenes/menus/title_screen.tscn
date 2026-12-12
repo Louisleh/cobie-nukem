@@ -67,7 +67,7 @@ vertical_alignment = 1
 [node name="MissionBrief" type="Label" parent="BrandPanel/Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 0
-text = "RETRO MAYHEM 3D"
+text = "BLUE HOUR"
 horizontal_alignment = 1
 vertical_alignment = 1
 

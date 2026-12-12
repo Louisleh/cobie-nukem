@@ -132,7 +132,7 @@ func _input(event: InputEvent) -> void:
 	var input_manager := _input_manager_service()
 	if is_dead or get_tree().paused:
 		return
-	match PlayerInputAdapter.event_action(input_manager, event):
+	match PlayerInputAdapter.event_action(input_manager, event, PlayerInputAdapter.IMMEDIATE_ACTIONS):
 		&"jump":
 			_jump_remaining = maxf(0.001, feel_profile.jump_buffer_seconds if feel_profile != null else 0.12)
 			get_viewport().set_input_as_handled(); return
@@ -157,7 +157,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 func _unhandled_input(event: InputEvent) -> void:
 	var input_manager := _input_manager_service()
-	var action := PlayerInputAdapter.event_action(input_manager, event)
+	var action := PlayerInputAdapter.unhandled_action(input_manager, event, is_dead)
 	if is_dead:
 		if action in [&"fire_primary", &"jump", &"use"]:
 			restart_requested.emit()

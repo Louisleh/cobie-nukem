@@ -1,6 +1,8 @@
 class_name GameHUD
 extends CanvasLayer
 
+const Binding := preload("res://scripts/input/binding_label.gd")
+
 const HUDLayout := preload("res://scripts/ui/hud_layout.gd")
 
 @onready var health_label: Label = %HealthLabel
@@ -332,17 +334,17 @@ func _apply_high_contrast(enabled: bool) -> void:
 
 func _update_caption_layout() -> void:
 	var viewport_size := _caption_viewport.get_visible_rect().size if _caption_viewport != null else get_viewport().get_visible_rect().size
+	HUDLayout.apply_boss(boss_panel, viewport_size, _touch_layout)
 	if _touch_layout:
 		HUDLayout.apply_touch(self, viewport_size, boss_panel.visible)
 		set_access_item(%AccessLabel.text)
 	else:
-		HUDLayout.apply_caption(%CaptionLabel, viewport_size)
+		HUDLayout.apply_desktop_banners(self, viewport_size)
 		_apply_bottom_bar_layout(viewport_size)
-	HUDLayout.apply_boss(boss_panel, viewport_size, _touch_layout)
 
 
 func _on_boss_visibility_changed() -> void:
-	if _touch_layout and is_inside_tree():
+	if is_inside_tree():
 		_update_caption_layout()
 
 
@@ -351,6 +353,7 @@ func _bottom_bar_layout_for(viewport_size: Vector2) -> Dictionary[StringName, Re
 
 
 func _apply_bottom_bar_layout(viewport_size: Vector2) -> void:
+	HUDLayout.apply_caption(self, viewport_size)
 	HUDLayout.apply_bottom_bar(self, viewport_size)
 	if is_instance_valid(_touch_ammo_layout):
 		_touch_ammo_layout.call(&"apply", viewport_size)
@@ -442,12 +445,12 @@ func _update_reload_hint() -> void:
 	elif _touch_layout:
 		reload_hint.text = "TAP " + MobileControls.RELOAD_LABEL
 	else:
-		reload_hint.text = "[R] RELOAD"
+		reload_hint.text = Binding.hint(self, &"reload") + "RELOAD"
 
 func _on_interaction_available(label: String) -> void:
 	interaction_label.visible = not label.is_empty()
-	var binding := "[USE]" if _touch_layout else "[E]"
-	interaction_label.text = "%s %s" % [binding, label.to_upper()]
+	var binding := "[USE] " if _touch_layout else Binding.hint(self, &"use")
+	interaction_label.text = binding + label.to_upper()
 
 func get_caption_queue_size() -> int:
 	return _caption_queue.size()

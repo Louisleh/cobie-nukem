@@ -76,8 +76,8 @@ static func market(parent: Node3D, batch: SurfaceTool) -> void:
 
 static func strip(parent: Node3D,batch: SurfaceTool) -> void:
 	blade(parent,batch,Vector3(-5.26,4.37,3.25),"SURF",Color("ffefbb"),Color("dd5425"),1.18)
-	blade(parent,batch,Vector3(5.39,4.13,-.71),"SODA",Color("d8fffe"),Color("007a86"),1.24)
-	blade(parent,batch,Vector3(-5.28,4.28,-6.87),"ICE",Color("fff8df"),Color("cc3156"),1.13)
+	blade(parent,batch,Vector3(5.17,4.99,5.38),"SODA",Color("d8fffe"),Color("007a86"),1.24)
+	blade(parent,batch,Vector3(-4.86,5.50,-3.47),"ICE",Color("fff8df"),Color("cc3156"),1.13)
 	for side in [-1,1]:
 		for i in 7:
 			Trim._pool(batch,Vector3(side*6.23,2.73,21-i*4.65),Vector2(2.14,1.08),Color("ffab5a6f"))

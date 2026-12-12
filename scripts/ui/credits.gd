@@ -23,7 +23,7 @@ func _ready() -> void:
 	_credit("DESIGN AND ENGINEERING", "The original Cobie team")
 	_credit("ART AND SOUND", "Original art and audio\nCover reference from the owner")
 	_credit("SPECIAL THANKS", "To the groundskeeper\nfor putting up the sign.")
-	_credit("BUILT WITH GODOT 4.7", "Cobie Nukem    •    v%s" % BuildInfo.VERSION.get_slice("-", 0))
+	_credit("BUILT WITH GODOT 4.7", "Blue Hour    •    v%s" % BuildInfo.VERSION)
 	$Panel/VBox.move_child(%BackButton, -1)
 	%BackButton.custom_minimum_size = Vector2(140, 32)
 	%BackButton.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

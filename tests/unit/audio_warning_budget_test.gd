@@ -24,13 +24,19 @@ func _run() -> void:
 	for index in cap:
 		emitter.cues.append(_fixture_cue(StringName("probe_filler_%02d" % index), index % 2 == 1))
 	emitter.cues.append(_fixture_cue(WARM_LOCAL, false))
-	emitter.cues.append(_fixture_cue(WARM_SPATIAL, true))
+	var near_enemy := _fixture_cue(WARM_SPATIAL, true)
+	near_enemy.bus = &"Enemies"
+	emitter.cues.append(near_enemy)
 	root.add_child(emitter)
 
 	var warnings := SampleAudioEmitter.new()
 	warnings.library = MISSION_LIBRARY
 	root.add_child(warnings)
 	var unsupported := not emitter.play(WARM_LOCAL) or not emitter.play_at(WARM_SPATIAL, Vector3.ZERO)
+	var enemy_headroom := false
+	for voice in emitter.get_children():
+		if voice is AudioStreamPlayer3D and voice.playing:
+			enemy_headroom = voice.bus == &"Enemies" and voice.max_db <= -9.0
 	await _drain_audio()
 	emitter.stop_all()
 	warnings.stop_all()
@@ -38,6 +44,10 @@ func _run() -> void:
 	var filled := _fill(emitter, cap)
 	var at_cap := _active_voices(emitter) + _active_voices(warnings)
 	var cold_critical_started := warnings.play_at(critical, Vector3.ZERO)
+	var spatial_headroom := false
+	for voice in warnings.get_children():
+		if voice is AudioStreamPlayer3D and voice.playing:
+			spatial_headroom = voice.max_db <= -3.0
 	var after_cold := _active_voices(emitter) + _active_voices(warnings)
 	var warm_local_started := emitter.play(WARM_LOCAL)
 	var warm_spatial_started := emitter.play_at(WARM_SPATIAL, Vector3.ZERO)
@@ -60,6 +70,8 @@ func _run() -> void:
 		"quality": WEB_PROFILE.resource_path,
 		"cap": cap,
 		"critical_cue": critical,
+		"spatial_headroom": spatial_headroom,
+		"enemy_headroom": enemy_headroom,
 		"filler_started": filled,
 		"active_before_cold": at_cap,
 		"cold_critical_started": cold_critical_started,
@@ -89,6 +101,9 @@ func _run() -> void:
 	valid = valid and detached_emitter.get_ref() == null
 	if not valid:
 		push_error("Warning playback must preempt an ordinary voice and keep the active Web/iPad cap.")
+	if not spatial_headroom or not enemy_headroom:
+		push_error("Nearby effects must leave headroom for the listener and priority warnings.")
+		valid = false
 	quit(0 if valid else 1)
 
 

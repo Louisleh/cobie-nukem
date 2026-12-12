@@ -19,6 +19,9 @@ func _run() -> void:
 	root.add_child(director)
 	_expect(director.configure(PROFILE, LIBRARY), "valid Salmon audio contract configures")
 	_expect(director.owned_voice_count() == 3, "director owns exactly two music voices and one ambience voice")
+	for music in director._music_players:
+		_expect(music.playback_type == AudioServer.PLAYBACK_TYPE_STREAM, "Web repeats the full phrase after offset entry")
+	_expect(director._ambience_player.playback_type == AudioServer.PLAYBACK_TYPE_STREAM, "room sounds remain on the mixer")
 	var states: Array[StringName] = [&"exploration", &"tension", &"combat", &"boss", &"victory"]
 	for transition in 100:
 		var state := states[transition % states.size()]
@@ -33,6 +36,7 @@ func _run() -> void:
 	_expect(director.active_voice_count() == 0, "reset stops every owned voice")
 	_expect(director.owned_voice_count() == 3, "reset preserves the bounded pool")
 	_test_all_maps(director)
+	_test_quiet_loop(director)
 	_test_mix(director)
 	director.queue_free()
 	# Fixed FPS can advance hundreds of simulated frames during one Dummy
@@ -64,15 +68,47 @@ func _test_all_maps(director: MissionAudioDirector) -> void:
 				_expect(cue.streams.size() >= 2, "%s has a distinct answer phrase" % cue.id)
 			for stream: AudioStreamWAV in cue.streams:
 				_expect(stream.loop_end == frames, "%s stays on its four-bar grid" % stream.resource_path)
+				_check_loop(director, stream)
 				_expect(not seen_music.has(stream), "%s owns a distinct score" % cue.id)
 				seen_music[stream] = true
 		for zone: ZonePresentationProfile in manifest.zone_presentations:
 			_expect(zone.ambience_cue_id in profile.ambience_cue_ids, "%s declares its zone sound" % zone.id)
 			_expect(director.set_zone_ambience(zone.ambience_cue_id), "%s resolves ambience" % zone.id)
 			var room := director._wanted_room
+			for stream: AudioStreamWAV in room.streams:
+				_check_loop(director, stream)
 			_expect(seen_rooms.get(room, key) == key, "%s has local ambience" % key)
 			seen_rooms[room] = key
 	_expect(seen_music.size() == 49 and seen_rooms.size() == 20, "all 49 phrases and 20 rooms are reachable")
+
+
+func _check_loop(director: MissionAudioDirector, wav: AudioStreamWAV) -> void:
+	var original_end := wav.loop_end
+	var playback := director._playback_loop(wav) as AudioStreamWAV
+	_expect(wav.loop_end == original_end, "the imported loop stays untouched")
+	_expect(playback != wav and playback.loop_end == original_end - 1, "one guard sample on the playback copy")
+	_expect(playback == director._playback_loop(wav), "returning to a phrase reuses the same copy")
+	_expect(playback.get_length() == wav.get_length(), "the arranger still uses the original phrase duration")
+
+
+func _test_quiet_loop(director: MissionAudioDirector) -> void:
+	# At this quiet seam a stale decoded sample in Godot 4.7 causes a 0.17
+	# full-scale step. Verify actual PCM output across the first wrap.
+	var source := preload("res://assets/audio/ambience/ventura_platform.wav")
+	var stream := director._playback_loop(source) as AudioStreamWAV
+	var player := stream.instantiate_playback()
+	player.start(0)
+	var frames := stream.loop_end
+	var data := player.mix_audio(AudioServer.get_mix_rate() / float(stream.mix_rate), frames + 16)
+	_expect(player.is_playing() and data.size() == frames + 16, "Ventura continues through the loop point")
+	player.stop()
+	if data.size() == frames + 16:
+		var step := 0.0
+		for index in range(frames - 6, frames + 10):
+			step = maxf(step, absf(data[index + 1].x - data[index].x))
+		_expect(step < 0.05, "quiet platform ambience has no isolated click at the seam")
+	var tick := preload("res://assets/audio/ui/move.wav")
+	_expect(director._playback_loop(tick) == tick, "one-shots pass through unchanged")
 
 
 func _test_mix(director: MissionAudioDirector) -> void:
@@ -86,6 +122,8 @@ func _test_mix(director: MissionAudioDirector) -> void:
 	director._process(0.2)
 	_expect(director.active_voice_count() == 2, "one music and one ambience voice play")
 	var original := director._music_players[director._active_music_index]
+	_expect(original.stream == director._playback_loop(director._playing_music.streams[0]), "music uses the protected loop")
+	_expect(director._ambience_player.stream == director._playback_loop(director._playing_room.streams[0]), "room uses the protected loop")
 	director.request_state(&"exploration")
 	director.request_state(&"tension")
 	director.request_state(&"combat")

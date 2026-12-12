@@ -13,6 +13,7 @@ const ROOM_ENTRY := 0.16
 var _profile: MissionAudioProfile
 var _library: AudioCueLibrary
 var _cues: Dictionary = {}
+var _loop_copies: Dictionary[AudioStreamWAV, AudioStreamWAV] = {}
 var _music_players: Array[AudioStreamPlayer] = []
 var _ambience_player: AudioStreamPlayer
 var _active_music_index := 0
@@ -40,6 +41,7 @@ var playback_enabled := true
 func configure(profile: MissionAudioProfile, library: AudioCueLibrary) -> bool:
 	reset()
 	_cues.clear()
+	_loop_copies.clear()
 	_profile = profile
 	_library = library
 	if _profile == null or _library == null:
@@ -127,6 +129,7 @@ func _exit_tree() -> void:
 	_music_players.clear()
 	_ambience_player = null
 	_cues.clear()
+	_loop_copies.clear()
 	_profile = null
 	_library = null
 
@@ -155,12 +158,16 @@ func _ensure_players() -> void:
 		var player := AudioStreamPlayer.new()
 		player.name = "MissionMusic%d" % _music_players.size()
 		player.bus = &"Music"
+		# Web sample playback can repeat only the offset tail when a
+		# crossfade starts close to the loop point. Stream whole phrases.
+		player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		add_child(player)
 		_music_players.append(player)
 	if _ambience_player == null:
 		_ambience_player = AudioStreamPlayer.new()
 		_ambience_player.name = "MissionAmbience"
 		_ambience_player.bus = &"Ambience"
+		_ambience_player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		add_child(_ambience_player)
 
 
@@ -171,6 +178,22 @@ func _process(delta: float) -> void:
 		_mix_room(delta)
 	if _wanted_music != null:
 		_mix_music(delta)
+
+
+func _playback_loop(stream: AudioStream) -> AudioStream:
+	# Godot 4.7 reads one sample past the final QOA block when interpolating
+	# across a full-file loop. The score and room masters already duplicate
+	# sample zero at the end. Keep that sample as the interpolation guard.
+	var wav := stream as AudioStreamWAV
+	if wav == null or wav.format != AudioStreamWAV.FORMAT_QOA or wav.loop_mode != AudioStreamWAV.LOOP_FORWARD:
+		return stream
+	if wav.loop_begin != 0 or wav.loop_end < 3 or wav.loop_end != roundi(wav.get_length() * wav.mix_rate):
+		return stream
+	if not _loop_copies.has(wav):
+		var playback := wav.duplicate() as AudioStreamWAV
+		playback.loop_end = wav.loop_end - 1
+		_loop_copies[wav] = playback
+	return _loop_copies[wav]
 
 
 func _mix_room(delta: float) -> void:
@@ -186,7 +209,7 @@ func _mix_room(delta: float) -> void:
 			if _room_gain > 0.0:
 				return
 		_playing_room = _wanted_room
-		_ambience_player.stream = _playing_room.choose_stream()
+		_ambience_player.stream = _playback_loop(_playing_room.choose_stream())
 		_ambience_player.bus = _playing_room.bus
 		_ambience_player.volume_db = SILENCE_DB
 		_ambience_player.play()
@@ -260,7 +283,7 @@ func _begin_phrase(section: int, offset: float, fade: float) -> void:
 	_ready_for_turn = false
 	_fade_time = 0.0
 	_fade_duration = fade if outgoing.playing else 0.0
-	incoming.stream = _playing_music.streams[section]
+	incoming.stream = _playback_loop(_playing_music.streams[section])
 	incoming.bus = _playing_music.bus
 	_position = fposmod(offset, incoming.stream.get_length())
 	if _fade_duration > 0.0:

@@ -84,17 +84,17 @@ theme_override_styles/panel = SubResource("HudPanel")
 unique_name_in_owner = true
 layout_mode = 0
 mouse_filter = 2
-offset_left = 3.0
-offset_top = -39.0
-offset_right = 103.0
-offset_bottom = 61.0
+offset_left = 0.0
+offset_top = -41.0
+offset_right = 100.0
+offset_bottom = 59.0
 script = ExtResource("3")
 
 [node name="HealthTag" type="Label" parent="Root/BottomBar"]
 layout_mode = 0
-offset_left = 83.0
+offset_left = 87.0
 offset_top = 10.0
-offset_right = 109.0
+offset_right = 113.0
 offset_bottom = 25.0
 theme_override_colors/font_color = Color(1.0, 0.7961, 0.2118, 1)
 theme_override_font_sizes/font_size = 8
@@ -119,9 +119,9 @@ horizontal_alignment = 2
 
 [node name="ArmorTag" type="Label" parent="Root/BottomBar"]
 layout_mode = 0
-offset_left = 83.0
+offset_left = 84.0
 offset_top = 33.0
-offset_right = 109.0
+offset_right = 110.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(0.3922, 0.9216, 0.8627, 1)
 theme_override_font_sizes/font_size = 8

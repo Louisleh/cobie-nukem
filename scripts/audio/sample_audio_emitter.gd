@@ -77,6 +77,9 @@ func play_at(cue_id: StringName, world_position: Vector3) -> bool:
 		voice.bus = cue.bus
 		voice.max_distance = cue.max_distance
 		voice.unit_size = cue.unit_size
+		# Nearby enemy sounds can land on the same frame as the local
+		# damage cue. Keep them below the voice closest to the listener.
+		voice.max_db = -9.0 if cue.bus == &"Enemies" else -3.0
 		voice.max_polyphony = 1
 		add_child(voice)
 		voice.add_to_group(BUDGETED_VOICES)

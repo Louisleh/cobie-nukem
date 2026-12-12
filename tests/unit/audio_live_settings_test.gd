@@ -72,7 +72,10 @@ func _check_menu_feedback(settings: Node, manager: Node) -> void:
 		_expect(voice.stream == ProceduralAudio.NAVIGATION[ProceduralAudio.Cue.ACCEPT], "automatic focus keeps the confirmation intact")
 		_expect(manager.get("_navigation") == voice, "all menu cues share one player")
 	manager.set("_navigation_enabled", previous)
-	await create_timer(0.32).timeout
+	# Fixed FPS can advance the game clock before the Dummy driver mixes.
+	var deadline := Time.get_ticks_msec() + 320
+	while Time.get_ticks_msec() < deadline:
+		await process_frame
 
 
 func _expect(ok: bool, label: String) -> void:
