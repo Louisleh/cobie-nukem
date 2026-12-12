@@ -6,20 +6,24 @@ const STOPS := 17
 var _points := PackedVector3Array()
 var _elapsed := 0.
 var _batch := ImmediateMesh.new()
-var _tint := StandardMaterial3D.new()
+# Keep the compiled material from the title preview alive for the real flight.
+# Only the paint is shared. Every ribbon owns its mesh and point history.
+static var _tint: StandardMaterial3D
 
 
 func _ready() -> void:
 	mesh = _batch
 	name = "BailiffSlipstream"
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_tint.vertex_color_use_as_albedo = true
-	_tint.vertex_color_is_srgb = true
-	_tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_tint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_tint.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_tint.no_depth_test = false
+	if _tint == null:
+		_tint = StandardMaterial3D.new()
+		_tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_tint.vertex_color_use_as_albedo = true
+		_tint.vertex_color_is_srgb = true
+		_tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_tint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_tint.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_tint.no_depth_test = false
 	_points.resize(STOPS)
 
 

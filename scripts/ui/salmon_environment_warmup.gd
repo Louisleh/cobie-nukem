@@ -321,6 +321,13 @@ func _add_opening_field_samples() -> Node3D:
 						root.add_child(sample)
 				enemy.free()
 	_mission.add_child(root)
+	# Submit a moving segment through the same framebuffer used by the flight.
+	# The sample leaves with the rest of the field, before title input.
+	var trail := preload("res://scripts/level/blue_hour_ribbon.gd").new()
+	theft.add_child(trail)
+	trail.step(Vector3(1.35, 1.5, 3.4), 0.03)
+	trail.step(Vector3(1.35, 1.95, 3.4), 0.03)
+	trail.reset_physics_interpolation()
 	return root
 
 

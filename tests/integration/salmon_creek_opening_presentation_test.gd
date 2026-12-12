@@ -201,6 +201,16 @@ func _test_impound_and_power() -> void:
 	if impound != null:
 		_expect(impound.find_children("*", "CollisionObject3D", true, false).is_empty(), "the theft cannot interrupt player movement")
 		_expect(impound.get_node("GoldenBall").scene_file_path == builder.golden_ball.get_node("GoldenBall").scene_file_path, "the stolen and claimed ball share the hero model")
+		var live := impound.get_node("BailiffSlipstream") as MeshInstance3D
+		var preview := preload("res://scripts/level/blue_hour_ribbon.gd").new()
+		host.add_child(preview)
+		preview.step(Vector3.UP, 0.03)
+		preview.step(Vector3.UP * 1.5, 0.03)
+		var paint := preview.get_active_material(0)
+		_expect(preview.mesh != live.mesh and live.mesh.get_surface_count() == 0, "preview has independent geometry")
+		preview.free()
+		impound._ribbon.step(Vector3.RIGHT, 0.03)
+		_expect(paint != null and live.get_active_material(0) == paint, "live flight retains the prepared paint")
 		var elapsed := 0.0
 		var crossed := false
 		var drone := impound.get_node("RetrievalDrone") as Node3D
