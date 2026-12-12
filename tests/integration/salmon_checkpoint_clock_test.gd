@@ -48,6 +48,16 @@ func _run() -> void:
 	var timed_record := _campaign_record(save_manager)
 	var best := int(timed_record.get("best_time_msec", -1))
 	_expect(best >= PREFIX_MSEC and best == int(timed_claim.completion_time_msec), "Continued personal best includes both recorded segments")
+	# The player can still collect balls during the Golden Ball celebration.
+	var won: Dictionary = save_manager.load_slot(CampaignProgressRuntime.SLOT)
+	var extra := continued.get_node_or_null("MissionCollectibles/MiniBall_walker_03") as MiniBallCollectible
+	_expect(extra != null, "An unclaimed ball remains near the prize")
+	if extra != null:
+		extra.body_entered.emit(continued.player)
+		var updated: Dictionary = save_manager.load_slot(CampaignProgressRuntime.SLOT)
+		_expect("walker_03" in updated.get("mission_collectibles", {}).get("episode_1_level_1", []), "Celebration pickup persists")
+		for key: String in ["mission_records", "unlocked_missions", "completed_missions", "wallet", "completed_challenges"]:
+			_expect(won.get(key) == updated.get(key), "Celebration pickup preserves " + key)
 	continued.queue_free()
 	await process_frame
 	await process_frame

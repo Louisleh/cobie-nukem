@@ -1,6 +1,6 @@
 extends Control
 ## A full-height illustrated cutaway with native, focusable action controls.
-## The UI owns every state transition. This sheet only owns their layout.
+## Owns layout and navigation feedback. The UI owns every state transition.
 const TYPE := preload("res://assets/ui/blue_hour/brass.ttf")
 const ART := [
 	preload("res://assets/ui/blue_hour/halftime.png"),
@@ -63,6 +63,7 @@ func mount(layer: CanvasLayer, mode: Page) -> void:
 
 
 func _enter() -> void:
+	_active = null
 	if not is_visible_in_tree():
 		return
 	arrange()
@@ -109,6 +110,7 @@ func _skin_button(button: Button) -> void:
 	button.add_theme_color_override("font_color",CLOUD)
 	button.focus_entered.connect(_focus.bind(button))
 	button.mouse_entered.connect(_hover.bind(button))
+	button.pressed.connect(_press.bind(button))
 
 
 func _hover(button: Button) -> void:
@@ -117,8 +119,19 @@ func _hover(button: Button) -> void:
 
 
 func _focus(button: Button) -> void:
+	# Automatic focus on entry stays quiet under the result stinger.
+	if _active != null and _active != button:
+		ProceduralAudio.navigate(self, ProceduralAudio.Cue.MOVE, -7.0)
 	_active = button
 	queue_redraw()
+
+
+func _press(button: Button) -> void:
+	if button.name == &"ResumeButton":
+		return # PauseMenu.resume also covers Escape and the controller's Back button.
+	var returning := button.name in [&"MainMenuButton", &"DoghouseButton", &"CloseButton"]
+	var cue := ProceduralAudio.Cue.BACK if returning else ProceduralAudio.Cue.ACCEPT
+	ProceduralAudio.navigate(self, cue, -4.0)
 
 
 func _fit(text: String, max_width: float, preferred: float) -> int:
@@ -248,7 +261,12 @@ func _focus_ring() -> void:
 		var b := _buttons[(i+1)%_buttons.size()]
 		a.focus_next = a.get_path_to(b)
 		b.focus_previous = b.get_path_to(a)
-		if page != Page.RESULT:
+		if page == Page.RESULT:
+			# Godot can prefer the wide button above a pair to its closer sibling.
+			var previous := _buttons[i - 1]
+			a.focus_neighbor_left = a.focus_previous if previous.position.y == a.position.y else NodePath(".")
+			a.focus_neighbor_right = a.focus_next if b.position.y == a.position.y else NodePath(".")
+		else:
 			a.focus_neighbor_bottom = a.focus_next
 			b.focus_neighbor_top = b.focus_previous
 

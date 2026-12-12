@@ -341,7 +341,7 @@ func _begin_completion(objective_id: StringName) -> void:
 		_world_builder.enable_golden_ball()
 		narrative_message.emit("CAMPAIGN SAVE FAILED // FETCH BALL TO RETRY", 4.0)
 		return
-	var checkpoint_error: Error = manager.delete_slot(&"checkpoint")
+	var checkpoint_error: Error = CheckpointPayload.retire(manager)
 	if checkpoint_error != OK:
 		# Campaign completion is already durable. Continue to victory rather than
 		# trapping the player, but make the storage failure explicit and ensure the

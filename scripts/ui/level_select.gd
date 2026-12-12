@@ -14,6 +14,7 @@ var _campaign_progress: CampaignProgressRuntime
 var _difficulty_group := ButtonGroup.new()
 var _mission_group := ButtonGroup.new()
 var _launching := false
+var _focus_audio := false
 var _warmup_paths := PackedStringArray()
 var _warmup_resources: Array[Resource] = []
 var _warmup_requests: Dictionary = {}
@@ -66,6 +67,7 @@ func _ready() -> void:
 		play_button.text = "NO MISSIONS AVAILABLE"
 		status_label.text = "CAMPAIGN ROUTES LOCKED"
 		%BackButton.grab_focus()
+	_focus_audio = true
 
 
 func _process(_delta: float) -> void:
@@ -232,7 +234,7 @@ func _build_difficulty_selector() -> void:
 
 
 func _move_cue() -> void:
-	if is_node_ready() and not _launching and DisplayServer.get_name() != "headless":
+	if _focus_audio and not _launching:
 		sounds.play(ProceduralAudio.Cue.MOVE, -9)
 
 func _on_difficulty_pressed(profile: DifficultyProfile) -> void:
@@ -393,6 +395,7 @@ func _activate(index: int) -> void:
 		return
 	_launching = true
 	_pending_launch_index = index
+	sounds.play(ProceduralAudio.Cue.ACCEPT, -4.0)
 	_set_launch_controls_disabled(true)
 	# Browser pointer lock must be requested synchronously from a trusted click or
 	# key activation. Player._ready() runs after that gesture has expired, which
@@ -432,7 +435,7 @@ func _commit_launch(index: int) -> void:
 		sounds.play(ProceduralAudio.Cue.ERROR)
 		_select(index)
 		return
-	SaveManager.delete_slot(&"checkpoint")
+	CheckpointPayload.retire(SaveManager)
 	GameState.continue_requested = false
 	GameState.request_run_mode("standard")
 	GameState.begin_run(data.level_id)
@@ -460,6 +463,7 @@ func _back() -> void:
 	if _launching or _back_pending:
 		return
 	_launching = true
+	sounds.play(ProceduralAudio.Cue.BACK, -5.0)
 	_set_launch_controls_disabled(true)
 	if SceneRouter.go_to(menu_scene_path) != OK:
 		_launching = false

@@ -45,6 +45,8 @@ func _ready() -> void:
 		continue_button.grab_focus()
 	else:
 		%NewGameButton.grab_focus()
+	for button in buttons:
+		button.focus_entered.connect(_move_cue)
 	_vertical_focus()
 	resized.connect(_layout)
 	_layout()
@@ -126,7 +128,11 @@ func _wire_button(button: Button, callback: Callable) -> void:
 		sounds.play(ProceduralAudio.Cue.ACCEPT)
 		callback.call()
 	)
-	button.focus_entered.connect(func() -> void: sounds.play(ProceduralAudio.Cue.MOVE, -5.0))
+
+
+func _move_cue() -> void:
+	if not _routing:
+		sounds.play(ProceduralAudio.Cue.MOVE, -5.0)
 
 func _new_game() -> void:
 	if _route(doghouse_scene_path):

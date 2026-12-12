@@ -48,6 +48,9 @@ func _spawn_missing() -> void:
 
 
 func _on_collected(id: StringName) -> void:
+	# The mission records its result via a separate campaign writer. A ball
+	# picked up during the celebration must extend that committed profile.
+	_campaign.load_progress()
 	var before := _campaign.collection_count(definition.mission_id)
 	if _campaign.collect_mini_ball(definition.mission_id, id) != OK: return
 	var after := _campaign.collection_count(definition.mission_id)

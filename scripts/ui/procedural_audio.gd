@@ -3,6 +3,12 @@ extends Node
 
 enum Cue { MOVE, ACCEPT, BACK, ERROR, PICKUP, SECRET, PAWSTOL, BARKSHOT, FETCH, HIT, HURT, VICTORY, DRY_FIRE, RELOAD_START, RELOAD_STEP, RELOAD_COMPLETE, FOOTSTEP_WALK, FOOTSTEP_RUN }
 
+const NAVIGATION := {
+	Cue.MOVE: preload("res://assets/audio/ui/move.wav"),
+	Cue.ACCEPT: preload("res://assets/audio/ui/accept.wav"),
+	Cue.BACK: preload("res://assets/audio/ui/back.wav"),
+}
+
 @export var bus := &"SFX"
 var _player: AudioStreamPlayer
 static var _shared_cache: Dictionary = {}
@@ -32,8 +38,18 @@ func stop_all() -> void:
 			voice.stop()
 			voice.stream = null
 
+
+static func navigate(source: Node, cue: Cue, volume_db: float) -> void:
+	var mixer := source.get_node_or_null("/root/AudioManager")
+	if mixer != null:
+		mixer.play_navigation(NAVIGATION[cue], volume_db, cue == Cue.MOVE)
+
+
 func play(cue: Cue, volume_db := 0.0) -> void:
 	if _player == null:
+		return
+	if NAVIGATION.has(cue):
+		navigate(self, cue, volume_db)
 		return
 	prewarm(cue)
 	var voice := _player
@@ -63,13 +79,9 @@ func prewarm_runtime() -> void:
 		prewarm(cue)
 
 func _build_cue(cue: Cue) -> AudioStreamWAV:
+	if NAVIGATION.has(cue):
+		return NAVIGATION[cue]
 	match cue:
-		Cue.MOVE:
-			return preload("res://assets/audio/ui/move.wav")
-		Cue.ACCEPT:
-			return preload("res://assets/audio/ui/accept.wav")
-		Cue.BACK:
-			return preload("res://assets/audio/ui/back.wav")
 		Cue.ERROR:
 			return preload("res://assets/audio/ui/error.wav")
 		Cue.PICKUP:

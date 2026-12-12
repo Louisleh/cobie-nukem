@@ -193,6 +193,11 @@ func celebrate_reward() -> void:
 
 
 func on_level_completed(summary: Dictionary) -> void:
+	# Only the final sheet owns A and Space. The earlier reward beat stays playable.
+	if is_instance_valid(_player):
+		_player.set_process_input(false)
+		_player.set_process_unhandled_input(false)
+		_player.set_physics_process(false)
 	if _hud != null:
 		_hud.visible = false
 	if _pause_menu != null:

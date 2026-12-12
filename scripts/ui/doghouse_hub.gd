@@ -11,6 +11,7 @@ const MAP_LABELS := ["MISSION", "RANK", "BEST", "MINI BALLS"]
 var _campaign: CampaignProgressRuntime
 var _selected_station := &"mission_map"
 var _routing := false
+var _focus_audio := false
 var _backup_edit: TextEdit
 var _pending_import: Dictionary = {}
 var _sheet: TextureRect
@@ -55,6 +56,7 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_show_station(&"mission_map")
 	_primary.grab_focus()
+	_focus_audio = true
 	Cascades.reveal($Background)
 
 
@@ -128,7 +130,7 @@ func _wire(button: Button) -> void:
 
 
 func _move_cue() -> void:
-	if is_node_ready() and not _routing and DisplayServer.get_name() != "headless":
+	if _focus_audio and not _routing:
 		%ProceduralAudio.play(ProceduralAudio.Cue.MOVE, -9.0)
 
 
@@ -241,7 +243,7 @@ func _start_off_leash() -> void:
 	if not _route("res://scenes/levels/episode_1_level_1.tscn"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		return
-	SaveManager.delete_slot(&"checkpoint")
+	CheckpointPayload.retire(SaveManager)
 	GameState.continue_requested = false
 	GameState.request_run_mode("off_leash")
 	GameState.begin_run(&"episode_1_level_1")
@@ -437,8 +439,7 @@ func _add_button(caption: String, action := false, unavailable := false) -> Butt
 
 func _back() -> void:
 	if not _routing:
-		%ProceduralAudio.play(ProceduralAudio.Cue.BACK)
-		_route("res://scenes/menus/main_menu.tscn")
+		_route("res://scenes/menus/main_menu.tscn", ProceduralAudio.Cue.BACK)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -447,9 +448,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_back()
 
 
-func _route(path: String) -> bool:
+func _route(path: String, cue := ProceduralAudio.Cue.ACCEPT) -> bool:
 	if _routing:
 		return false
+	%ProceduralAudio.play(cue, -5.0)
 	if SceneRouter.go_to(path) == OK:
 		_routing = true
 		return true

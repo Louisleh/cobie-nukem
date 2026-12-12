@@ -34,6 +34,7 @@ func _run() -> void:
 	await _test_boss_defeat_replaces_obsolete_phase_captions()
 	await _test_checkpoint_reset()
 	await _test_death_touch_release_and_pause_suppression()
+	await _test_result_input()
 	await _test_teardown_without_leaks()
 	if failures.is_empty():
 		print("MISSION PRESENTATION TESTS: PASS")
@@ -330,6 +331,80 @@ func _test_death_touch_release_and_pause_suppression() -> void:
 	presentation.queue_free()
 	level.queue_free()
 	await process_frame
+
+
+func _test_result_input() -> void:
+	var manager := root.get_node("InputManager")
+	var state := root.get_node("GameState")
+	var original: InputProfile = manager.active_profile
+	for mission: StringName in [&"episode_1_level_1", &"ventura_pier_pressure"]:
+		state.begin_run(mission)
+		var level := _make_level()
+		var player := PLAYER_SCENE.instantiate() as CobiePlayer
+		level.add_child(player)
+		var presentation := _make_presentation(level, null, player)
+		var screen := presentation.get_victory_screen()
+		var next := screen.get_node("%ContinueButton") as Button
+		var replay := screen.get_node("%ReplayButton") as Button
+		var home := screen.get_node("%DoghouseButton") as Button
+		var menu := screen.get_node("%MainMenuButton") as Button
+		var report := screen.get_node("%FeedbackButton") as Button
+		await process_frame
+		presentation.celebrate_reward()
+		_expect(player.is_processing_input() and player.is_physics_processing(), "the world celebration stays live")
+		state.finish_run({"level_id": mission})
+		await process_frame
+		_expect(not player.is_processing_input() and not player.is_processing_unhandled_input(), "result sheet owns input")
+		_expect(not player.is_physics_processing(), "gameplay motion stops when results appear")
+		var continuing := mission == &"episode_1_level_1"
+		_expect(root.gui_get_focus_owner() == (next if continuing else replay), "results focus the primary action")
+		if continuing:
+			await _result_neighbor(replay, JOY_BUTTON_DPAD_RIGHT, home)
+			await _result_neighbor(home, JOY_BUTTON_DPAD_LEFT, replay)
+		await _result_neighbor(report, JOY_BUTTON_DPAD_LEFT, menu)
+		await _result_neighbor(menu, JOY_BUTTON_DPAD_RIGHT, report)
+		for preset: String in ["generic_gamepad", "keyboard_mouse"]:
+			var profile := load("res://resources/input_profiles/%s.tres" % preset) as InputProfile
+			manager.set_active_profile(profile.duplicate(true))
+			# Report exercises a real activation without routing away from the fixture.
+			report.grab_focus()
+			await _press_input(JOY_BUTTON_A, preset == "keyboard_mouse")
+			var overlay := screen.get("_feedback_report") as PlaytestReport
+			_expect(is_instance_valid(overlay) and overlay.visible, "%s activates the focused result action" % preset)
+			if is_instance_valid(overlay):
+				overlay.close()
+			await process_frame
+			_expect(root.gui_get_focus_owner() == report, "closing the report restores focus")
+		presentation.queue_free()
+		level.queue_free()
+		await process_frame
+	manager.set_active_profile(original)
+
+
+func _result_neighbor(origin: Button, direction: JoyButton, target: Button) -> void:
+	origin.grab_focus()
+	await _press_input(direction)
+	_expect(root.gui_get_focus_owner() == target, "%s leads across its row to %s" % [origin.name, target.name])
+
+
+func _press_input(index: JoyButton, space := false) -> void:
+	for down in [true, false]:
+		var event: InputEvent
+		if space:
+			var key := InputEventKey.new()
+			key.keycode = KEY_SPACE
+			key.physical_keycode = KEY_SPACE
+			key.pressed = down
+			event = key
+		else:
+			var pad := InputEventJoypadButton.new()
+			pad.device = 0
+			pad.button_index = index
+			pad.pressed = down
+			event = pad
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await process_frame
 
 
 func _test_teardown_without_leaks() -> void:

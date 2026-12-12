@@ -96,6 +96,8 @@ func open() -> void:
 	%ResumeButton.grab_focus()
 
 func resume() -> void:
+	if visible:
+		ProceduralAudio.navigate(self, ProceduralAudio.Cue.BACK, -4.0)
 	if is_instance_valid(_options_overlay):
 		_options_overlay.queue_free()
 		_options_overlay = null

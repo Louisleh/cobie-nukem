@@ -20,14 +20,18 @@ signal load_completed(slot: StringName, data: Dictionary)
 const SAVE_VERSION := 6
 const SAVE_DIRECTORY := "user://saves"
 
-func save_slot(slot: StringName, payload: Dictionary) -> Error:
+func has_newer_save(slot: StringName) -> bool:
 	var path := _slot_path(slot)
 	# A rejected newer save must survive later autosaves in this older build.
 	# Inspect backups without restoring/renaming them: either complete envelope
 	# may be the only surviving progress from an interrupted transaction.
-	for candidate: String in [path, _backup_path(path)]:
-		if _has_future_schema(candidate):
-			return ERR_FILE_UNRECOGNIZED
+	return _has_future_schema(path) or _has_future_schema(_backup_path(path))
+
+
+func save_slot(slot: StringName, payload: Dictionary) -> Error:
+	if has_newer_save(slot):
+		return ERR_FILE_UNRECOGNIZED
+	var path := _slot_path(slot)
 	DirAccess.make_dir_recursive_absolute(_save_directory_absolute())
 	var temp_path := _temp_path(path)
 	var backup_path := _backup_path(path)
@@ -268,6 +272,8 @@ func _readable_slot_path(path: String) -> String:
 	var backup_path := _backup_path(path)
 	if not FileAccess.file_exists(backup_path):
 		return ""
+	if _has_future_schema(backup_path):
+		return backup_path
 	# Complete a transaction interrupted after live -> backup. If restoration
 	# itself fails, reading the complete backup still preserves player progress.
 	if DirAccess.rename_absolute(backup_path, path) == OK:

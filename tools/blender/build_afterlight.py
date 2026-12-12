@@ -356,15 +356,7 @@ def highland():
         p.box((1.13,3.82,z),(.16,1.72,1.66),"lamp")
         p.box((1.24,3.82,z),(.11,.11,1.76),"walnut")
         p.box((1.24,3.82,z),(.11,1.76,.119),"walnut")
-    for j,z in enumerate(range(-131,-97,6)):
-        p=Part("Lodge","Cable tunnel "+str(j))
-        p.box((0,4.57,z),(19,.32,5.94),"slate")
-        for s in [-1,1]:
-            p.box((s*8.86,2.12,z),(.25,4.38,.27),"brass")
-            p.beam((s*8.79,2.69,z),(s*6.1,4.25,z),.28,.33,"safety")
-            p.tube((s*7,3.48,z-3),(s*7,3.48,z+3),.191,"cherry")
-        p.box((0,4.39,z),(18.3,.43,.31),"iron")
-        p.box((0,4.12,z),(4.32,.15,.44),"lamp")
+    # The working lift gallery is fitted at runtime by the alpine kit.
     for j,z in enumerate([-137,-151,-166]):
         p=Part("Lift","Bullwheel "+str(j))
         for x in [-11.8,-8.2]:

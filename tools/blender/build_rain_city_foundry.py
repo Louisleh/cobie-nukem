@@ -79,24 +79,155 @@ def cylinder_between(target, name, start, end, radius, mat, vertices=10):
     return obj
 
 
-def ridgeline(target, name, z, depth, profile, mat):
-    """Build one opaque, lightly extruded mountain profile in Godot space."""
-    front_z = z + depth * 0.5
-    back_z = z - depth * 0.5
-    outline = [(profile[0][0], 0.0), (profile[-1][0], 0.0), *reversed(profile)]
-    front = [gp(x, y, front_z) for x, y in outline]
-    back = [gp(x, y, back_z) for x, y in outline]
-    edge_count = len(outline)
-    faces = [tuple(range(edge_count)), tuple(reversed(range(edge_count, edge_count * 2)))]
-    for index in range(edge_count):
-        following = (index + 1) % edge_count
-        faces.append((index, following, following + edge_count, index + edge_count))
+def horizon_mesh(target, name, mat, verts, faces, colors):
     mesh = bpy.data.meshes.new(f"{name}Mesh")
-    mesh.from_pydata(front + back, [], faces)
-    mesh.materials.append(mat)
+    mesh.from_pydata([gp(*p) for p in verts], [], faces)
     mesh.update()
+    assert not mesh.validate()
+    tint = mesh.color_attributes.new(name="Night", type="BYTE_COLOR", domain="POINT")
+    assert len(colors) == len(verts)
+    for slot, value in zip(tint.data, colors):
+        slot.color_srgb = (*value, 1)
+    mesh.materials.append(mat)
     obj = bpy.data.objects.new(name, mesh)
     target.objects.link(obj)
+    return obj
+
+
+def ridgeline(target, name, z, depth, profile, mat):
+    """Five scales of eroded crest over the original two harbour profiles.
+    Draped snow follows the lee side. The light is painted per facet."""
+    from random import Random
+    from math import sin, cos, floor
+    near = z > -260
+    rng = Random(733 if near else 117)
+    values = [rng.uniform(-1., 1.) for _ in range(827)]
+    def wave(t):
+        i = floor(t)
+        u = t-i
+        return values[i%827]*(1.-u)+values[(i+1)%827]*u
+    ridges = []
+    for (xa, ya), (xb, yb) in zip(profile, profile[1:]):
+        for k in range(27):
+            t = k/27
+            u = xa*(1-t)+xb*t
+            h = ya*(1-t)+yb*t
+            v = sum((1.63**i)*wave((u-z)*.91/(2.16**i)) for i in range(5))
+            ridges.append((u,max(.25,h+(.4+.43*sin(u*.11))*v),t))
+    ridges.append((profile[-1][0],.25,1.))
+    verts, faces, colors = [], [], []
+    rows = 11
+    stripes = []
+    for i,(x,h,t) in enumerate(ridges):
+        stripe = []
+        key = x-z*.45
+        peak = depth*(.38*sin(x*.17)+.19*wave(x*.31))
+        for j in range(rows+1):
+            k = 1-j/rows
+            y = h*(1-k)-3*k
+            y += rng.uniform(-1.5,1.5)*min(1.,h/24) if j not in [0,rows] else 0.
+            runout = wave(key*.58)*1.2+wave(key*.35)*2.3
+            px = x + k*wave(key*.084)*2.7 + rng.uniform(-.13, .13)
+            pz = z + peak + k*(depth*.73 + runout) + .31*wave(y*.39+2*x)
+            stripe.append(Vector((px, y, pz)))
+        stripes.append(stripe)
+    def face(a,b,c):
+        p = (a+b+c)/3
+        normal = (b-a).cross(c-a).normalized()
+        x,y,hz = p
+        local = y + .63*wave(x*1.22)*5 + wave(x*.117)*6 + normal.x*5
+        slope = min(1.,max(0.,.38+.71*normal.x+.82*normal.y))
+        height = min(1.,max(0.,y/(51 if near else 69)))
+        snow = max(0.,min(1.,(local-(39.5 if near else 51))/7.))
+        cool = Vector((.046,.098,.196)) if near else Vector((.099,.155,.306))
+        rock = cool + Vector((.066,.11,.132))*(height*slope)
+        milk = Vector((.312,.49,.644))+Vector((.44,.365,.308))*slope
+        shade = rock.lerp(milk,snow*(.44+.56*height))
+        if normal.z<0:
+            a,b=b,a
+        k=len(verts)
+        faces.append((k,k+1,k+2))
+        verts.extend([a,b,c])
+        colors.extend([tuple(shade)]*3)
+    for left,right in zip(stripes,stripes[1:]):
+        for j in range(rows):
+            a,b,c,d=left[j],right[j],right[j+1],left[j+1]
+            if j%2:
+                face(a,b,c)
+                face(a,c,d)
+            else:
+                face(a,b,d)
+                face(b,c,d)
+    obj=horizon_mesh(target,name,mat,verts,faces,colors)
+    print("RIDGE",name,len(faces))
+    return obj
+
+
+def city(target, mat, towers):
+    """Small office floors, illuminated window bays and rooflines at dusk."""
+    from random import Random
+    rng=Random(1973)
+    verts,faces,colors=[],[],[]
+    def quad(a,b,c,d,shade):
+        k=len(verts)
+        verts.extend([a,b,c,d])
+        faces.append((k,k+1,k+2,k+3))
+        colors.extend([tuple(shade)]*4)
+    def panel(x,y,z,w,h,shade):
+        q=w*.5
+        quad((x-q,y,z),(x+q,y,z),(x+q,y+h,z),(x-q,y+h,z),shade)
+    def tower(x,y,z,width,height,depth,shade):
+        d=depth*.5
+        panel(x,y,z+d,width,height,shade)
+        for s in [-1,1]:
+            side=x+s*width*.5
+            shade2=tuple(k*.64 for k in shade)
+            quad((side,y,z+d*s),(side,y,z-d*s),(side,y+height,z-d*s),(side,y+height,z+d*s),shade2)
+    midnight=(.048,.097,.186)
+    blue=(.194,.521,.714)
+    teal=(.239,.878,.948)
+    ember=(1.,.488,.25)
+    lamp=(1.,.869,.549)
+    for index,(x,h,w,z) in enumerate(towers):
+        shade=(.051+.034*rng.random(),.134,.191+.105*rng.random())
+        tower(x,-.64,z,w,h+.64,3.5,shade)
+        tower(x,h,z,w+.32,.42,3.64,midnight)
+        crown=[2.1,.67,1.,2.9][index%4]
+        tower(x,h+.41,z,w*.74,crown,2.8,shade)
+        panel(x,h+.34,z+1.88,w*.89,.138,[teal,lamp,blue,ember][index%4])
+        if index%3!=0:
+            tower(x+w*.21,h+crown+.32,z,.136,4.1,1,midnight)
+            panel(x+w*.21,h+crown+4.3,z+.52,.23,.28,ember)
+        for side in [-1,1]:
+            px=x+side*w*.475
+            panel(px,.5,z+1.82,.24,h-.51,midnight)
+            panel(px,h*.61,z+1.84,.065,h*.355,teal if index%2 else ember)
+        count=int(h/1.85)
+        for deck in range(count):
+            py=deck*1.85+.54
+            panel(x,py-.22,z+1.769,w*.90,.162,midnight)
+            for bay in range(6):
+                sx=x+w*(bay-2.5)*.142
+                light=rng.choices([midnight,shade,blue,teal,ember,lamp],[6,3,4,1,1,1])[0]
+                panel(sx,py,z+1.782,w*.123,1.08,light)
+                if light!=midnight and rng.random()<.33:
+                    panel(sx,py+.51,z+1.79,w*.123,.126,shade)
+            if (deck+index)%4==0:
+                panel(x,py+1.16,z+1.83,w-.46,.15,blue)
+    # The civic signal tower has an octagonal lamp room and twin galleries.
+    x,z=-23.,-208.
+    tower(x,.0,z,1.38,44.37,1.57,midnight)
+    for dx in [-.39, .39]:
+        panel(x+dx,1.,z+.82,.157,41.1,teal)
+    for y,w,h,col in [(39.,3.12,.9,blue),(39.9,5.7,.65,midnight),(40.55,5.6,.23,ember),
+                       (40.78,4.36,2.33,lamp),(43.11,5.33,.7,midnight),
+                       (43.81,4.62,.22,teal),(44.03,3.2,.59,blue),(44.62,1.77,.5,midnight),
+                       (45.12,.21,4.75,teal),(49.87,.49,.4,ember)]:
+        tower(x,y,z,w,h,min(3.,w),col)
+    for j in range(-2,3):
+        panel(x+j*.87,40.78,z+1.552,.17,2.33,midnight)
+    obj=horizon_mesh(target,"BlueHourTowers",mat,verts,faces,colors)
+    print("CITY",len(faces))
     return obj
 
 
@@ -132,21 +263,15 @@ def build_slice(target, m):
     for offset in (-2.4, -1.2, 0.0, 1.2, 2.4):
         box(target, f"SliceSignLamp{offset}", (-4.45, 3.55, -37.0 + offset), (0.08, 0.38, 0.55), m["warm"], 0.03)
     box(target, "SliceDeliveryWindow", (-5.17, 1.25, -43.0), (0.08, 1.6, 2.8), m["warm"], 0.04)
-    cylinder_between(target, "ScooterFrame", (4.2, 0.45, -34.0), (5.4, 0.7, -34.0), 0.12, m["yellow"])
-    for x in (4.25, 5.35):
-        bpy.ops.mesh.primitive_torus_add(major_radius=0.34, minor_radius=0.07, major_segments=16, minor_segments=6, location=gp(x, 0.35, -34.0), rotation=(math.pi / 2.0, 0.0, 0.0))
-        bpy.context.object.data.materials.append(m["rubber"])
 
 
 def build_seawall(target, m):
-    for z in (-66.0, -74.0, -82.0, -88.0):
-        box(target, f"SeawallBenchSeat{z}", (8.5, 0.58, z), (2.6, 0.16, 0.75), m["wood"], 0.04)
-        for x in (7.55, 9.45):
-            cylinder_between(target, f"SeawallBenchLeg{x}_{z}", (x, 0.05, z), (x, 0.56, z), 0.055, m["steel"])
-    for z in (-69.0, -81.0):
-        for x in (-12.0, -7.0):
-            cylinder_between(target, f"CanopyPost{x}_{z}", (x, 0.0, z), (x, 4.8, z), 0.10, m["steel"])
-        box(target, f"CanopyRoof{z}", (-9.5, 4.75, z), (5.4, 0.12, 4.6), m["glass"], 0.03)
+    # Seats and glazing are rendered by the public works kit. Wooden runners
+    # and fenders belong to the dock along the far edge of the promenade.
+    for j in range(9):
+        z = -59.0 - j*4.0
+        box(target, f"QuayFender{j}", (15.42,.17,z), (.31,.92,.75),m["rubber"],.044)
+        box(target, f"QuayRail{j}", (15.41,1.26,z), (.31,.115,3.98),m["wood"],.026)
     for z in range(-92, -56, 3):
         cylinder_between(target, f"HarbourRailPost{z}", (15.4, 0.05, z), (15.4, 1.25, z), 0.045, m["steel"])
     for y in (0.42, 1.1):
@@ -160,10 +285,6 @@ def build_terminal(target, m):
     for z in (-123.0, -115.0, -107.0, -99.0):
         cylinder_between(target, f"TerminalRoofTruss{z}", (-11.5, 6.2, z), (11.5, 6.2, z), 0.16, m["yellow"], 10)
     box(target, "TerminalControlGlass", (-5.9, 3.3, -116.0), (0.14, 2.7, 6.0), m["glass"], 0.03)
-    for z in (-104.0, -112.0, -120.0):
-        box(target, f"CargoMachineBody{z}", (5.7, 1.4, z), (3.3, 2.6, 2.5), m["steel"], 0.14)
-        cylinder_between(target, f"CargoMachineRoller{z}", (4.1, 0.5, z), (7.3, 0.5, z), 0.22, m["rubber"], 12)
-        box(target, f"CargoMachineLamp{z}", (4.0, 2.2, z), (0.10, 0.38, 0.38), m["cyan"], 0.03)
 
 
 def build_pier(target, m):
@@ -171,11 +292,6 @@ def build_pier(target, m):
         cylinder_between(target, f"CraneMast{x}", (x, 0.0, -167.0), (x, 11.0, -167.0), 0.32, m["yellow"], 12)
         cylinder_between(target, f"CraneArm{x}", (x, 10.5, -167.0), (x + 7.0, 10.5, -167.0), 0.26, m["yellow"], 12)
         cylinder_between(target, f"CraneCable{x}", (x + 6.0, 10.4, -167.0), (x + 6.0, 2.4, -167.0), 0.035, m["steel"], 8)
-    for x in (-13.0, -6.0, 5.0, 12.0):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.36, depth=1.3, location=gp(x, 0.65, -169.0))
-        bpy.context.object.data.materials.append(m["yellow"])
-    box(target, "DepartureControlShell", (0.0, 1.7, -174.0), (3.5, 3.4, 1.6), m["charcoal"], 0.16)
-    box(target, "DepartureControlScreen", (0.0, 1.9, -173.16), (2.2, 1.2, 0.08), m["cyan"], 0.03)
 
 
 def build_harbour_backdrop(target, m):
@@ -195,19 +311,13 @@ def build_harbour_backdrop(target, m):
         (47.0, 26.0, 6.0, -215.0),
         (56.0, 16.0, 6.0, -219.0),
     )
-    for index, (x, height, width, z) in enumerate(skyline):
-        box(target, f"SkylineTower{index}", (x, height * 0.5, z), (width, height, 3.5), m["skyline"], 0.08)
-        for floor in range(2, int(height), 5):
-            light = m["warm"] if (index + floor) % 3 == 0 else m["cyan"]
-            box(target, f"SkylineLight{index}_{floor}", (x, float(floor), z + 1.8), (width * 0.46, 0.34, 0.08), light, 0.01)
-
-    # A fictional rain-line beacon gives the waterfront one readable vertical
-    # punctuation mark without reproducing a real building or city logo.
-    cylinder_between(target, "RainlineBeaconMast", (-23.0, 0.0, -208.0), (-23.0, 43.0, -208.0), 0.48, m["skyline"], 10)
-    cylinder_between(target, "RainlineBeaconLight", (-23.0, 31.0, -208.0), (-23.0, 40.5, -208.0), 0.78, m["cyan"], 10)
-    bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=2.4, radius2=0.35, depth=4.5, location=gp(-23.0, 45.25, -208.0))
-    bpy.context.object.name = "RainlineBeaconCrown"
-    bpy.context.object.data.materials.append(m["yellow"])
+    for mat in [m["mountain"], m["skyline"]]:
+        mat.use_backface_culling = True
+        tint = mat.node_tree.nodes.new("ShaderNodeVertexColor")
+        tint.layer_name = "Night"
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        mat.node_tree.links.new(tint.outputs["Color"], bsdf.inputs["Base Color"])
+    city(target, m["skyline"], skyline)
 
     far_ridge = (
         (-170.0, 0.0), (-150.0, 24.0), (-132.0, 38.0), (-112.0, 29.0),
@@ -239,7 +349,8 @@ def consolidate_by_material(target: bpy.types.Collection) -> int:
             obj.select_set(True)
         bpy.context.view_layer.objects.active = objects[0]
         bpy.ops.object.convert(target="MESH")
-        bpy.ops.object.join()
+        if len(objects)>1:
+            bpy.ops.object.join()
         objects[0].name = f"RainCity_{material_name}_Batch"
         count += 1
     return count
@@ -276,7 +387,7 @@ def main() -> None:
     bpy.context.scene["presentation_only"] = True
     bpy.context.scene["source_parts"] = source_parts
     bpy.context.scene["material_batches"] = batches
-    bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE))
+    bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE),compress=True)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=str(OUTPUT), export_format="GLB", use_selection=True, export_apply=True, export_materials="EXPORT", export_yup=True)
     print(f"Rain City foundry: parts={source_parts} batches={batches}")

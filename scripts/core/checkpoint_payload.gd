@@ -35,6 +35,14 @@ const DEFAULT_DIFFICULTY := "classic"
 const RUN_MODES := ["standard", "off_leash"]
 const MAX_PORTABLE_ACTIVE_TIME_MSEC := 9007199254740991
 
+## Retire only checkpoints owned by this build. An explicit user deletion
+## remains separate from automatic cleanup during launch and completion.
+static func retire(store: Node, slot: StringName = &"checkpoint") -> Error:
+	if store.has_method("has_newer_save") and store.has_newer_save(slot):
+		return OK
+	return store.delete_slot(slot)
+
+
 static func sanitize(raw: Dictionary) -> Dictionary:
 	# Returns {} when the payload cannot name a resumable scene; a corrupt save
 	# must read as "no checkpoint", never as invented progression.

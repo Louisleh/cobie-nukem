@@ -329,6 +329,8 @@ func _test_future_schema_write_guard() -> void:
 		for candidate: String in [path, path + ".bak", path + ".tmp"]:
 			if FileAccess.file_exists(candidate):
 				before[candidate] = FileAccess.get_file_as_bytes(candidate)
+		save_manager.load_slot(SLOT)
+		_expect(CheckpointPayload.retire(save_manager, SLOT) == OK, "%s skips automatic retirement" % scenario)
 		_expect(save_manager.save_slot(SLOT, _checkpoint_payload()) == ERR_FILE_UNRECOGNIZED, "%s future envelope blocks an older save" % scenario)
 		_expect(notifications.is_empty(), "%s rejected save emits no completion" % scenario)
 		for candidate: String in [path, path + ".bak", path + ".tmp"]:

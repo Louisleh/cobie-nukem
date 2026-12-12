@@ -307,7 +307,7 @@ func _begin_completion(objective_id: StringName) -> void:
 		_world_builder.enable_golden_ball()
 		narrative_message.emit("CAMPAIGN SAVE FAILED // FETCH BALL TO RETRY", 4.0)
 		return
-	var checkpoint_error: Error = manager.delete_slot(&"checkpoint")
+	var checkpoint_error: Error = CheckpointPayload.retire(manager)
 	if checkpoint_error != OK: push_error("Checkpoint cleanup failed: %s" % error_string(checkpoint_error))
 	narrative_message.emit(biome_profile.victory_line, 4.0); _completion_timer.start()
 

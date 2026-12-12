@@ -42,12 +42,7 @@ func _ready() -> void:
 	if starting_profile:
 		set_active_profile(starting_profile.duplicate(true))
 	else:
-		var fallback := InputProfileScript.new()
-		fallback.profile_id = "generic_gamepad"
-		fallback.display_name = "Generic Gamepad"
-		fallback.preset = "generic_gamepad"
-		fallback.ensure_defaults()
-		set_active_profile(fallback)
+		set_active_profile(InputProfileScript.new())
 	select_best_available_device()
 
 

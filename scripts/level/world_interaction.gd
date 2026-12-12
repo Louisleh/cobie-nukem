@@ -396,17 +396,7 @@ func _apply_authoring_state() -> void:
 
 
 func _can_interact(_actor: Node) -> bool:
-	if definition == null:
-		return false
-	if not _validation_errors.is_empty():
-		return false
-	if not definition.enabled:
-		return false
-	if definition.kind == WorldInteractionDefinition.Kind.HAZARD_ZONE:
-		return false
-	if _activated:
-		return false
-	return true
+	return _is_authorized() and not _activated and definition.kind != WorldInteractionDefinition.Kind.HAZARD_ZONE
 
 
 func _is_authorized() -> bool:
@@ -428,9 +418,14 @@ func _ensure_collision_shape() -> void:
 
 
 func _ensure_visual_if_empty() -> void:
+	const Inventory := preload("res://scripts/level/bluehour_inventory.gd")
 	for child in get_children():
 		if child is MeshInstance3D:
+			if child.name == &"ParksInventory":
+				Inventory.fit(self, definition, child)
 			return
+	if Inventory.fit(self, definition):
+		return
 	var visual := MeshInstance3D.new()
 	visual.mesh = BoxMesh.new()
 	add_child(visual)

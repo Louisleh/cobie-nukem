@@ -4,6 +4,8 @@ extends Node3D
 ## shapes, interaction groups and navigation sources stay in their scene.
 
 const KIT := preload("res://assets/models/environment/bluehour_alpine.glb")
+const HALL := preload("res://assets/models/environment/bluehour_cable_hall.glb")
+const HALL_SHADER := preload("res://assets/materials/bluehour_alpine/hall.gdshader")
 const FINISH := preload("res://assets/materials/bluehour_alpine/ridge.tres")
 const BANKS := {
 	-3: &"drift_forest", -39: &"drift_road",
@@ -15,7 +17,9 @@ const DRIVE_PIVOT := Vector3(-0.356, 0.005, 0.901)
 
 var _parts: Dictionary[StringName, Mesh] = {}
 var _machine_finish: ShaderMaterial
+var _hall_finish := ShaderMaterial.new()
 var _drums: Array[MeshInstance3D] = []
+var _sheaves: Array[MeshInstance3D] = []
 var _face: MeshInstance3D
 var _nose: MeshInstance3D
 var _bounce: Tween
@@ -34,13 +38,16 @@ static func install(geometry: Node3D, presentation: Node3D) -> void:
 
 func _fit(geometry: Node3D, presentation: Node3D) -> void:
 	set_process(false)
-	var source := KIT.instantiate()
-	for piece: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
-		_parts[piece.name] = piece.mesh
-	source.free()
+	for library: PackedScene in [KIT, HALL]:
+		var source := library.instantiate()
+		for piece: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+			_parts[piece.name] = piece.mesh
+		source.free()
 	_machine_finish = FINISH.duplicate() as ShaderMaterial
+	_hall_finish.shader = HALL_SHADER
 	_service_route(geometry)
 	_snowmen(presentation)
+	_cable_hall()
 	var settings := get_node_or_null("/root/SettingsManager")
 	if settings != null:
 		_still = bool(settings.get_value(&"accessibility", &"reduced_motion", false))
@@ -59,6 +66,47 @@ func _part(parent: Node3D, id: StringName, paint: ShaderMaterial, title: String)
 	visual.visibility_range_end_margin = 5.0
 	parent.add_child(visual)
 	return visual
+
+
+func _cable_hall() -> void:
+	# The root owns only visual geometry. Existing side walls, trim, floor,
+	# chairlift route, power switch and shutters stay in the world builder.
+	var station := Node3D.new()
+	station.name = "SummitLift"
+	station.position.z = -116.0
+	add_child(station)
+	# Only the simple roof envelope casts a shadow. The nested ironwork and
+	# lights are single-surface details with a shorter viewing range.
+	var cover := _part(station, &"eaves", _hall_finish, "Cornice")
+	cover.visibility_range_end = 0.0
+	var frame := _part(station, &"trusses", _hall_finish, "Frame")
+	frame.visibility_range_end = 144.0
+	frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var bays := _part(station, &"service_bays", _hall_finish, "Gallery")
+	bays.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for side in [-1.0, 1.0]:
+		var wheel := _part(station, &"sheave", _hall_finish, "SpindleLeft" if side < 0 else "SpindleRight")
+		wheel.position = Vector3(side * 2.73, 5.623, 0.327)
+		wheel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_sheaves.append(wheel)
+	_work_light(station, "Inbound", Vector3(1.22, 3.49, 11.94), Color("ff9c53"), 6.4)
+	_work_light(station, "Service", Vector3(3.91, 3.61, 1.12), Color("54d8fc"), 4.7)
+	_work_light(station, "Boarding", Vector3(-4.28, 3.58, -11.9), Color("ffb968"), 6.1)
+
+
+func _work_light(parent: Node3D, title: String, at: Vector3, tint: Color, energy: float) -> void:
+	var lamp := OmniLight3D.new()
+	lamp.name = title
+	lamp.position = at
+	lamp.light_color = tint
+	lamp.light_energy = energy
+	lamp.omni_range = 8.4
+	lamp.omni_attenuation = 0.84
+	lamp.shadow_enabled = false
+	lamp.distance_fade_enabled = true
+	lamp.distance_fade_begin = 15.0
+	lamp.distance_fade_length = 8.0
+	parent.add_child(lamp)
 
 
 func _service_route(geometry: Node3D) -> void:
@@ -165,6 +213,9 @@ func _bind_switches(level: Node) -> void:
 	if switches == null:
 		return
 	for child in switches.get_children():
+		if child is MountHoodChairlift:
+			_fit_ride(child)
+			continue
 		if not child is LevelSwitch:
 			continue
 		var switch := child as LevelSwitch
@@ -178,6 +229,24 @@ func _bind_switches(level: Node) -> void:
 		_sync(switch, false)
 
 
+func _fit_ride(chair: MountHoodChairlift) -> void:
+	# Replace only the placeholder plank. The matching line follows the same
+	# fixed endpoints and sits beneath the five decorative return chairs.
+	for piece in chair.get_children():
+		if not piece is MeshInstance3D or not piece.mesh is BoxMesh:
+			continue
+		if not (piece.mesh as BoxMesh).size.is_equal_approx(Vector3(2.2, 0.22, 1.2)):
+			continue
+		piece.mesh = _parts[&"passenger"]
+		piece.material_override = _hall_finish
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.visibility_range_end = 58.0
+		var carrier := _part(self, &"ride_line", _hall_finish, "RideLine")
+		carrier.position = Vector3(-7.134, 3.808, -141.0)
+		carrier.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return
+
+
 func _on_activation(_id: StringName, _actor: Node, switch: LevelSwitch) -> void:
 	# MountHoodWorldBuilder handles this signal first and may reject an
 	# out-of-order activation. Read the accepted state, never set it here.
@@ -188,6 +257,7 @@ func _sync(switch: LevelSwitch, animate: bool) -> void:
 	if switch.switch_id == POWER:
 		_powered = switch.is_active
 		_machine_finish.set_shader_parameter(&"powered", _powered)
+		_hall_finish.set_shader_parameter(&"powered", _powered)
 		set_process(_powered and not _still and not _drums.is_empty())
 	elif switch.switch_id == BOOP and switch.is_active and is_instance_valid(_face):
 		_face.mesh = _parts[&"beaming"]
@@ -210,3 +280,5 @@ func _setting_changed(section: StringName, key: StringName, value: Variant) -> v
 func _process(delta: float) -> void:
 	for drum in _drums:
 		drum.rotate_z(delta * 0.62)
+	for wheel in _sheaves:
+		wheel.rotate_z(delta * 0.44)

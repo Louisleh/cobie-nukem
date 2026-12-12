@@ -554,7 +554,7 @@ func _on_golden_ball_claimed(_actor: Node) -> void:
 		return
 	_committed_summary = summary
 	_objective_tracker.record(ObjectiveDefinition.Kind.COLLECT_ITEM, &"golden_tennis_ball")
-	if save_manager != null and save_manager.delete_slot(&"checkpoint") != OK:
+	if save_manager != null and CheckpointPayload.retire(save_manager) != OK:
 		push_warning("Campaign result saved, but Salmon Creek checkpoint cleanup failed")
 	if player is CobiePlayer:
 		player.health_armor.invulnerable_remaining = maxf(player.health_armor.invulnerable_remaining, 4.0)
