@@ -151,7 +151,8 @@ func _toggle_text(pressed: bool, item: CheckButton) -> void:
 func _switch(index: int) -> void:
 	_current = index
 	var tab := _tabs.get_child(index) as Button
-	tab.set_pressed_no_signal(true)
+	for item: Button in _tabs.get_children():
+		item.set_pressed_no_signal(item == tab)
 	_root.get_node("Panel/VBox/Title").text = TABS[index]
 	var compact: bool = TAB_GROUPS[index].size() > 8
 	_grid.add_theme_constant_override("v_separation", 3 if compact else 5)
@@ -170,4 +171,5 @@ func _switch(index: int) -> void:
 		for button in _tabs.get_children():
 			button.focus_neighbor_right = button.get_path_to(first)
 		first.focus_neighbor_top = first.get_path_to(tab)
+		_hint.text = first.tooltip_text
 	_root.get_node("%Scroll").scroll_vertical = 0

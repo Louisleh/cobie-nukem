@@ -76,6 +76,7 @@ else
 fi
 run_godot_test res://tests/run_tests.gd
 run_godot_test res://tests/unit/input_system_test.gd
+run_godot_test res://tests/unit/input_setup_test.gd
 run_godot_test res://tests/unit/hud_mouse_routing_test.gd
 run_godot_test res://tests/unit/pointer_capture_phase_test.gd
 run_godot_test res://tests/unit/touch_hud_layout_test.gd

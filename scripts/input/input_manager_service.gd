@@ -86,6 +86,11 @@ func _input(event: InputEvent) -> void:
 				"direction": signf(event.axis_value), "range": "directional"
 			})
 
+	# A captured key belongs to the profile. Never send that same press to
+	# a focused menu button or let a cancelled remap close the screen.
+	if _capture_action.is_empty() and is_inside_tree():
+		get_viewport().set_input_as_handled()
+
 
 func set_active_profile(profile: InputProfile) -> void:
 	active_profile = profile

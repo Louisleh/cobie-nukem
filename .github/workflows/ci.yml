@@ -35,7 +35,8 @@ jobs:
           python-version: '3.11'
 
       - name: Install Python dependencies for visual-quality tests
-        run: python3 -m pip install --quiet --only-binary=:all: "pillow==10.4.0" "numpy==2.1.2"
+        run: |
+          python3 -m pip install --quiet --only-binary=:all: "pillow==10.4.0" "numpy==2.1.2"
 
       - name: Record toolchain
         run: |
