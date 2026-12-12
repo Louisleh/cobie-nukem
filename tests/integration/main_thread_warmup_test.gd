@@ -28,7 +28,13 @@ func _run() -> void:
 	_clear_scene()
 	DirAccess.remove_absolute(destination_path)
 	DirAccess.remove_absolute(extra_path)
+	# The rejected cards exercise the real menu error cue. Eight simulated
+	# frames can pass before the audio driver mixes the queued voice stops.
+	# Allow a bounded interval of mixer time before checking process exit.
+	var drain_until := Time.get_ticks_msec() + 320
 	for frame in 8:
+		await process_frame
+	while Time.get_ticks_msec() < drain_until:
 		await process_frame
 	if failures.is_empty():
 		print("MAIN THREAD WARMUP TESTS: PASS")
