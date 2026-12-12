@@ -27,8 +27,10 @@ func _initialize() -> void:
 	await _check_difficulty_selector_contract()
 	await _check_responsive_title_contract()
 	_check_responsive_main_menu_contract()
+	_check_site_landing_paths()
 	_check_cobie_portrait_contract()
 	await _check_hud_safe_area_contract()
+	await _check_hud_reticle_alignment_contract()
 	await _check_death_screen_contract()
 	await _check_pause_restart_contract()
 	await _check_caption_contracts()
@@ -514,6 +516,41 @@ func _check_hud_safe_area_contract() -> void:
 	await process_frame
 
 
+func _check_hud_reticle_alignment_contract() -> void:
+	# Shipping HUD and camera share a viewport; the bottom bar does not crop 3D.
+	# Extract the real camera without starting player physics or weapon services.
+	var player := load("res://scenes/player/cobie_player.tscn").instantiate() as Node
+	var camera := player.get_node("Head/Camera") as Camera3D
+	var camera_pose := (player.get_node("Head") as Node3D).transform * camera.transform
+	camera.get_parent().remove_child(camera)
+	for child in camera.get_children():
+		child.free()
+	player.free()
+	camera.transform = camera_pose
+	var test_viewport := SubViewport.new()
+	test_viewport.own_world_3d = true
+	test_viewport.size = Vector2i(640, 360)
+	root.add_child(test_viewport)
+	test_viewport.add_child(camera)
+	camera.make_current()
+	var hud := load("res://scenes/ui/hud.tscn").instantiate() as GameHUD
+	test_viewport.add_child(hud)
+	var crosshair := hud.get_node("Root/Crosshair") as Control
+	for viewport_size in [Vector2i(640, 360), Vector2i(576, 360), Vector2i(480, 360), Vector2i(860, 360)]:
+		test_viewport.size = viewport_size
+		await process_frame
+		await process_frame
+		var forward_point := camera.global_position - camera.global_basis.z * 10.0
+		var projected_forward := camera.unproject_position(forward_point)
+		var reticle_center := crosshair.get_global_transform_with_canvas() * (crosshair.size * 0.5)
+		if crosshair.size.x <= 0.0 or crosshair.size.y <= 0.0 or not projected_forward.is_finite() or not reticle_center.is_finite():
+			failures.append("Shipping HUD/camera must expose valid reticle geometry at %s" % viewport_size)
+		elif reticle_center.distance_to(projected_forward) > 0.5:
+			failures.append("Shipping HUD reticle must align with camera forward at %s: reticle=%s projected=%s" % [viewport_size, reticle_center, projected_forward])
+	test_viewport.queue_free()
+	await process_frame
+
+
 func _check_boss_hud_contract() -> void:
 	var packed := load("res://scenes/ui/hud.tscn") as PackedScene
 	if packed == null:
@@ -526,11 +563,11 @@ func _check_boss_hud_contract() -> void:
 	if not hud.boss_panel.visible or not is_equal_approx(hud.boss_health_bar.value, 1.0):
 		failures.append("Boss HUD shows the live Walker at full health")
 	var viewport_width := root.get_visible_rect().size.x
-	if hud.boss_panel.size.x > 461.0 or hud.boss_panel.position.x < viewport_width * 0.5:
+	if hud.boss_panel.size.y > 48.0 or hud.boss_panel.size.x > 461.0 or hud.boss_panel.position.x < viewport_width * 0.5:
 		failures.append("Boss HUD remains compact and anchored to the right half of the viewport")
 	var tablet_layout := hud._boss_layout_for(Vector2(480.0, 360.0))
-	if tablet_layout.position.x > 20.0 or tablet_layout.size.x > 221.0 or tablet_layout.end.x > 240.0 or tablet_layout.position.y < 96.0:
-		failures.append("Boss HUD uses the compact left safety lane at tablet 4:3 instead of overlapping right actions: %s" % tablet_layout)
+	if tablet_layout.position.x > 20.0 or tablet_layout.size.x > 221.0 or tablet_layout.end.x > 240.0 or tablet_layout.position.y < 48.0 or tablet_layout.end.y > 100.0:
+		failures.append("Boss HUD stays in the shallow left top band at tablet 4:3, above boss silhouette and touch actions: %s" % tablet_layout)
 	hud.set_boss_state("ANIMAL CONTROL WALKER", &"defeated", 0.0)
 	if not hud.boss_panel.visible or not is_zero_approx(hud.boss_health_bar.value) or hud.boss_health_label.text != "0% HEALTH":
 		failures.append("Boss HUD visibly reaches zero during the defeat spectacle")
@@ -568,6 +605,16 @@ func _check_caption_contracts() -> void:
 		hud.show_caption("CAPTION SPAM %d" % index, 0, 0.05, "caption-spam-%d" % index)
 	if hud.get_caption_queue_size() > 4:
 		failures.append("Caption queue must remain within hard cap")
+	hud.clear_captions()
+	hud.show_boss_phase_caption("armor panels broken", 3.0)
+	hud.show_enemy_warning_caption("drone approaching", 1.0)
+	hud.show_caption("stale boss cue", GameHUD.CaptionCategory.BOSS_PHASE, 3.0)
+	hud.show_boss_phase_caption("Walker charging", 0.05)
+	if not hud.get_caption_text().contains("WALKER CHARGING") or hud.get_caption_queue_size() != 1:
+		failures.append("New boss phase replaces the stale active and queued phase captions")
+	await create_timer(0.1).timeout
+	if not hud.get_caption_text().contains("DRONE APPROACHING"):
+		failures.append("Replacing a boss phase preserves independent enemy warnings")
 	hud.clear_captions()
 	hud.show_boss_phase_caption("BOSS PHASE", 0.3)
 	hud.show_caption("past attack warning", GameHUD.CaptionCategory.ENEMY_WARNING, 1.2, "past-attack", 0.05)
@@ -712,3 +759,19 @@ func _check_pause_restart_contract() -> void:
 	game_state._set_phase(game_state.Phase.MENU)
 	pause.queue_free()
 	await process_frame
+
+
+func _check_site_landing_paths() -> void:
+	var cases := {
+		"/": "/",
+		"/play/": "/",
+		"/play/index.html": "/",
+		"/games/cobie-nukem/play/": "/games/cobie-nukem/",
+		"/games/cobie-nukem/play/index.html": "/games/cobie-nukem/",
+		"/nested/preview/": "/nested/preview/",
+	}
+	var controller := load("res://scripts/ui/menu_controller.gd") as GDScript
+	for path: String in cases:
+		var target := String(controller.call("site_landing_path", path))
+		if target != cases[path]:
+			failures.append("Return to Site at %s must target %s, got %s" % [path, cases[path], target])

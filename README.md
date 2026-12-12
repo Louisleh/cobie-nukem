@@ -2,7 +2,9 @@
 
 An original, macOS-first retro FPS vertical slice starring Cobie, an aviator-wearing labradoodle action hero. The canonical experience targets native macOS and an inexpensive flight stick; a keyboard/mouse-first Web build is secondary.
 
-> Status: ambitious family-playtest RC. The complete title-to-victory loop, magazine/reload combat, grounded footsteps, mission selector, playtest-report flow, accessibility UI, automated suite, and macOS/Web/itch packaging are implemented.
+**Blue Hour · 0.12.0-alpha.1** gives Cobie five places to get into trouble. Follow a stolen Golden Ball from a rain-soaked sports field into Animal Control’s records office. From the Doghouse, carry on through Rain City, Mount Hood, a lunar colony and Ventura Pier.
+
+This preview has a separate local profile. Existing campaign saves are left in their original location. Please keep a copy before switching builds. Hardware, accessibility and blind playtests are still needed.
 
 ## Requirements
 
@@ -11,7 +13,9 @@ An original, macOS-first retro FPS vertical slice starring Cobie, an aviator-wea
 - Python 3 for serving a local Web export
 - Godot 4.7 export templates for export commands
 
-The project deliberately uses GDScript and the Compatibility renderer so it can export to the Web. The retro UI is authored on a 320×180 canvas, while the 3D world renders at the output resolution for cleaner geometry and illustrated enemy sprites.
+The [Blue Hour art brief](docs/art-briefs/sc1-blue-hour.md) and [release notes](docs/RELEASE_NOTES.md) cover the newest work. The site archive includes the illustrated launcher. The itch.io archive opens the game directly.
+
+The project deliberately uses GDScript and the Compatibility renderer so it can export to the Web. The retro UI is authored on an adaptive 360-unit-high canvas, while the 3D world renders at the output resolution for cleaner geometry and illustrated enemy sprites.
 
 ## Quick start
 
@@ -34,7 +38,7 @@ Require both release exports and create distribution packages:
 
 ```bash
 QA_EXPORTS=1 bash tools/release_validate.sh
-SKIP_VALIDATION=1 VERSION=0.6.0-alpha.1 bash tools/package_release.sh
+SKIP_VALIDATION=1 bash tools/package_release.sh
 python3 -m http.server 8060 --directory builds/pages
 ```
 
@@ -62,6 +66,8 @@ Open `http://localhost:8060`. Browser joystick support is experimental; keyboard
 ## Default controls
 
 Keyboard/mouse defaults use WASD, mouse look, left/right mouse fire, E interact, Space jump, Shift run, R reload, Up/Down or debounced-wheel weapon cycle (or 1/2/3 direct selection), and Escape pause. Flight-stick Classic 1996, Hybrid, remapping, and calibration are implemented through the input subsystem and remain subject to physical hardware verification.
+
+Select **Gamepad** in Input Setup for two sticks, A to jump, X to interact, Y to reload and Start to pause. Custom profiles retain their saved mappings.
 
 The target Thrustmaster USB Joystick model 2960623 is **not verified on macOS** until it passes the physical checklist in the PRD. An M4 Mac mini requires a USB-A-to-USB-C adapter or hub.
 

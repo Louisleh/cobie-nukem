@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 	_stabilize_ground_height()
 	if is_dead:
 		return
-	_update_locomotion_presentation()
+	posture.step()
 	_health_label_time = maxf(0.0, _health_label_time - delta)
 	_update_health_bar_presentation()
 	velocity.x = _charge_direction.x * definition.move_speed * _speed_scale * 3.0

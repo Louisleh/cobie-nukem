@@ -195,12 +195,12 @@ func _test_rain_city_runtime_materials() -> void:
 		var mountain_bounds := mountain_batch.get_aabb()
 		_expect(mountain_bounds.size.x >= 300.0 and mountain_bounds.size.y >= 70.0, "Rain City north-shore silhouette spans the waterfront horizon at production scale")
 		var mountain_material := mountain_batch.get_surface_override_material(0) as StandardMaterial3D
-		_expect(mountain_material != null and mountain_material.resource_name == "rain_city_mountain_silhouette", "Rain City mountain backdrop uses its restrained silhouette material")
+		_expect(mountain_material != null and mountain_material.vertex_color_use_as_albedo and mountain_material.resource_name == "rain_city_mountain_silhouette", "Rain City mountain backdrop uses its restrained silhouette material")
 	if skyline_batch != null:
 		var skyline_bounds := skyline_batch.get_aabb()
 		_expect(skyline_bounds.size.x >= 100.0 and skyline_bounds.size.y >= 40.0, "Rain City harbour skyline and beacon read above the terminal roofline")
 		var skyline_material := skyline_batch.get_surface_override_material(0) as StandardMaterial3D
-		_expect(skyline_material != null and skyline_material.resource_name == "rain_city_skyline_silhouette", "Rain City skyline uses its dedicated distance-readable material")
+		_expect(skyline_material != null and skyline_material.vertex_color_use_as_albedo and skyline_material.resource_name == "rain_city_skyline_silhouette", "Rain City skyline uses its dedicated distance-readable material")
 	_expect(instance.find_children("*", "CollisionObject3D", true, false).is_empty(), "Rain City production presentation remains independent from gameplay collision")
 	var landmark := instance.get_node_or_null("SliceLandmark") as Node3D
 	_expect(landmark != null, "Slice landmark is installed in the playable presentation wrapper")
@@ -278,12 +278,12 @@ func _test_salmon_sign_faces() -> void:
 	kit.build(parent)
 	await process_frame
 	var labels := kit.find_children("*", "Label3D", true, false)
-	_expect(labels.size() == 6, "Salmon Creek presentation retains six authored landmark labels")
+	_expect(labels.size() == 12, "Salmon Creek keeps its ten landmarks and two facility state displays")
 	var scoreboard: Label3D
 	for candidate in labels:
 		var label := candidate as Label3D
 		_expect(not label.double_sided, "Landmark labels never expose mirrored back-face text")
-		if label.text.begins_with("SALMON CREEK"):
+		if label.text == "SALMON CREEK\nHOME  0  •  DOGS  1":
 			scoreboard = label
 	_expect(scoreboard != null, "Salmon Creek scoreboard label exists")
 	if scoreboard != null:

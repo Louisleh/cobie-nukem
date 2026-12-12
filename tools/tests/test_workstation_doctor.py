@@ -14,6 +14,7 @@ SPEC.loader.exec_module(doctor)
 
 class DoctorTests(unittest.TestCase):
     def test_stable_version(self):
+        self.assertEqual(doctor.template_version("4.7.stable.official.5b4e0cb0f"), "4.7.stable")
         self.assertEqual(doctor.template_version('4.7.1.stable.official.a13da4feb'), '4.7.1.stable')
 
     def test_reject_other_or_unstable_versions(self):

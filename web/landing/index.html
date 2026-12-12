@@ -2,33 +2,120 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1318">
-  <meta name="description" content="Play the Cobie Nukem retro FPS release candidate in your browser.">
-  <title>Cobie Nukem — Retro Mayhem 3D</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07162e">
+  <meta name="description" content="Play Cobie Nukem in your browser. A labradoodle, a stolen Golden Tennis Ball and a very bad night for Animal Control.">
+  <title>Cobie Nukem · Blue Hour</title>
+  <link rel="icon" type="image/svg+xml" href="pennant.svg">
+  <link rel="preload" href="assets/brass.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=__BUILD_VERSION__">
+  <script defer src="kickoff.js?v=__BUILD_VERSION__"></script>
 </head>
 <body>
   <main>
-    <section class="hero" aria-labelledby="game-title">
-      <div class="cover-wrap">
-        <img src="assets/cobie-nukem-cover.png" alt="Cobie, a heroic labradoodle, defending a stormy sports field from robots">
+    <section class="poster" id="poster" aria-labelledby="title">
+      <div class="scene">
+        <img src="assets/halftime.png" width="1254" height="1254" alt="Cobie in aviators and a leather jacket, lounging by the field at sunset." fetchpriority="high">
       </div>
-      <div class="copy">
-        <p class="eyebrow">Episode 1 // Salmon Creek</p>
-        <h1 id="game-title">Cobie Nukem</h1>
-        <p class="dek">A dog-powered retro action FPS. Break the rules, reclaim the field, and fetch the Golden Tennis Ball.</p>
-        <div class="actions">
-          <a class="play" href="play/">Play in browser</a>
+
+      <header class="masthead">
+        <div class="badge">
+          <img src="pennant.svg" width="60" height="52" alt="">
+          <span>Blue Hour</span>
         </div>
-        <p class="requirements">Keyboard and mouse recommended. Audio and pointer lock begin after your first click. Press Escape to pause.</p>
-        <dl>
-          <div><dt>Build</dt><dd>__BUILD_VERSION__</dd></div>
-          <div><dt>Revision</dt><dd>__GIT_REVISION__</dd></div>
-          <div><dt>Status</dt><dd>Playtest RC</dd></div>
-        </dl>
+        <button id="radio" class="utility" type="button" aria-label="Title music" aria-pressed="false" title="Play or pause Mud on the Seats" hidden>
+          <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span id="radio-label">Title music</span>
+        </button>
+        <audio id="theme" preload="none" loop src="assets/mud-on-the-seats.wav"></audio>
+      </header>
+
+      <div class="headline">
+        <p class="episode">Episode 01 <span></span> Salmon Creek</p>
+        <h1 id="title"><img src="assets/wordmark.svg" width="1440" height="864" alt="Cobie Nukem"></h1>
+        <div id="invitation">
+          <p class="tagline">They banned dogs from the field.<br><strong>Then they took his ball.</strong></p>
+          <div class="actions">
+            <a id="launch" class="ticket play" href="play/">
+              <svg viewBox="0 0 20 22" width="20" height="22" aria-hidden="true"><path d="M2 2 18 11 2 20Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+              Play in browser
+            </a>
+            <button id="controls" class="utility" type="button" aria-haspopup="dialog" hidden>
+              <svg viewBox="0 0 28 22" width="26" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M13 4 9 3Q4 2 3 8L1 16Q1 21 5 19L10 15H18L23 19Q27 21 27 16L25 8Q24 2 19 3L15 4Z"/>
+                <path d="M6 9H12M9 6V12"/><circle cx="18" cy="10" r="1"/><circle cx="21" cy="7" r="1"/>
+              </svg>
+              Controls
+            </button>
+          </div>
+          <noscript>JavaScript is required for the browser game.</noscript>
+        </div>
+        <section class="transfer" id="transfer" aria-label="Game download" hidden>
+          <div class="readout">
+            <h2 id="headline" role="status" tabindex="-1">Loading game</h2>
+            <span id="meter" aria-hidden="true"></span>
+          </div>
+          <progress id="progress" aria-labelledby="headline"></progress>
+          <p id="hint">Click or tap the title screen to start sound.</p>
+          <div class="recovery">
+            <button class="utility" id="cancel" type="button">Cancel</button>
+            <a id="direct" href="play/">Open game directly →</a>
+          </div>
+        </section>
       </div>
+
+      <footer>
+        <span class="platform"><span class="desktop">Keyboard + mouse</span><span class="touch"><span class="rotate">Turn sideways for </span>touch controls</span></span>
+        <span class="version">Preview &nbsp; __BUILD_VERSION__ &nbsp; / &nbsp; __GIT_REVISION__</span>
+      </footer>
+    </section>
+
+    <section id="game" aria-label="Cobie Nukem game" hidden>
+      <div class="bar">
+        <button id="leave" type="button">← Back</button>
+        <span class="desktop">Click inside to play &nbsp; · &nbsp; Esc to pause</span>
+        <span class="touch">Tap the game to play</span>
+        <button id="fullscreen" type="button" hidden>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 7V1H7M11 1H17V7M17 11V17H11M7 17H1V11"/></svg>
+          Full screen
+        </button>
+      </div>
+      <div id="pitch"></div>
     </section>
   </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="manual">
+      <div class="cover" role="img" aria-label="A muddy Cobie straightening his sunglasses in the rain."></div>
+      <div class="instructions">
+        <form method="dialog"><button class="close" aria-label="Close controls" autofocus>×</button></form>
+        <h2 id="guide-title">Controls</h2>
+        <p>Click inside the game to enable sound and capture the pointer.</p>
+        <dl>
+          <div><dt>Move</dt><dd>W A S D</dd></div>
+          <div><dt>Look around</dt><dd>Mouse</dd></div>
+          <div><dt>Primary / alternate</dt><dd>Left / right click</dd></div>
+          <div><dt>Switch</dt><dd>Scroll or 1, 2, 3</dd></div>
+          <div><dt>Reload</dt><dd>R</dd></div>
+          <div><dt>Use</dt><dd>E</dd></div>
+          <div><dt>Run</dt><dd>Shift</dd></div>
+          <div><dt>Jump</dt><dd>Space</dd></div>
+          <div><dt>Pause</dt><dd>Esc</dd></div>
+        </dl>
+        <h3>Touch</h3>
+        <p>Play in landscape. Use the two sticks to move and look. Flip the layout in Options for left-handed play. Tap the menu icon to pause.</p>
+        <a class="poster-art" href="assets/cobie-nukem-cover.png" download="Cobie-Nukem-Original-Cover.png">Download original cover ↓</a>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Leave the game?</h2>
+    <p>You’ll lose progress since your last checkpoint.</p>
+    <form method="dialog">
+      <button class="ticket" autofocus>Keep playing</button>
+      <button id="end">Leave</button>
+    </form>
+  </dialog>
 </body>
 </html>

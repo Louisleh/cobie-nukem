@@ -1,5 +1,11 @@
 # Decisions
 
+## D-022 — Rain City encounter holds contain the supported passage
+
+The existing Clear Area holds retain encounter-completion ownership while their collision spans the traversable passage and stops next-zone checkpoint advancement. The narrow 9.6 m slabs allowed supported side lanes around all four holds; Slice and Waterfront slabs also sat beyond their successor-zone bounds. Repair the existing gameplay-owned geometry rather than changing shared MissionRouteRuntime semantics, adding invisible guard systems or altering encounter content.
+
+The 2.4 m holds retain both authored cross-area sightlines. Actual-capsule ground and conservative jump-bound sweeps, closed/open/reset state checks and powered-return conjunction checks preserve the lower route, three loops and revisit contract. Presentation continues to dress the same authoritative dimensions without gaining collision ownership. Human readability, navigation and ordinary jump execution remain open.
+
 ## D-020 — Opening quality uses bounded author/critic loops, not autonomous score chasing
 
 Rain City remains the definitive vertical slice, while the title/startup experience and Salmon Creek's first 30 seconds become bounded WCB-008 child packets because they determine whether a player reaches that slice with trust and excitement. This is an opening-quality tranche, not new mission, weapon, enemy, economy, or meta-progression breadth. It does not remove `BETA`, close Rain City's human prerequisite, or transfer collision/navigation/progression ownership.
@@ -152,3 +158,25 @@ scene.
   changes, per the PRD nonfunctional requirement. Hosted-only remains a
   hardware fact, not a preference: TRELLIS.2 requires Linux plus an NVIDIA GPU
   with at least 24 GB VRAM.
+
+## D-SC1 — 2026-11-11 full Salmon Creek priority
+
+Explicit owner direction makes the complete Salmon Creek mission the definitive local sprint target, superseding Rain City-first ordering and opening-only restrictions. Preserve Rain City source/history and all human/device gates. No new content breadth, paid services, remote publication, or installed-build replacement. Actual reward interaction and bounded collision-aware boss attacks are required contracts; direct callback tests cannot certify player completion.
+
+WCB-SC1 integration contract: Salmon Creek retains its procedural route and two existing checkpoints. Its manifest explicitly opts into `presentation_uses_encounter_zones`; all five ZonePresentationProfiles must match its real encounter registry. Route-authored missions retain mandatory route validation. No synthetic checkpoint/patrol data is introduced merely to satisfy presentation validation. A focused test rejects missing profiles and accidental removal of this opt-in.
+
+WCB-SC1 bridge safety exception: recorded ordinary boss-entry strafing fell beside ConnectorD. Add low guardrails while preserving the10m bridge width, all gate placements and bidirectional center traversal. World-builder owns physics/navigation; the Blender kit owns only matching caps/ribs. Four lateral, four outer-lab forward/diagonal, and two center real-capsule regressions plus navigation/route contracts gate the change.
+
+### WCB-SC1 • Private Raincheck integration, December 11, 2026
+
+The November override still governs mission order. The title preloads the real field on rendered Compatibility targets. Only detached rendering samples are warmed. The parked world has no active gameplay until the existing route commits. SceneRouter keeps a single Music voice alive across the four front-end scenes, fades it on exit and owns teardown. The active menu stays responsible for its own focus, gestures and sound effects. The private project uses a distinct user data namespace, including when the packaged binary is invoked directly. The review launcher also redirects the home directory and save slots. A future public release must deliberately restore the normal profile policy.
+
+Input remains in the existing adapter. The live player consumes one timed jump edge on the floor or during coyote time, clears it on respawn, transport or input cancellation, and caps the two-dimensional movement vector without amplifying small analog input. Reversal acceleration is a profile setting. Authored state changes and hit tints stay immediate while sprite displacement eases between poses. The shared controller and visual-only landmark nodes add no autoload or save key.
+
+## D-021 — Focus loss retires only locally owned physical input
+
+The input service delegates its existing keyboard/mouse event cache to `PhysicalInputState` and clears that owner on application focus loss. Only a discrete action whose removed physical source was its last held source is rearmed. Shared touch/controller/engine action state, profile/device/calibration, axis latches and player momentum are not reset. This keeps recovery local without a global input release; deterministic service/player regression evidence remains separate from OS/hardware acceptance.
+
+## 2026-09-30 — Keep GUI touch mouse emulation out of player action matching
+
+A fresh packaged Web Pause-only touch consumed a Barkshot round. Keep Godot GUI emulation enabled, but reject device-emulated mouse-button events in PlayerInputAdapter.event_action before named-action matching. MobileControls already emits explicit named actions; physical mouse remains supported. Do not globally release or disable input to solve this ownership mismatch. Exact real-player negative/positive regression and fresh packaged controls are required; physical devices remain a separate gate.

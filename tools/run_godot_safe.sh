@@ -88,8 +88,11 @@ if [[ "$is_test_run" -eq 1 ]]; then
   else
     mkdir -p "$run_temp_dir/home"
     export HOME="$run_temp_dir/home"
+    export CFFIXED_USER_HOME="$run_temp_dir/home"
     export XDG_DATA_HOME="$run_temp_dir/home/.local/share"
     mkdir -p \
+      "$XDG_DATA_HOME/Cobie Blue Hour Preview" \
+      "$HOME/Library/Application Support/Cobie Blue Hour Preview" \
       "$XDG_DATA_HOME/godot/app_userdata/Cobie Nukem- Retro Mayhem 3D" \
       "$HOME/Library/Application Support/Godot/app_userdata/Cobie Nukem- Retro Mayhem 3D"
   fi

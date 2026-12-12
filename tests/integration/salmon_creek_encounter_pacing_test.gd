@@ -185,9 +185,11 @@ func _test_walker_pressure_phases_summons_and_recovery() -> void:
 	_expect(phase_ids == [&"exposed_core"], "First threshold communicates the exposed-core phase")
 	_expect(_count_pickups(level) == pickups_before + 1, "Exposed core deploys one authored health recovery")
 	walker.apply_damage(300.0)
+	await _wait_for_walker_phase(walker, AnimalControlWalker.BossPhase.CHARGE)
 	_expect(phase_ids == [&"exposed_core", &"charge"], "Second threshold communicates the charge phase")
 	_expect(_count_pickups(level) == pickups_before + 2, "Charge phase deploys one authored ammunition recovery")
 	walker.apply_damage(300.0)
+	await _wait_for_walker_phase(walker, AnimalControlWalker.BossPhase.FINAL_VULNERABILITY)
 	_expect(phase_ids == [&"exposed_core", &"charge", &"final_vulnerability"], "Final threshold communicates the exposed finishing core")
 	_expect(narrative.any(func(text: String) -> bool: return "EXPOSED CORE" in text), "Weak-point phase has an explicit player cue")
 	_expect(not level._golden_ball.enabled and not level._golden_ball.visible, "Golden Ball stays contained throughout live boss phases")
@@ -265,7 +267,9 @@ func _test_walker_phase_ordering_guardrail() -> void:
 	_expect(is_equal_approx(walker.health_fraction(), profile.phase_transition_fractions[0]), "Oversized damage stops at the authored phase floor")
 	_expect(not walker.is_dead, "Phase guardrail preserves intermediate telegraphs")
 	walker.apply_damage(100000.0)
+	await _wait_for_walker_phase(walker, AnimalControlWalker.BossPhase.CHARGE)
 	walker.apply_damage(100000.0)
+	await _wait_for_walker_phase(walker, AnimalControlWalker.BossPhase.FINAL_VULNERABILITY)
 	_expect(phase_events == [&"exposed_core", &"charge", &"final_vulnerability"], "Oversized follow-up hits still traverse every authored phase in order")
 	var defeated_events := [0]
 	walker.walker_defeated.connect(func() -> void: defeated_events[0] += 1)
@@ -312,3 +316,11 @@ func _count_pickups(level: EpisodeOneLevel) -> int:
 func _expect(condition: bool, label: String) -> void:
 	if not condition:
 		failures.append(label)
+
+
+func _wait_for_walker_phase(walker: AnimalControlWalker, phase: AnimalControlWalker.BossPhase) -> void:
+	var ticks := ceili((walker.combat_profile.phase_opening_timeout + 0.1) * Engine.physics_ticks_per_second)
+	for _tick in ticks:
+		if walker.boss_phase >= phase:
+			break
+		await physics_frame

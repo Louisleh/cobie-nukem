@@ -8,6 +8,8 @@ assert.ok(match, 'shipping menu navigation expression exists');
 const script = JSON.parse(match[1]);
 for (const [here, expected] of [
  ['http://127.0.0.1:8062/?touch=1', 'http://127.0.0.1:8062/'],
+ ['https://example.com/play/index.html', 'https://example.com/'],
+ ['https://example.com/games/cobie/play/index.html?touch=1#x', 'https://example.com/games/cobie/'],
  ['https://example.com/play/', 'https://example.com/'],
  ['https://example.com/cobie/play/?touch=1#x', 'https://example.com/cobie/'],
  ['https://example.com/preview/', 'https://example.com/preview/'],
@@ -21,4 +23,4 @@ for (const [here, expected] of [
   if (framed) assert.equal(window.location.href, here);
  }
 }
-console.log('PASS: shipping menu Return to Site URL across ten mount/frame cases');
+console.log('PASS: shipping menu Return to Site URL across fourteen mount/frame cases');

@@ -1,5 +1,15 @@
 # Build and Release
 
+## Blue Hour • 0.12.0-alpha.1
+
+The local preview uses the Godot 4.7 stable standard binary and matching templates. The hosted Linux workflow uses the 4.7.1 patch and Python 3.11. Keep the editor, runner and export templates paired on each machine. The preview profile name is `Cobie Blue Hour Preview`.
+
+For a fresh pair of exports run `QA_EXPORTS=1 bash tools/release_validate.sh` from the project root. Follow a successful run immediately with `SKIP_VALIDATION=1 bash tools/package_release.sh` on the same source. Running the packager without that environment variable repeats validation. Do not reuse a prior build directory after an edit without repeating export.
+
+The `-site.zip` archive includes a launcher, illustrated controls and a versioned game under `play/`. The `-itch.zip` archive opens the game directly at its root. Serve either extracted folder over HTTP. The packaging check compares the site pack with the newly exported Web pack. Keep unsigned or locally signed Mac builds off the public release.
+
+The historical notes below describe previous candidates and the general release process.
+
 ## Toolchain pin
 
 Use the standard Godot **4.7.1 stable** executable and matching export templates. Do not use a .NET editor/build. `project.godot` declares the `4.7` and `GL Compatibility` features; CI requests 4.7.1 explicitly to match the recovered workstation baseline.
@@ -65,7 +75,7 @@ Open `http://localhost:8060`. The preset is single-threaded and does not require
 After both exports pass, stage the landing page and create verified distribution archives:
 
 ```bash
-SKIP_VALIDATION=1 VERSION=0.11.0-alpha.1-rc1 bash tools/package_release.sh
+SKIP_VALIDATION=1 bash tools/package_release.sh
 python3 -m http.server 8060 --directory builds/pages
 ```
 
@@ -78,6 +88,24 @@ Omit `SKIP_VALIDATION=1` to have the packager rerun the full validator and both 
 CI does not notarize, claim physical hardware testing, perform a gameplay feel assessment, or establish asset licensing. Those remain explicit release checks.
 
 ## Release evidence
+
+### WCB-SC1 isolated local review
+
+Local review packages are staged as `builds/SalmonCreek-Local-<source-sha>/` with `BUILD-RECEIPT.json`, Web files, a macOS archive/app, and `Launch Salmon Creek.command`. Use the launcher so campaign writes go to that candidate's `review-saves` directory. Application preferences still use the existing preferences; back them up before tests that change settings. Do not launch the `.app` directly for automated review.
+
+Run the launcher directly, without `--path`: the release executable rejects that option. Before attaching UI automation, confirm that the isolated process actually started. UI app lookup can launch a stopped app without the launcher's environment; after Quit, confirm exit through process inspection or app inventory instead of looking up the app again.
+
+Capture **combined stdout/stderr** as well as any Godot `--log-file`. Shutdown diagnostics may appear only on stderr. A zero exit code or clean engine log alone does not establish a clean runtime. The release validator clears converted-resource caches and runs `tools/run_exported_contract.sh` against both actual PCKs; source resource checks do not replace those probes.
+
+The WCB-SC1 save incident and runtime review holds are recorded in `KNOWN_ISSUES.md` and `WORLD_CLASS_BUILDOUT_LOG.md`. A staged package is not authorization to publish, overwrite an installed build, or claim human/device acceptance.
+
+The frozen `7d20dc6` local package uses the matching Godot 4.7 debug template for macOS because a minimal particle-only reproduction isolates a shutdown diagnostic to the release template. The window identifies itself as DEBUG; no remote debugger or development bridge is enabled. The Web package remains a release export, and `macos-release-hold/` preserves the failed release-native artifact. Reproduce the additional Mac export with:
+
+```bash
+bash tools/run_godot_safe.sh --timeout 900 -- --headless --path . --export-debug macOS builds/macos-local-debug/CobieNukem.zip
+```
+
+The debug PCK also passes `tools/validate_export_pack.py` and `tools/run_exported_contract.sh`; actual packaged UI/combined-output verification is recorded separately. This local workaround does not clear the release-template shutdown gate.
 
 For a release candidate, record in release notes:
 

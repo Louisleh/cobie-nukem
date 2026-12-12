@@ -11,6 +11,7 @@ enum StartupPolicy { TOUCH_VISIBLE, NATIVE_CAPTURE, WEB_PRESERVE }
 static var _launch_capture_requested_msec := -1
 
 var capture_required := false
+@onready var _game_state := get_node_or_null("/root/GameState")
 
 
 func _ready() -> void:
@@ -19,7 +20,8 @@ func _ready() -> void:
 		StartupPolicy.TOUCH_VISIBLE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		StartupPolicy.NATIVE_CAPTURE:
-			request_capture()
+			# The player's parent starts the mission after its children are ready.
+			request_capture.call_deferred()
 		StartupPolicy.WEB_PRESERVE:
 			# Never write VISIBLE here. A Start-button request can still be pending in
 			# the browser while the gameplay scene enters the tree; forcing visibility
@@ -99,4 +101,4 @@ func _gameplay_active() -> bool:
 	if MobileControls.touchscreen_expected() or get_tree() == null or get_tree().paused:
 		return false
 	var player := get_parent() as CobiePlayer
-	return player != null and not player.is_dead
+	return player != null and not player.is_dead and (_game_state == null or _game_state.phase == _game_state.Phase.PLAYING)

@@ -1,0 +1,1487 @@
+{
+  "date": "2026-11-17",
+  "game_source": "7d20dc6ec8bf2ff5dd7a5b1c7d7d8f547ed1c209",
+  "checkout": "3ae8071",
+  "engine": "4.7.stable.official.5b4e0cb0f",
+  "machine": [
+    "Mac16,12",
+    "17179869184",
+    "Apple M4",
+    "27.2.1"
+  ],
+  "local_evidence_root": "outputs/salmon-assessment-20261117",
+  "automated": {
+    "import": "pass",
+    "core": "pass",
+    "focused_exit_codes": {
+      "unit/combat_test_runner": 0,
+      "unit/enemy_presentation_profile_test": 0,
+      "unit/imported_audio_contract_test": 0,
+      "unit/mission_audio_director_test": 0,
+      "unit/salmon_foundry_contract_test": 0,
+      "integration/test_episode_1_level": 0,
+      "integration/salmon_creek_encounter_pacing_test": 0,
+      "integration/salmon_creek_opening_presentation_test": 0,
+      "integration/checkpoint_physics_test": 0,
+      "integration/salmon_bridge_collision_test": 0,
+      "integration/salmon_walker_charge_test": 0,
+      "integration/adversarial_state_test": 0,
+      "integration/vertical_slice_soak_test": 0
+    }
+  },
+  "native_routes": {
+    "interrupted_realtime": {
+      "log": "native/live-observed-route.log",
+      "zone_crossings": [
+        {
+          "elapsed_simulation_seconds": 0.017,
+          "event": "zone",
+          "zone": "forbidden_field"
+        },
+        {
+          "elapsed_simulation_seconds": 9.633,
+          "event": "zone",
+          "zone": "equipment_shed"
+        },
+        {
+          "elapsed_simulation_seconds": 17.383,
+          "event": "zone",
+          "zone": "maintenance_tunnels"
+        },
+        {
+          "elapsed_simulation_seconds": 26.817,
+          "event": "zone",
+          "zone": "compliance_lab"
+        }
+      ],
+      "end": {
+        "checkpoint": "lab_entry",
+        "checkpoint_position": [
+          0.0,
+          2.5,
+          -86.0
+        ],
+        "completed_signal_observed": false,
+        "elapsed_simulation_seconds": 43.25,
+        "elapsed_wall_seconds": 44.685,
+        "event": "summary",
+        "evidence_class": "scripted_player_input",
+        "health": 90.0,
+        "kills": 12,
+        "maximum_stationary_seconds": 3.01666666666666,
+        "position": [
+          0.489,
+          0.001,
+          -119.773
+        ],
+        "reason": "Startup resume input failed or later focus was lost",
+        "result": "paused_externally",
+        "shots": 35,
+        "waypoint": "arena_entry",
+        "zone": "compliance_lab"
+      },
+      "shots_by_weapon": {
+        "pawstol": 26,
+        "barkshot": 7,
+        "fetch_launcher": 2
+      },
+      "actions": [
+        {
+          "detail": [
+            "EXPOSE THE ANIMAL COMPLIANCE FACILITY"
+          ],
+          "s": 0.0,
+          "type": "objective"
+        },
+        {
+          "detail": [
+            "lab_entry"
+          ],
+          "s": 26.7,
+          "type": "checkpoint"
+        },
+        {
+          "detail": [
+            "OVERRIDE ANIMAL CONTROL"
+          ],
+          "s": 26.8,
+          "type": "objective"
+        },
+        {
+          "detail": [
+            5.0,
+            0.0
+          ],
+          "s": 34.55,
+          "type": "damage"
+        },
+        {
+          "detail": [
+            5.0,
+            0.0
+          ],
+          "s": 35.317,
+          "type": "damage"
+        },
+        {
+          "detail": [
+            "DEFEAT THE ANIMAL CONTROL WALKER"
+          ],
+          "s": 40.667,
+          "type": "objective"
+        }
+      ],
+      "frame_wall_time_by_zone": [
+        {
+          "frames": 561,
+          "max_ms": 158.45,
+          "median_ms": 16.669,
+          "over100": 2,
+          "p95_ms": 17.846,
+          "p99_ms": 22.016,
+          "zone": "forbidden_field"
+        },
+        {
+          "frames": 454,
+          "max_ms": 101.614,
+          "median_ms": 16.662,
+          "over100": 2,
+          "p95_ms": 17.61,
+          "p99_ms": 23.869,
+          "zone": "equipment_shed"
+        },
+        {
+          "frames": 560,
+          "max_ms": 103.838,
+          "median_ms": 16.668,
+          "over100": 1,
+          "p95_ms": 17.869,
+          "p99_ms": 18.424,
+          "zone": "maintenance_tunnels"
+        },
+        {
+          "frames": 982,
+          "max_ms": 100.711,
+          "median_ms": 16.649,
+          "over100": 1,
+          "p95_ms": 18.106,
+          "p99_ms": 19.06,
+          "zone": "compliance_lab"
+        }
+      ],
+      "output": {
+        "claim_to_finish_sim_s": -1,
+        "driver": "gl_compatibility",
+        "texture": "(2560.0, 1440.0)",
+        "window": "(1280, 720)"
+      }
+    },
+    "complete_realtime": {
+      "log": "native/live-independent-route.log",
+      "zone_crossings": [
+        {
+          "elapsed_simulation_seconds": 0.017,
+          "event": "zone",
+          "zone": "forbidden_field"
+        },
+        {
+          "elapsed_simulation_seconds": 9.667,
+          "event": "zone",
+          "zone": "equipment_shed"
+        },
+        {
+          "elapsed_simulation_seconds": 17.417,
+          "event": "zone",
+          "zone": "maintenance_tunnels"
+        },
+        {
+          "elapsed_simulation_seconds": 27.933,
+          "event": "zone",
+          "zone": "compliance_lab"
+        },
+        {
+          "elapsed_simulation_seconds": 43.667,
+          "event": "zone",
+          "zone": "walker_arena"
+        }
+      ],
+      "end": {
+        "checkpoint": "lab_entry",
+        "checkpoint_position": [
+          0.0,
+          2.5,
+          -86.0
+        ],
+        "completed_signal_observed": true,
+        "elapsed_simulation_seconds": 64.117,
+        "elapsed_wall_seconds": 65.496,
+        "event": "summary",
+        "evidence_class": "scripted_player_input",
+        "health": 74.85,
+        "kills": 16,
+        "maximum_stationary_seconds": 5.46666666666636,
+        "position": [
+          0.179,
+          0.001,
+          -143.568
+        ],
+        "reason": "Normal level_completed signal observed",
+        "result": "completed",
+        "shots": 48,
+        "waypoint": "golden_ball",
+        "zone": "walker_arena"
+      },
+      "shots_by_weapon": {
+        "pawstol": 26,
+        "barkshot": 14,
+        "fetch_launcher": 8
+      },
+      "actions": [
+        {
+          "detail": [
+            "EXPOSE THE ANIMAL COMPLIANCE FACILITY"
+          ],
+          "s": 0.0,
+          "type": "objective"
+        },
+        {
+          "detail": [
+            5.0,
+            0.0
+          ],
+          "s": 26.467,
+          "type": "damage"
+        },
+        {
+          "detail": [
+            "lab_entry"
+          ],
+          "s": 27.833,
+          "type": "checkpoint"
+        },
+        {
+          "detail": [
+            "OVERRIDE ANIMAL CONTROL"
+          ],
+          "s": 27.917,
+          "type": "objective"
+        },
+        {
+          "detail": [
+            13.0,
+            0.0
+          ],
+          "s": 30.233,
+          "type": "damage"
+        },
+        {
+          "detail": [
+            7.15,
+            0.0
+          ],
+          "s": 30.233,
+          "type": "damage"
+        },
+        {
+          "detail": [
+            "cracked_wall"
+          ],
+          "s": 31.867,
+          "type": "secret"
+        },
+        {
+          "detail": [
+            "salmon_secret_hatch"
+          ],
+          "s": 37.467,
+          "type": "secret"
+        },
+        {
+          "detail": [
+            "DEFEAT THE ANIMAL CONTROL WALKER"
+          ],
+          "s": 39.017,
+          "type": "objective"
+        },
+        {
+          "detail": [
+            "CANNONS",
+            "EXPOSED_CORE"
+          ],
+          "s": 48.417,
+          "type": "phase"
+        },
+        {
+          "detail": [
+            "EXPOSED_CORE",
+            "CHARGE"
+          ],
+          "s": 49.15,
+          "type": "phase"
+        },
+        {
+          "detail": [
+            "walker_charge"
+          ],
+          "s": 50.583,
+          "type": "walker_attack"
+        },
+        {
+          "detail": [
+            "CHARGE",
+            "FINAL_VULNERABILITY"
+          ],
+          "s": 53.35,
+          "type": "phase"
+        },
+        {
+          "detail": [],
+          "s": 54.817,
+          "type": "walker_defeated"
+        },
+        {
+          "detail": [
+            "RECOVER THE GOLDEN TENNIS BALL"
+          ],
+          "s": 54.817,
+          "type": "objective"
+        },
+        {
+          "detail": [
+            "FINAL_VULNERABILITY",
+            "DEFEATED"
+          ],
+          "s": 54.817,
+          "type": "phase"
+        },
+        {
+          "detail": [
+            "RECOVER THE GOLDEN TENNIS BALL"
+          ],
+          "s": 57.7,
+          "type": "objective"
+        },
+        {
+          "detail": [],
+          "s": 60.6,
+          "type": "ball_claim"
+        }
+      ],
+      "frame_wall_time_by_zone": [
+        {
+          "frames": 567,
+          "max_ms": 169.891,
+          "median_ms": 16.671,
+          "over100": 2,
+          "p95_ms": 20.613,
+          "p99_ms": 26.545,
+          "zone": "forbidden_field"
+        },
+        {
+          "frames": 452,
+          "max_ms": 115.282,
+          "median_ms": 16.683,
+          "over100": 1,
+          "p95_ms": 18.62,
+          "p99_ms": 22.034,
+          "zone": "equipment_shed"
+        },
+        {
+          "frames": 626,
+          "max_ms": 102.632,
+          "median_ms": 16.652,
+          "over100": 1,
+          "p95_ms": 18.346,
+          "p99_ms": 19.771,
+          "zone": "maintenance_tunnels"
+        },
+        {
+          "frames": 938,
+          "max_ms": 106.356,
+          "median_ms": 16.682,
+          "over100": 1,
+          "p95_ms": 18.184,
+          "p99_ms": 19.563,
+          "zone": "compliance_lab"
+        },
+        {
+          "frames": 1211,
+          "max_ms": 116.057,
+          "median_ms": 16.669,
+          "over100": 2,
+          "p95_ms": 18.543,
+          "p99_ms": 22.433,
+          "zone": "walker_arena"
+        }
+      ],
+      "output": {
+        "claim_to_finish_sim_s": 3.51666666666647,
+        "driver": "gl_compatibility",
+        "texture": "(2560.0, 1440.0)",
+        "window": "(1280, 720)"
+      }
+    },
+    "fixed_30fps_movie": {
+      "log": "native/movie-observed-route.log",
+      "zone_crossings": [
+        {
+          "elapsed_simulation_seconds": 0.017,
+          "event": "zone",
+          "zone": "forbidden_field"
+        },
+        {
+          "elapsed_simulation_seconds": 9.7,
+          "event": "zone",
+          "zone": "equipment_shed"
+        },
+        {
+          "elapsed_simulation_seconds": 22.333,
+          "event": "zone",
+          "zone": "maintenance_tunnels"
+        },
+        {
+          "elapsed_simulation_seconds": 31.383,
+          "event": "zone",
+          "zone": "compliance_lab"
+        },
+        {
+          "elapsed_simulation_seconds": 47.467,
+          "event": "zone",
+          "zone": "walker_arena"
+        }
+      ],
+      "end": {
+        "checkpoint": "lab_entry",
+        "checkpoint_position": [
+          0.0,
+          2.5,
+          -86.0
+        ],
+        "completed_signal_observed": true,
+        "elapsed_simulation_seconds": 64.033,
+        "elapsed_wall_seconds": 24.788,
+        "event": "summary",
+        "evidence_class": "scripted_player_input",
+        "health": 100.0,
+        "kills": 17,
+        "maximum_stationary_seconds": 5.49999999999969,
+        "position": [
+          0.034,
+          0.001,
+          -143.556
+        ],
+        "reason": "Normal level_completed signal observed",
+        "result": "completed",
+        "shots": 53,
+        "waypoint": "golden_ball",
+        "zone": "walker_arena"
+      },
+      "shots_by_weapon": {
+        "pawstol": 33,
+        "barkshot": 18,
+        "fetch_launcher": 2
+      },
+      "actions": [
+        {
+          "detail": [
+            "EXPOSE THE ANIMAL COMPLIANCE FACILITY"
+          ],
+          "s": 0.0,
+          "type": "objective"
+        },
+        {
+          "detail": [
+            5.0,
+            0.0
+          ],
+          "s": 14.7,
+          "type": "damage"
+        },
+        {
+          "detail": [
+            "lab_entry"
+          ],
+          "s": 31.283,
+          "type": "checkpoint"
+        },
+        {
+          "detail": [
+            "OVERRIDE ANIMAL CONTROL"
+          ],
+          "s": 31.367,
+          "type": "objective"
+        },
+        {
+          "detail": [
+            "DEFEAT THE ANIMAL CONTROL WALKER"
+          ],
+          "s": 41.7,
+          "type": "objective"
+        },
+        {
+          "detail": [
+            "walker_cannons"
+          ],
+          "s": 50.967,
+          "type": "walker_attack"
+        },
+        {
+          "detail": [
+            "CANNONS",
+            "EXPOSED_CORE"
+          ],
+          "s": 51.733,
+          "type": "phase"
+        },
+        {
+          "detail": [
+            "EXPOSED_CORE",
+            "CHARGE"
+          ],
+          "s": 52.467,
+          "type": "phase"
+        },
+        {
+          "detail": [
+            "CHARGE",
+            "FINAL_VULNERABILITY"
+          ],
+          "s": 53.933,
+          "type": "phase"
+        },
+        {
+          "detail": [
+            "final_vulnerability"
+          ],
+          "s": 55.55,
+          "type": "walker_attack"
+        },
+        {
+          "detail": [
+            "final_vulnerability"
+          ],
+          "s": 57.05,
+          "type": "walker_attack"
+        },
+        {
+          "detail": [],
+          "s": 57.2,
+          "type": "walker_defeated"
+        },
+        {
+          "detail": [
+            "RECOVER THE GOLDEN TENNIS BALL"
+          ],
+          "s": 57.2,
+          "type": "objective"
+        },
+        {
+          "detail": [
+            "FINAL_VULNERABILITY",
+            "DEFEATED"
+          ],
+          "s": 57.2,
+          "type": "phase"
+        },
+        {
+          "detail": [
+            "RECOVER THE GOLDEN TENNIS BALL"
+          ],
+          "s": 60.1,
+          "type": "objective"
+        },
+        {
+          "detail": [],
+          "s": 60.5,
+          "type": "ball_claim"
+        }
+      ],
+      "frame_wall_time_by_zone": [],
+      "output": {
+        "claim_to_finish_sim_s": 3.53333333333314,
+        "driver": "gl_compatibility",
+        "texture": "(2560.0, 1440.0)",
+        "window": "(1280, 720)"
+      }
+    }
+  },
+  "production_player": [
+    {
+      "after": {
+        "armor": 0.0,
+        "checkpoint": "lab_entry",
+        "checkpoint_xyz": [
+          0.0,
+          2.5,
+          -86.0
+        ],
+        "dead": false,
+        "deaths": 0,
+        "grounded": true,
+        "health": 100.0,
+        "xyz": [
+          0.0,
+          0.000158407259732485,
+          -89.8527069091797
+        ]
+      },
+      "after_strafe": {
+        "armor": 0.0,
+        "checkpoint": "start",
+        "checkpoint_xyz": [
+          0.0,
+          1.10000002384186,
+          10.0
+        ],
+        "dead": false,
+        "deaths": 0,
+        "grounded": true,
+        "health": 100.0,
+        "xyz": [
+          0.0,
+          0.000158407259732485,
+          -84.5
+        ]
+      },
+      "before": {
+        "armor": 0.0,
+        "checkpoint": "start",
+        "checkpoint_xyz": [
+          0.0,
+          1.10000002384186,
+          10.0
+        ],
+        "dead": false,
+        "deaths": 0,
+        "grounded": true,
+        "health": 100.0,
+        "xyz": [
+          0.0,
+          0.000158407259732485,
+          -84.5
+        ]
+      },
+      "checkpoint_signals": [
+        "lab_entry"
+      ],
+      "flank": 0.0,
+      "probe": "lab_checkpoint",
+      "traversed": true
+    },
+    {
+      "after_explicit_retry": {
+        "armor": 100.0,
+        "checkpoint": "lab_entry",
+        "checkpoint_xyz": [
+          0.0,
+          2.5,
+          -86.0
+        ],
+        "dead": false,
+        "deaths": 1,
+        "grounded": false,
+        "health": 100.0,
+        "xyz": [
+          0.0,
+          0.730555057525635,
+          -86.0
+        ]
+      },
+      "after_idle": {
+        "armor": 0.0,
+        "checkpoint": "lab_entry",
+        "checkpoint_xyz": [
+          0.0,
+          2.5,
+          -86.0
+        ],
+        "dead": true,
+        "deaths": 1,
+        "grounded": false,
+        "health": 0.0,
+        "xyz": [
+          5.0,
+          -11.7683076858521,
+          -173.986785888672
+        ]
+      },
+      "after_walk": {
+        "armor": 0.0,
+        "checkpoint": "lab_entry",
+        "checkpoint_xyz": [
+          0.0,
+          2.5,
+          -86.0
+        ],
+        "dead": true,
+        "deaths": 1,
+        "grounded": false,
+        "health": 0.0,
+        "xyz": [
+          5.0,
+          -8.17894268035889,
+          -172.765899658203
+        ]
+      },
+      "before": {
+        "armor": 0.0,
+        "checkpoint": "lab_entry",
+        "checkpoint_xyz": [
+          0.0,
+          2.5,
+          -86.0
+        ],
+        "dead": false,
+        "deaths": 0,
+        "grounded": true,
+        "health": 100.0,
+        "xyz": [
+          5.0,
+          0.00105468928813934,
+          -162.0
+        ]
+      },
+      "probe": "arena_back_edge",
+      "scene_unchanged": true
+    },
+    {
+      "after": {
+        "armor": 0.0,
+        "checkpoint": "start",
+        "checkpoint_xyz": [
+          0.0,
+          1.10000002384186,
+          10.0
+        ],
+        "dead": false,
+        "deaths": 0,
+        "grounded": true,
+        "health": 100.0,
+        "xyz": [
+          -5.99999809265137,
+          0.000158407259732485,
+          -89.8527069091797
+        ]
+      },
+      "after_strafe": {
+        "armor": 0.0,
+        "checkpoint": "start",
+        "checkpoint_xyz": [
+          0.0,
+          1.10000002384186,
+          10.0
+        ],
+        "dead": false,
+        "deaths": 0,
+        "grounded": true,
+        "health": 100.0,
+        "xyz": [
+          -5.5749979019165,
+          0.000158407259732485,
+          -84.5
+        ]
+      },
+      "before": {
+        "armor": 0.0,
+        "checkpoint": "start",
+        "checkpoint_xyz": [
+          0.0,
+          1.10000002384186,
+          10.0
+        ],
+        "dead": false,
+        "deaths": 0,
+        "grounded": true,
+        "health": 100.0,
+        "xyz": [
+          -3.0,
+          0.000158407259732485,
+          -84.5
+        ]
+      },
+      "checkpoint_signals": [],
+      "flank": -1.0,
+      "probe": "lab_checkpoint",
+      "traversed": true
+    },
+    {
+      "after": {
+        "armor": 0.0,
+        "checkpoint": "start",
+        "checkpoint_xyz": [
+          0.0,
+          1.10000002384186,
+          10.0
+        ],
+        "dead": false,
+        "deaths": 0,
+        "grounded": true,
+        "health": 100.0,
+        "xyz": [
+          5.99999809265137,
+          0.000158407259732485,
+          -89.8527069091797
+        ]
+      },
+      "after_strafe": {
+        "armor": 0.0,
+        "checkpoint": "start",
+        "checkpoint_xyz": [
+          0.0,
+          1.10000002384186,
+          10.0
+        ],
+        "dead": false,
+        "deaths": 0,
+        "grounded": true,
+        "health": 100.0,
+        "xyz": [
+          5.5749979019165,
+          0.000158407259732485,
+          -84.5
+        ]
+      },
+      "before": {
+        "armor": 0.0,
+        "checkpoint": "start",
+        "checkpoint_xyz": [
+          0.0,
+          1.10000002384186,
+          10.0
+        ],
+        "dead": false,
+        "deaths": 0,
+        "grounded": true,
+        "health": 100.0,
+        "xyz": [
+          3.0,
+          0.000158407259732485,
+          -84.5
+        ]
+      },
+      "checkpoint_signals": [],
+      "flank": 1.0,
+      "probe": "lab_checkpoint",
+      "traversed": true
+    }
+  ],
+  "staged_mission": [
+    {
+      "activations": [
+        "lab_entry"
+      ],
+      "end": "(0.0, 0.000158, -91.57491)",
+      "flank": 0.0,
+      "minimum_y": 0.000158407259732485,
+      "passed_checkpoint_band": true,
+      "probe": "lab_checkpoint",
+      "started_grounded": true
+    },
+    {
+      "activations": [],
+      "end": "(-5.999998, 0.000158, -91.57491)",
+      "flank": -1.0,
+      "minimum_y": 0.000158407259732485,
+      "passed_checkpoint_band": true,
+      "probe": "lab_checkpoint",
+      "started_grounded": true
+    },
+    {
+      "activations": [],
+      "end": "(5.999998, 0.000158, -90.50461)",
+      "flank": 1.0,
+      "minimum_y": 0.000158407259732485,
+      "passed_checkpoint_band": true,
+      "probe": "lab_checkpoint",
+      "started_grounded": true
+    },
+    {
+      "end": "(5.0, -10.73641, -173.5766)",
+      "fell": true,
+      "minimum_y": -10.7364082336426,
+      "probe": "arena_back_edge",
+      "started_grounded": true
+    },
+    {
+      "defeat_still_completed": true,
+      "new_objective_events_after_retry": 0,
+      "objective_after_retry": "RECOVER THE GOLDEN TENNIS BALL",
+      "objective_at_reward": "RECOVER THE GOLDEN TENNIS BALL",
+      "probe": "preclaim_restart",
+      "replacement_alive": true,
+      "reward_enabled_after_retry": false,
+      "staged_visible_unclaimed_reward": true
+    }
+  ],
+  "saturated_audio": [
+    {
+      "active_after_cold": 16,
+      "active_after_warm": 18,
+      "active_after_warm_critical": 17,
+      "active_before_cold": 16,
+      "active_before_warm_critical": 16,
+      "cap": 16,
+      "cold_critical_started": false,
+      "critical_available_below_cap": true,
+      "critical_cue": "walker_vocal",
+      "filler_started": 16,
+      "quality": "res://resources/quality/web_ipad.tres",
+      "refill_started": 16,
+      "warm_critical_started": true,
+      "warm_local_started": true,
+      "warm_spatial_started": true
+    }
+  ],
+  "hud_input": [
+    {
+      "condition": "launch coordinate",
+      "handled": true,
+      "hover": "/root/@SubViewport@24/HUD/Root/BottomBar",
+      "unhandled": 0
+    },
+    {
+      "condition": "recapture coordinate",
+      "handled": false,
+      "hover": "",
+      "unhandled": 1
+    },
+    {
+      "condition": "launch coordinate with passive bar",
+      "handled": false,
+      "hover": "",
+      "unhandled": 1
+    }
+  ],
+  "blender": [
+    {
+      "asset": "salmon_creek_walker.blend",
+      "blender": "5.2.0 LTS",
+      "mesh_objects": 107,
+      "material_names": [
+        "Charcoal structural steel",
+        "Compact red threat sensor",
+        "Cream municipal markings",
+        "Dark joint steel",
+        "Hydraulic piston steel",
+        "Material",
+        "Municipal teal enamel",
+        "Ochre impound armor",
+        "Recoverable cyan core",
+        "Restrained amber warning"
+      ],
+      "actions": 0,
+      "cameras": [
+        [
+          "Fixed level orthographic atlas camera",
+          "ORTHO"
+        ]
+      ],
+      "lights": [
+        "Area",
+        "Area.001",
+        "Area.002"
+      ],
+      "examples": [
+        {
+          "object": "Dark structural chassis",
+          "dimensions": [
+            2.3,
+            1.3,
+            1.52
+          ]
+        },
+        {
+          "object": "Cyan core aperture",
+          "dimensions": [
+            0.36,
+            0.36,
+            0.025
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "salmon_creek_facility_foundry.blend",
+      "blender": "5.2.0 LTS",
+      "mesh_objects": 8,
+      "material_names": [
+        "Facility Bone Enamel",
+        "Facility Damp Cedar",
+        "Facility Evergreen",
+        "Facility Instrument Green",
+        "Facility Oxidized Steel",
+        "Facility Practical Warm",
+        "Facility Recess",
+        "Facility Safety Ochre"
+      ],
+      "actions": 0,
+      "cameras": [],
+      "lights": [],
+      "examples": [
+        {
+          "object": "FacilityKit_Facility_Damp_Cedar",
+          "dimensions": [
+            36.258,
+            42.57,
+            8.543
+          ]
+        },
+        {
+          "object": "FacilityKit_Facility_Evergreen",
+          "dimensions": [
+            41.317,
+            46.316,
+            10.725
+          ]
+        },
+        {
+          "object": "FacilityKit_Facility_Recess",
+          "dimensions": [
+            24.12,
+            147.39,
+            7.0
+          ]
+        },
+        {
+          "object": "FacilityKit_Facility_Oxidized_Steel",
+          "dimensions": [
+            34.0,
+            148.85,
+            8.66
+          ]
+        },
+        {
+          "object": "FacilityKit_Facility_Practical_Warm",
+          "dimensions": [
+            22.42,
+            147.405,
+            2.255
+          ]
+        },
+        {
+          "object": "FacilityKit_Facility_Bone_Enamel",
+          "dimensions": [
+            30.2,
+            123.39,
+            7.0
+          ]
+        },
+        {
+          "object": "FacilityKit_Facility_Safety_Ochre",
+          "dimensions": [
+            28.8,
+            123.11,
+            8.579
+          ]
+        },
+        {
+          "object": "FacilityKit_Facility_Instrument_Green",
+          "dimensions": [
+            5.73,
+            66.705,
+            2.915
+          ]
+        }
+      ]
+    }
+  ],
+  "native_staged": {
+    "1920-native-profile": [
+      "PROFILE CONDITIONS: window=(1920, 1080) logical=(640, 360) texture=(5760.0, 3240.0) quality=native render_scale=1.0 target_fps=60",
+      "ZONE PROFILE: main_menu average=16.649ms p95=17.159ms p99=17.432ms max=17.510ms@sample227 stalls_gt_100ms=0 draw_calls=25 objects=2423 nodes=129 memory=57639031",
+      "ZONE PROFILE: opening_field average=16.663ms p95=23.802ms p99=24.117ms max=24.261ms@sample199 stalls_gt_100ms=0 draw_calls=584 objects=4230 nodes=891 memory=88793411",
+      "ZONE PROFILE: lab average=16.656ms p95=18.080ms p99=18.259ms max=18.455ms@sample178 stalls_gt_100ms=0 draw_calls=329 objects=4458 nodes=1027 memory=89889343",
+      "ZONE PROFILE: tunnels average=16.655ms p95=17.884ms p99=18.006ms max=18.102ms@sample133 stalls_gt_100ms=0 draw_calls=478 objects=4468 nodes=1037 memory=89945791",
+      "ZONE PROFILE: walker_arena average=16.682ms p95=17.604ms p99=25.133ms max=25.853ms@sample46 stalls_gt_100ms=0 draw_calls=173 objects=4517 nodes=1061 memory=90755531",
+      "SCRIPT ERROR: Cannot call method 'add_child' on a null value.",
+      "ZONE PROFILE: victory average=16.656ms p95=17.456ms p99=17.786ms max=18.311ms@sample95 stalls_gt_100ms=0 draw_calls=169 objects=4525 nodes=1054 memory=92062683",
+      "ZONE PROFILE: rain_city_alley average=16.661ms p95=17.725ms p99=17.889ms max=18.068ms@sample245 stalls_gt_100ms=0 draw_calls=601 objects=4649 nodes=1097 memory=92824067",
+      "ZONE PROFILE: rain_city_slice average=16.818ms p95=17.956ms p99=18.216ms max=79.950ms@sample45 stalls_gt_100ms=0 draw_calls=528 objects=4680 nodes=1107 memory=93002869",
+      "ZONE PROFILE: rain_city_seawall average=16.657ms p95=23.608ms p99=24.826ms max=25.938ms@sample44 stalls_gt_100ms=0 draw_calls=495 objects=4692 nodes=1110 memory=93066993",
+      "ZONE PROFILE: rain_city_terminal average=16.657ms p95=23.990ms p99=24.396ms max=24.906ms@sample169 stalls_gt_100ms=0 draw_calls=368 objects=4732 nodes=1121 memory=93175905",
+      "ZONE PROFILE: rain_city_pier average=17.108ms p95=19.691ms p99=21.654ms max=97.053ms@sample294 stalls_gt_100ms=0 draw_calls=243 objects=4757 nodes=1148 memory=93347651",
+      "ZONE PERFORMANCE PROFILE: PASS",
+      "WARNING: 32 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+      "ERROR: 17 resources still in use at exit (run with --verbose for details)."
+    ],
+    "1920-current-scene-control": [
+      "PROFILE CONDITIONS: window=(1920, 1080) logical=(640, 360) texture=(5760.0, 3240.0) quality=native render_scale=1.0 target_fps=60",
+      "ZONE PROFILE: main_menu average=16.647ms p95=18.005ms p99=18.456ms max=18.835ms@sample215 stalls_gt_100ms=0 draw_calls=25 objects=2424 nodes=129 memory=57652412",
+      "ZONE PROFILE: opening_field average=16.665ms p95=16.848ms p99=18.228ms max=20.345ms@sample99 stalls_gt_100ms=0 draw_calls=584 objects=4231 nodes=891 memory=88806792",
+      "ZONE PROFILE: lab average=16.657ms p95=17.990ms p99=18.303ms max=19.093ms@sample66 stalls_gt_100ms=0 draw_calls=329 objects=4459 nodes=1027 memory=89902724",
+      "ZONE PROFILE: tunnels average=16.657ms p95=18.188ms p99=18.351ms max=19.009ms@sample135 stalls_gt_100ms=0 draw_calls=478 objects=4469 nodes=1037 memory=89959396",
+      "ZONE PROFILE: walker_arena average=16.654ms p95=17.611ms p99=17.946ms max=18.175ms@sample76 stalls_gt_100ms=0 draw_calls=173 objects=4518 nodes=1061 memory=90769136",
+      "ZONE PROFILE: victory average=16.658ms p95=17.715ms p99=18.299ms max=18.493ms@sample33 stalls_gt_100ms=0 draw_calls=171 objects=4538 nodes=1069 memory=92149296",
+      "ZONE PROFILE: rain_city_alley average=16.643ms p95=23.369ms p99=23.808ms max=24.925ms@sample10 stalls_gt_100ms=0 draw_calls=601 objects=4639 nodes=1097 memory=92805616",
+      "ZONE PROFILE: rain_city_slice average=16.824ms p95=23.268ms p99=23.744ms max=82.479ms@sample44 stalls_gt_100ms=0 draw_calls=528 objects=4670 nodes=1107 memory=92984150",
+      "ZONE PROFILE: rain_city_seawall average=16.679ms p95=18.430ms p99=18.643ms max=37.754ms@sample44 stalls_gt_100ms=0 draw_calls=495 objects=4682 nodes=1110 memory=93046378",
+      "ZONE PROFILE: rain_city_terminal average=16.657ms p95=17.945ms p99=18.196ms max=18.498ms@sample48 stalls_gt_100ms=0 draw_calls=368 objects=4722 nodes=1121 memory=93156346",
+      "ZONE PROFILE: rain_city_pier average=17.247ms p95=17.613ms p99=40.367ms max=107.706ms@sample292 stalls_gt_100ms=1 draw_calls=243 objects=4747 nodes=1148 memory=93327324",
+      "ERROR: rain_city_pier exceeded rendered frame budget (p95 17.613ms, p99 40.367ms, max 107.706ms, stalls >100ms 1)"
+    ]
+  },
+  "package_receipt": {
+    "source": "7d20dc6ec8bf2ff5dd7a5b1c7d7d8f547ed1c209",
+    "files": {
+      "web/index.apple-touch-icon.png": {
+        "bytes": 11944,
+        "sha256": "01d4f63e525941e06ce74f5187dad030d20a8d52a07ce365ae4e94af97a3b1f5",
+        "match": true
+      },
+      "web/index.audio.position.worklet.js": {
+        "bytes": 2973,
+        "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
+        "match": true
+      },
+      "web/index.audio.worklet.js": {
+        "bytes": 7298,
+        "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
+        "match": true
+      },
+      "web/index.html": {
+        "bytes": 6605,
+        "sha256": "41f856d9be6d2412365fa1c9a1fc86ed536a418153d6f1a3ae9be3d7ba10cd7b",
+        "match": true
+      },
+      "web/index.icon.png": {
+        "bytes": 5700,
+        "sha256": "ad3c35ad0facf487c618204bd98db543034fc95224eadc7f08c7a9ff38d5b3b5",
+        "match": true
+      },
+      "web/index.js": {
+        "bytes": 279815,
+        "sha256": "68586d6daafc93c6e697b3fb258976874aa7459b8931165ebb1dc3c9614cc42c",
+        "match": true
+      },
+      "web/index.pck": {
+        "bytes": 71671748,
+        "sha256": "102102fa1786b219199cd13c812a6ddcdd18c8980ffc2443183c1c17465cf9c1",
+        "match": true
+      },
+      "web/index.png": {
+        "bytes": 21443,
+        "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e",
+        "match": true
+      },
+      "web/index.wasm": {
+        "bytes": 39509339,
+        "sha256": "7eda98958eb09135a1acb54a4323a00b1a55af1997f15fa1cdc2b93e3df46656",
+        "match": true
+      }
+    },
+    "all_match": true
+  },
+  "web": {
+    "browser": "Chrome 157.0.8103.79",
+    "desktop": [
+      1280,
+      720
+    ],
+    "simulated_touch": [
+      1024,
+      768
+    ],
+    "launch_to_first_motion_ms": {
+      "desktop": {
+        "clickToFirstMotionCandidateMs": 1020.40087890625,
+        "clickToFirstGameplayFrameMs": 987.06884765625
+      },
+      "tablet": {
+        "clickToFirstMotionCandidateMs": 1063.243896484375,
+        "clickToFirstGameplayFrameMs": 1029.912109375
+      }
+    },
+    "raf_samples": {
+      "desktop": [
+        {
+          "label": "navigation-to-first-activation",
+          "elapsedMs": 6652.699999988079,
+          "frameIntervals": 175,
+          "browserRafHz": 26.330439492650044,
+          "p95": 33.40000000000009,
+          "p99": 466.7,
+          "max": 549.8999999999999,
+          "over100": 2,
+          "long_tasks_ms": [
+            486,
+            82,
+            550
+          ]
+        },
+        {
+          "label": "settled-title",
+          "elapsedMs": 4033.199999988079,
+          "frameIntervals": 120,
+          "browserRafHz": 30.001500075003747,
+          "p95": 33.40000000000009,
+          "p99": 33.400000000000546,
+          "max": 33.400000000000546,
+          "over100": 0,
+          "long_tasks_ms": []
+        },
+        {
+          "label": "mission-launch-to-opening",
+          "elapsedMs": 1732.300000011921,
+          "frameIntervals": 29,
+          "browserRafHz": 17.059827048649925,
+          "p95": 33.400000000001455,
+          "p99": 800,
+          "max": 800,
+          "over100": 1,
+          "long_tasks_ms": [
+            797
+          ]
+        },
+        {
+          "label": "settled-opening-idle-before-input",
+          "elapsedMs": 2833.300000011921,
+          "frameIntervals": 84,
+          "browserRafHz": 30.001071466838106,
+          "p95": 33.400000000001455,
+          "p99": 33.400000000001455,
+          "max": 33.400000000001455,
+          "over100": 0,
+          "long_tasks_ms": []
+        },
+        {
+          "label": "opening-live-movement-and-fire",
+          "elapsedMs": 5999.800000011921,
+          "frameIntervals": 179,
+          "browserRafHz": 30.001340842048798,
+          "p95": 33.400000000001455,
+          "p99": 33.400000000001455,
+          "max": 33.5,
+          "over100": 0,
+          "long_tasks_ms": []
+        }
+      ],
+      "tablet": [
+        {
+          "label": "navigation-to-first-activation",
+          "elapsedMs": 6465.900000035763,
+          "frameIntervals": 303,
+          "browserRafHz": 46.97892925252337,
+          "p95": 16.800000000000182,
+          "p99": 33.39999999999998,
+          "max": 633.3,
+          "over100": 2,
+          "long_tasks_ms": [
+            647,
+            86,
+            630
+          ]
+        },
+        {
+          "label": "settled-title",
+          "elapsedMs": 4001.7999999523163,
+          "frameIntervals": 239,
+          "browserRafHz": 60.002008435428806,
+          "p95": 16.700000000000728,
+          "p99": 16.800000000000182,
+          "max": 16.800000000000182,
+          "over100": 0,
+          "long_tasks_ms": []
+        },
+        {
+          "label": "mission-launch-to-opening",
+          "elapsedMs": 1786.699999988079,
+          "frameIntervals": 45,
+          "browserRafHz": 25.714285714285715,
+          "p95": 33.399999999999636,
+          "p99": 949.8999999999996,
+          "max": 949.8999999999996,
+          "over100": 1,
+          "long_tasks_ms": [
+            948
+          ]
+        },
+        {
+          "label": "settled-opening-idle-before-input",
+          "elapsedMs": 2802.099999964237,
+          "frameIntervals": 167,
+          "browserRafHz": 60.00287438919228,
+          "p95": 16.700000000000728,
+          "p99": 16.799999999999272,
+          "max": 16.799999999999272,
+          "over100": 0,
+          "long_tasks_ms": []
+        },
+        {
+          "label": "opening-live-multitouch-move-and-fire",
+          "elapsedMs": 5404.699999988079,
+          "frameIntervals": 149,
+          "browserRafHz": 27.59412559957035,
+          "p95": 33.400000000001455,
+          "p99": 316.59999999999854,
+          "max": 366.60000000000036,
+          "over100": 3,
+          "long_tasks_ms": [
+            366,
+            119,
+            315
+          ]
+        }
+      ],
+      "initial/desktop": [
+        {
+          "label": "navigation-to-first-activation",
+          "elapsedMs": 9283.300000011921,
+          "frameIntervals": 258,
+          "browserRafHz": 27.893098079916967,
+          "p95": 16.800000000000182,
+          "p99": 283.4000000000001,
+          "max": 2966.6000000000004,
+          "over100": 3,
+          "long_tasks_ms": [
+            1711,
+            276,
+            2972
+          ]
+        },
+        {
+          "label": "settled-title",
+          "elapsedMs": 4003.100000023842,
+          "frameIntervals": 239,
+          "browserRafHz": 60.002008435428806,
+          "p95": 16.700000000000728,
+          "p99": 16.800000000000182,
+          "max": 16.800000000000182,
+          "over100": 0,
+          "long_tasks_ms": []
+        },
+        {
+          "label": "mission-launch-to-opening",
+          "elapsedMs": 6941.5,
+          "frameIntervals": 2,
+          "browserRafHz": 0.2891677751431381,
+          "p95": 6883,
+          "p99": 6883,
+          "max": 6883,
+          "over100": 1,
+          "long_tasks_ms": [
+            6871
+          ]
+        },
+        {
+          "label": "settled-opening-idle-before-input",
+          "elapsedMs": 2833.300000011921,
+          "frameIntervals": 84,
+          "browserRafHz": 30.002143010215022,
+          "p95": 33.400000000001455,
+          "p99": 33.400000000001455,
+          "max": 33.400000000001455,
+          "over100": 0,
+          "long_tasks_ms": []
+        },
+        {
+          "label": "opening-live-movement-and-fire",
+          "elapsedMs": 5581.899999976158,
+          "frameIntervals": 165,
+          "browserRafHz": 29.730801109949912,
+          "p95": 33.400000000001455,
+          "p99": 83.30000000000291,
+          "max": 116.69999999999709,
+          "over100": 1,
+          "long_tasks_ms": [
+            115
+          ]
+        }
+      ]
+    },
+    "safari_session": "Could not create a session: You must enable 'Allow remote automation' in the Developer section of Safari Settings to control Safari via WebDriver.",
+    "pointer_ab": {
+      "event_log": "web/first-click-control/pointer-input.json",
+      "steps": [
+        "Start at 1188,697 then three clicks: 15 rounds",
+        "Release lock via second tab; click center 640,350 to recapture: 15 rounds",
+        "Three more clicks at center: 12 rounds"
+      ]
+    },
+    "trace_summary": "web/trace-summary.json",
+    "longest_traced_mainloop_by_capture": {
+      "tablet-combat-chrome-trace.json.gz": {
+        "mainLoopMs": 366.752,
+        "startTraceMs": 269344855.636,
+        "commandWaitMs": 353.723,
+        "commandWaitCount": 27,
+        "commandWaitPercent": 96.44746313585202,
+        "remainingUnattributedMs": 13.029,
+        "overlappingQueryDurationsMs": {
+          "GLES2Implementation::GetProgramiv": 296.918,
+          "GLES2Implementation::GetShaderiv": 45.398
+        }
+      },
+      "desktop-transition-chrome-trace.json.gz": {
+        "mainLoopMs": 796.672,
+        "startTraceMs": 269396142.385,
+        "commandWaitMs": 381.999,
+        "commandWaitCount": 287,
+        "commandWaitPercent": 47.94934427217223,
+        "remainingUnattributedMs": 414.673,
+        "overlappingQueryDurationsMs": {
+          "GLES2Implementation::GetProgramiv": 55.168,
+          "GLES2Implementation::GetShaderiv": 336.808
+        }
+      },
+      "tablet-transition-chrome-trace.json.gz": {
+        "mainLoopMs": 947.93,
+        "startTraceMs": 269339796.564,
+        "commandWaitMs": 529.573,
+        "commandWaitCount": 287,
+        "commandWaitPercent": 55.866255947169094,
+        "remainingUnattributedMs": 418.357,
+        "overlappingQueryDurationsMs": {
+          "GLES2Implementation::GetProgramiv": 195.646,
+          "GLES2Implementation::GetShaderiv": 343.074
+        }
+      },
+      "initial/desktop-chrome-trace.json.gz": {
+        "mainLoopMs": 115.397,
+        "startTraceMs": 269230239.596,
+        "commandWaitMs": 112.501,
+        "commandWaitCount": 5,
+        "commandWaitPercent": 97.49040269677721,
+        "remainingUnattributedMs": 2.896,
+        "overlappingQueryDurationsMs": {
+          "GLES2Implementation::GetProgramiv": 92.497,
+          "GLES2Implementation::GetShaderiv": 5.751
+        }
+      },
+      "retry-timing/tablet-timed-transition-chrome-trace.json.gz": {
+        "mainLoopMs": 930.536,
+        "startTraceMs": 269780279.123,
+        "commandWaitMs": 518.465,
+        "commandWaitCount": 287,
+        "commandWaitPercent": 55.716812675705185,
+        "remainingUnattributedMs": 412.071,
+        "overlappingQueryDurationsMs": {
+          "GLES2Implementation::GetProgramiv": 192.287,
+          "GLES2Implementation::GetShaderiv": 335.469
+        }
+      },
+      "retry-timing/desktop-timed-transition-chrome-trace.json.gz": {
+        "mainLoopMs": 944.299,
+        "startTraceMs": 269729280.295,
+        "commandWaitMs": 533.896,
+        "commandWaitCount": 287,
+        "commandWaitPercent": 56.53887169212294,
+        "remainingUnattributedMs": 410.403,
+        "overlappingQueryDurationsMs": {
+          "GLES2Implementation::GetProgramiv": 200.171,
+          "GLES2Implementation::GetShaderiv": 343.753
+        }
+      }
+    }
+  },
+  "verified_video": {
+    "audio_decoded_samples": 3089600,
+    "audio_seconds": 64.36666666666666,
+    "audio_tracks": 1,
+    "duration_seconds": 64.36666666666666,
+    "fps": 29.999998092651367,
+    "height": 720,
+    "video_frames": 1931,
+    "width": 1280,
+    "sha256": "7f4544ee2cc4f5b24ef13252778efee3766a73f6e784d2603697c0b1e968ece8"
+  }
+}

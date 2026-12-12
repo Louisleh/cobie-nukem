@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="224" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bezel" x1="24%" y1="0%" x2="76%" y2="100%">
+      <stop stop-color="#607e98"/>
+      <stop offset=".46" stop-color="#1a3551"/>
+      <stop offset=".63" stop-color="#071328"/>
+      <stop offset="1" stop-color="#2a4a65"/>
+    </linearGradient>
+    <radialGradient id="basin">
+      <stop stop-color="#06132a" stop-opacity=".42"/>
+      <stop offset=".64" stop-color="#06152d" stop-opacity=".53"/>
+      <stop offset="1" stop-color="#041026" stop-opacity=".95"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="98" fill="url(#basin)" stroke="#030a1a" stroke-width="4"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="url(#bezel)" stroke-width="18"/>
+  <circle cx="100" cy="100" r="80" fill="none" stroke="#041220" stroke-width="4"/>
+  <path d="M33 63A77 77 0 0 1 167 63" stroke="#00081b" stroke-width="4" fill="none" opacity=".65"/>
+  <path d="M45 154A78 78 0 0 0 155 154" stroke="#90c6e9" stroke-width="2" fill="none" opacity=".6"/>
+  <path d="M53 137H147L139 173Q100 190 46 160Z" fill="#06142c" opacity=".62"/>
+  <path d="M54 136H146" fill="none" stroke="#aacce5" stroke-width="1.4" opacity=".48"/>
+</svg>

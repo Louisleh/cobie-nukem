@@ -34,7 +34,7 @@ func _initialize() -> void:
 	var tunnel_sign := level.get_node_or_null("Interactables/TunnelPolicySign") as NarrativeSign
 	check(tunnel_sign != null, "Tunnel policy sign has a stable authored identity")
 	if tunnel_sign != null:
-		check(tunnel_sign.position.x <= -4.7 and is_equal_approx(tunnel_sign.rotation_degrees.y, 90.0), "Tunnel policy sign is wall-mounted instead of intersecting the corridor")
+		check(tunnel_sign.position.x >= -4.36 and tunnel_sign.position.x <= -4.3 and is_equal_approx(tunnel_sign.rotation_degrees.y, 90.0), "Tunnel policy sign clears the guide rail and the walking lane")
 	var runtime := level._interaction_runtime
 	check(runtime != null, "Mission interaction runtime is initialized")
 	if runtime != null:
@@ -213,6 +213,7 @@ func _initialize() -> void:
 	var summary := level.get_level_summary()
 	check(summary.secrets_total == 4, "Summary secret total incorrect")
 	check(summary.level_id == &"episode_1_level_1", "Summary level id incorrect")
+	await _test_lab_transfer_relay(level, false)
 	if game_state != null and save_manager != null:
 		game_state.continue_requested = true
 		save_manager.save_slot(&"checkpoint", {
@@ -235,6 +236,7 @@ func _initialize() -> void:
 		check(not game_state.continue_requested, "Continue request flag is consumed during checkpoint restore")
 		check(game_state.run_stats.get("checkpoint_id", "") == "lab_entry", "Continue restore applies sanitized checkpoint identity to run stats")
 		check(continue_level.checkpoint_position.is_equal_approx(EpisodeOneLevel.CHECKPOINT_POSITIONS[&"lab_entry"]), "Legacy Salmon checkpoint remaps obsolete coordinates to its authored anchor")
+		await _test_lab_transfer_relay(continue_level, true)
 		continue_level.restart_from_checkpoint()
 		check(continue_level.current_zone == &"compliance_lab", "Lab checkpoint Retry restores lab zone identity")
 		continue_level.queue_free()
@@ -246,6 +248,37 @@ func _initialize() -> void:
 	level.queue_free()
 	for frame in 12: await process_frame
 	finish()
+
+
+
+func _test_lab_transfer_relay(level: EpisodeOneLevel, reduced_motion: bool) -> void:
+	var settings := root.get_node("SettingsManager")
+	var previous_motion: bool = settings.get_value(&"accessibility", &"reduced_motion", false)
+	settings.set_value(&"accessibility", &"reduced_motion", reduced_motion, false)
+	var lab_switch: LevelSwitch
+	for node in level.get_node("Interactables").get_children():
+		if node is LevelSwitch and node.switch_id == &"walker_release":
+			lab_switch = node
+			break
+	var gate := level.get_node("Interactables/ArenaGate") as LevelDoor
+	var relay := level.find_child("LabTransferRelay", true, false) as Node3D
+	var bridge := relay.get_node_or_null("TransferBridge") as Node3D if relay != null else null
+	check(lab_switch != null and bridge != null, "Lab transfer control has a real switch and a visible bridge")
+	if lab_switch != null and bridge != null:
+		check(not lab_switch.is_active and gate.is_locked and bridge.rotation.z > 0.5,
+			"Lab entry and cold Continue start with a visibly open relay and locked bay")
+		check(relay.find_children("*", "CollisionObject3D", true, false).is_empty(),
+			"Lab transfer geometry cannot change interaction reach or collide")
+		lab_switch.interact(null)
+		check(lab_switch.is_active and gate.is_open, "Real override unlocks the bay before feedback")
+		if not reduced_motion:
+			check(bridge.rotation.z > 0.5, "Standard motion starts the relay at its open angle")
+			await create_timer(0.32).timeout
+		check(is_zero_approx(bridge.rotation.z), "The relay bridge connects, immediately under reduced motion")
+		level.restart_from_checkpoint()
+		check(lab_switch.is_active and gate.is_open and is_zero_approx(bridge.rotation.z),
+			"In-place Retry retains a used override and connected relay")
+	settings.set_value(&"accessibility", &"reduced_motion", previous_motion, false)
 
 
 func _active_voice_count(node: Node) -> int:

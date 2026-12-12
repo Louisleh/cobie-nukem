@@ -8,7 +8,7 @@ display_name = "TUNNEL AMBUSH"
 schema_version = 2
 waves = Array[Dictionary]([{
 "delay_seconds": 0.0,
-"spawns": [{"scene":"res://scenes/enemies/squirrel_trooper.tscn","position":Vector3(-2,0,-53)}, {"scene":"res://scenes/enemies/squirrel_trooper.tscn","position":Vector3(2,0,-64)}, {"scene":"res://scenes/enemies/mutant_groundskeeper.tscn","position":Vector3(0,0,-74)}]
+"spawns": [{"scene":"res://scenes/enemies/squirrel_trooper.tscn","position":Vector3(-2,0,-53)}, {"scene":"res://scenes/enemies/squirrel_trooper.tscn","position":Vector3(3.1,0.75,-64)}, {"scene":"res://scenes/enemies/mutant_groundskeeper.tscn","position":Vector3(0,0,-74)}]
 }, {
 "delay_seconds": 0.45,
 "spawns": [{"scene":"res://scenes/enemies/leash_enforcement_drone.tscn","position":Vector3(-3,2,-68)}, {"scene":"res://scenes/enemies/squirrel_trooper.tscn","position":Vector3(3,0,-76)}]

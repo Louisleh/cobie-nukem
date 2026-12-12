@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="stamp" x1="24%" y1="0%" x2="68%" y2="98%">
+      <stop stop-color="#fefefe"/>
+      <stop offset=".21" stop-color="#eeeeee"/>
+      <stop offset=".32" stop-color="#ffffff"/>
+      <stop offset=".76" stop-color="#fafafa"/>
+      <stop offset="1" stop-color="#c6c6c6"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="19%" y1="0%" x2="72%" y2="100%">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".49" stop-color="#e8e8e8"/>
+      <stop offset=".50" stop-color="#a0a0a0"/>
+      <stop offset="1" stop-color="#606060"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="60" fill="#010713"/>
+  <circle cx="60" cy="59" r="55" fill="url(#rim)"/>
+  <circle cx="60" cy="57" r="51.5" fill="#161c2c"/>
+  <circle cx="60" cy="56" r="47.5" fill="url(#stamp)"/>
+  <path d="M17 46Q25 12 61 12" stroke="white" stroke-width="3" fill="none"/>
+  <path d="M21 63L18 75M26 63L22 81M98 39L94 57M102 45L99 57" stroke="#201918" opacity=".20" fill="none" stroke-width="2"/>
+  <path d="M31 86Q60 111 89 86" stroke="#28231b" opacity=".18" stroke-width="1.8" fill="none"/>
+</svg>

@@ -3,6 +3,6 @@
 [resource]
 script = ExtResource("1")
 id = &"reach_lab"
-title = "EXPOSE THE ANIMAL COMPLIANCE FACILITY"
+title = "TRACK THE STOLEN BALL TO THE LAB"
 kind = 0
 target_id = &"compliance_lab"

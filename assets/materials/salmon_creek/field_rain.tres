@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/salmon_creek/field_rain.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/afterlight/pitch.png" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/materials/afterlight/pitch_surface.png" id="3"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/blue_hour/ballpark_probe.webp" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/gallery = ExtResource("4")
+shader_parameter/centre = Vector3(0, 0.19, 0)
+shader_parameter/half_extent = Vector3(11.75, 63, 18.5)
+shader_parameter/turf = ExtResource("2")
+shader_parameter/fibers = ExtResource("3")

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 128 128">
+<!-- White ink mask, 4 x 4. Original icon drawings, matching CivicFront.Icon. -->
+<g fill="white" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">
+ <path d="M8 5L27 16L8 27Z"/>
+ <g fill="none">
+ <path d="M41 10A11 11 0 1 1 38 20M38 4V13H46M48 10V17L54 20"/>
+ <path d="M68 21H92L94 27H66ZM80 20V10M74 17H70"/>
+ <circle cx="80" cy="7" r="4" fill="white"/>
+ <path d="M101 8H123M101 16H123M101 24H123"/>
+ <path stroke-width="6" d="M108 7V9M117 15V17M110 23V25"/>
+ <path d="M6 38H26V60H6ZM11 39V60M16 44H22M16 50H22M16 55H19"/>
+ <path d="M48 38H38V59H48M44 48H60M54 42L60 48L54 54"/>
+ <path d="M68 40L76 36L84 40L92 36V56L84 60L76 56L68 60ZM76 36V56M84 40V60"/>
+ <path d="M104 40Q108 35 114 38L109 43L114 48L120 42Q123 52 112 52L104 60L99 56L107 48Q103 47 104 40Z"/>
+ <circle cx="16" cy="80" r="12"/>
+ <path d="M5 76Q18 75 13 91M19 69Q14 86 27 84"/>
+ <path d="M39 93V68M40 70Q48 66 52 70L59 69V83L50 85Q47 80 41 84"/>
+ <path d="M69 71H92V91H69ZM75 72V78H86V72M75 90V84H86V90"/>
+ <path d="M110 71L101 80L110 89M101 80H123"/>
+ <path d="M4 107H9L16 101V123L9 117H4ZM21 107Q26 112 21 117M25 102Q34 112 25 122"/>
+ </g>
+ <g stroke="none"><path d="M38 119Q38 115 45 110Q48 108 51 110Q58 114 58 119Q57 124 50 122Q48 121 45 122Q38 124 38 119Z"/>
+ <ellipse cx="39" cy="110" rx="2.7" ry="3.4" transform="rotate(-25 39 110)"/><ellipse cx="45" cy="105" rx="2.7" ry="3.6"/><ellipse cx="52" cy="105" rx="2.7" ry="3.6"/><ellipse cx="58" cy="110" rx="2.7" ry="3.4" transform="rotate(23 58 110)"/></g>
+ <path fill="none" stroke-width="4" d="M70 112L77 119L90 105M102 112H122M114 104L122 112L114 120"/>
+</g></svg>

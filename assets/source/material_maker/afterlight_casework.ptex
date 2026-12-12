@@ -1,0 +1,133 @@
+{
+  "connections": [
+    {
+      "from": "asphalt_pattern",
+      "from_port": 0,
+      "to": "municipal_color",
+      "to_port": 0
+    },
+    {
+      "from": "municipal_color",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 0
+    },
+    {
+      "from": "asphalt_pattern",
+      "from_port": 0,
+      "to": "surface_normal",
+      "to_port": 0
+    },
+    {
+      "from": "surface_normal",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 4
+    }
+  ],
+  "label": "Afterlight / Casework",
+  "name": "afterlight_casework",
+  "node_position": {
+    "x": 0,
+    "y": 0
+  },
+  "nodes": [
+    {
+      "name": "asphalt_pattern",
+      "node_position": {
+        "x": -420,
+        "y": 160
+      },
+      "parameters": {
+        "mix": 4,
+        "x_scale": 2,
+        "x_wave": 2,
+        "y_scale": 2,
+        "y_wave": 2
+      },
+      "type": "pattern"
+    },
+    {
+      "name": "municipal_color",
+      "node_position": {
+        "x": -130,
+        "y": 70
+      },
+      "parameters": {
+        "gradient": {
+          "interpolation": 1,
+          "points": [
+            {
+              "a": 1,
+              "b": 0.016988,
+              "g": 0.008373,
+              "pos": 0.18,
+              "r": 0.002586
+            },
+            {
+              "a": 1,
+              "b": 0.121986,
+              "g": 0.082414,
+              "pos": 0.72,
+              "r": 0.063815
+            },
+            {
+              "a": 1,
+              "b": 0.20471,
+              "g": 0.339223,
+              "pos": 0.94,
+              "r": 0.45908
+            }
+          ],
+          "type": "Gradient"
+        }
+      },
+      "type": "colorize"
+    },
+    {
+      "name": "surface_normal",
+      "node_position": {
+        "x": 130,
+        "y": 260
+      },
+      "parameters": {
+        "amount": 0.38,
+        "param0": 11,
+        "param1": 0.99,
+        "param2": 0,
+        "param3": 0,
+        "param4": 1,
+        "size": 2
+      },
+      "type": "normal_map"
+    },
+    {
+      "name": "Material",
+      "node_position": {
+        "x": 450,
+        "y": 110
+      },
+      "parameters": {
+        "albedo_color": {
+          "a": 1,
+          "b": 0.13,
+          "g": 0.11,
+          "r": 0.08,
+          "type": "Color"
+        },
+        "ao_light_affect": 1,
+        "depth_scale": 1,
+        "emission_energy": 1,
+        "metallic": 0.48,
+        "normal_scale": 0.38,
+        "resolution": 1,
+        "roughness": 0.46,
+        "size": 11,
+        "subsurf_scatter_strength": 0
+      },
+      "type": "material"
+    }
+  ],
+  "parameters": {},
+  "type": "graph"
+}

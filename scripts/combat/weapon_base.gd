@@ -2,6 +2,8 @@ class_name WeaponBase
 extends Node3D
 
 signal fired(weapon: WeaponBase, secondary: bool)
+# Additional rounds within one trigger action; does not debit ammo or record a trigger.
+signal followup_fired(weapon: WeaponBase, secondary: bool)
 signal ammo_changed(current: int, maximum: int)
 signal ammo_state_changed(loaded: int, magazine_capacity: int, reserve: int, infinite_reserve: bool)
 signal dry_fired(weapon: WeaponBase)
@@ -20,6 +22,7 @@ enum LifecycleState { HOLSTERED, RAISING, READY, FIRING, RECOVERING, RELOADING, 
 @export var auto_aim: AutoAimComponent
 @export var feedback: TactileFeedback
 @export var muzzle_flash: Light3D
+@export var reload_motion: WeaponReloadMotion
 @export var unlocked := true
 
 var ammo := 0
@@ -48,6 +51,7 @@ var _lifecycle_origin := Vector3.ZERO
 var _lifecycle_remaining := 0.0
 var lifecycle_state := LifecycleState.HOLSTERED
 var _shot_sequence := 0
+var _trigger_landed := false
 var _muzzle_timer: Timer
 var _impact_effect_pool: ImpactEffectPool
 var _owns_impact_effect_pool := false
@@ -77,12 +81,12 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if _owns_impact_effect_pool and _impact_effect_pool != null:
-		_impact_effect_pool.clear()
+		_impact_effect_pool.clear(true)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _owns_impact_effect_pool and _impact_effect_pool != null:
-		_impact_effect_pool.clear()
+		_impact_effect_pool.clear(true)
 
 func _process(delta: float) -> void:
 	if _owns_impact_effect_pool and _impact_effect_pool != null:
@@ -110,7 +114,10 @@ func _process(delta: float) -> void:
 		_reload_remaining -= delta
 		var duration := maxf(definition.reload_seconds, 0.01)
 		var phase := clampf(1.0 - _reload_remaining / duration, 0.0, 1.0)
-		position = _reload_origin + Vector3(0.0, -sin(phase * PI) * 0.16, sin(phase * PI) * 0.08)
+		if reload_motion != null:
+			reload_motion.sample(phase, _reduced_motion())
+		else:
+			position = _reload_origin + Vector3(0.0, -sin(phase * PI) * 0.16, sin(phase * PI) * 0.08)
 		if _reload_remaining <= 0.0:
 			_complete_reload_step()
 
@@ -181,6 +188,8 @@ func cancel_reload() -> bool:
 	lifecycle_state = LifecycleState.READY if enabled else LifecycleState.HOLSTERED
 	_reload_remaining = 0.0
 	position = _reload_origin
+	if reload_motion != null:
+		reload_motion.reset_pose()
 	reload_cancelled.emit(self)
 	return true
 
@@ -200,6 +209,8 @@ func _complete_reload_step() -> void:
 	is_reloading = false
 	lifecycle_state = LifecycleState.READY if enabled else LifecycleState.HOLSTERED
 	position = _reload_origin
+	if reload_motion != null:
+		reload_motion.reset_pose()
 	reload_finished.emit(self)
 
 func _begin_fire(secondary: bool) -> bool:
@@ -215,6 +226,7 @@ func _begin_fire(secondary: bool) -> bool:
 		_emit_ammo_state()
 	_cooldown_remaining = definition.secondary_cooldown if secondary else definition.primary_cooldown
 	lifecycle_state = LifecycleState.FIRING
+	_trigger_landed = false
 	fired.emit(self, secondary)
 	_flash_muzzle()
 	return true
@@ -265,6 +277,8 @@ func _hitscan(damage: float, range_limit: float, spread_degrees: float, knockbac
 		hit_confirmed.emit(target, damage)
 		event.hit_type = CombatFeedbackEvent.HitType.DESTRUCTIBLE if destructible else CombatFeedbackEvent.HitType.ENEMY
 		event.killed = target.get("is_dead") == true
+		event.first_damage_contact = not _trigger_landed
+		_trigger_landed = true
 		_emit_feedback(event)
 		_spawn_impact_marker(impact_position, impact_normal, event.legacy_kind())
 		if knockback > 0.0 and target.has_method("apply_knockback"):
@@ -279,6 +293,16 @@ func _hitscan(damage: float, range_limit: float, spread_degrees: float, knockbac
 func _emit_feedback(event: CombatFeedbackEvent) -> void:
 	feedback_resolved.emit(event)
 	shot_resolved.emit(event.legacy_kind(), event.destination)
+
+
+func finish_spawn_equip(equipped: bool) -> void:
+	# Deployment starts with the selected weapon already in hand. Normal
+	# in-mission weapon switches still use the full raise and lower lifecycle.
+	_enabled = equipped
+	_lifecycle_remaining = 0.0
+	lifecycle_state = LifecycleState.READY if equipped else LifecycleState.HOLSTERED
+	position = _reload_origin
+	visible = equipped
 
 
 func request_raise() -> void:

@@ -16,112 +16,79 @@ offset_top = 16.0
 offset_right = 566.0
 offset_bottom = 344.0
 theme = ExtResource("2")
-[node name="VBox" type="VBoxContainer" parent="Panel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 6.0
-offset_right = -12.0
-offset_bottom = -6.0
-theme_override_constants/separation = 2
+[node name="VBox" type="Control" parent="Panel"]
+
+mouse_filter = 2
 [node name="Title" type="Label" parent="Panel/VBox"]
-layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.73, 0.19, 1)
 theme_override_font_sizes/font_size = 15
-text = "INCIDENT RESOLVED"
+text = "CASE CLOSED"
 horizontal_alignment = 1
 [node name="Tagline" type="Label" parent="Panel/VBox"]
-layout_mode = 2
 theme_override_font_sizes/font_size = 7
 text = "THEY SAID NO ANIMALS. THEY SHOULD HAVE SAID PLEASE."
 horizontal_alignment = 1
 [node name="RankLabel" type="Label" parent="Panel/VBox"]
 unique_name_in_owner = true
-layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
 theme_override_font_sizes/font_size = 16
 text = "TACTICAL LABRADOODLE"
 horizontal_alignment = 1
-[node name="Stats" type="GridContainer" parent="Panel/VBox"]
-layout_mode = 2
-size_flags_vertical = 3
-columns = 2
+[node name="Stats" type="Control" parent="Panel/VBox"]
 [node name="TimeLabel" type="Label" parent="Panel/VBox/Stats"]
-layout_mode = 2
 text = "TIME"
 [node name="TimeValue" type="Label" parent="Panel/VBox/Stats"]
 unique_name_in_owner = true
-layout_mode = 2
 text = "00:00"
 horizontal_alignment = 2
 [node name="EnemiesLabel" type="Label" parent="Panel/VBox/Stats"]
-layout_mode = 2
 text = "ENEMIES"
 [node name="EnemiesValue" type="Label" parent="Panel/VBox/Stats"]
 unique_name_in_owner = true
-layout_mode = 2
 text = "0"
 horizontal_alignment = 2
 [node name="SecretsLabel" type="Label" parent="Panel/VBox/Stats"]
-layout_mode = 2
 text = "SECRETS"
 [node name="SecretsValue" type="Label" parent="Panel/VBox/Stats"]
 unique_name_in_owner = true
-layout_mode = 2
 text = "0 / 3"
 horizontal_alignment = 2
 [node name="AccuracyLabel" type="Label" parent="Panel/VBox/Stats"]
-layout_mode = 2
 text = "ACCURACY"
 [node name="AccuracyValue" type="Label" parent="Panel/VBox/Stats"]
 unique_name_in_owner = true
-layout_mode = 2
 text = "0%"
 horizontal_alignment = 2
 [node name="DamageLabel" type="Label" parent="Panel/VBox/Stats"]
-layout_mode = 2
-text = "DAMAGE TAKEN"
+text = "DAMAGE"
 [node name="DamageValue" type="Label" parent="Panel/VBox/Stats"]
 unique_name_in_owner = true
-layout_mode = 2
 text = "0"
 horizontal_alignment = 2
 [node name="ControlLabel" type="Label" parent="Panel/VBox/Stats"]
-layout_mode = 2
 text = "CONTROL"
 [node name="ControlValue" type="Label" parent="Panel/VBox/Stats"]
 unique_name_in_owner = true
-layout_mode = 2
 text = "KEYBOARD + MOUSE"
 horizontal_alignment = 2
-[node name="Buttons" type="HBoxContainer" parent="Panel/VBox"]
-layout_mode = 2
-alignment = 1
+[node name="Buttons" type="Control" parent="Panel/VBox"]
 [node name="ReplayButton" type="Button" parent="Panel/VBox/Buttons"]
 unique_name_in_owner = true
-layout_mode = 2
 text = "PLAY AGAIN"
 [node name="ContinueButton" type="Button" parent="Panel/VBox/Buttons"]
 unique_name_in_owner = true
-layout_mode = 2
 text = "CONTINUE"
 [node name="MainMenuButton" type="Button" parent="Panel/VBox/Buttons"]
 unique_name_in_owner = true
-layout_mode = 2
 text = "MAIN MENU"
 [node name="DoghouseButton" type="Button" parent="Panel/VBox/Buttons"]
 unique_name_in_owner = true
-layout_mode = 2
 text = "DOGHOUSE"
 [node name="FeedbackButton" type="Button" parent="Panel/VBox/Buttons"]
 unique_name_in_owner = true
-layout_mode = 2
-text = "FEEDBACK"
+text = "REPORT"
 [node name="BuildLabel" type="Label" parent="Panel/VBox"]
 unique_name_in_owner = true
-layout_mode = 2
 theme_override_colors/font_color = Color(0.57, 0.68, 0.62, 1)
 theme_override_font_sizes/font_size = 5
 text = "BUILD"

@@ -103,9 +103,9 @@ func _test_touch_cancellation_cycles(count: int) -> void:
 	var controls := CONTROLS.instantiate() as MobileControls; controls.force_visible = true; controls.set_anchors_preset(Control.PRESET_TOP_LEFT); controls.size = Vector2(640, 360); root.add_child(controls); controls.bind_player(player)
 	await process_frame
 	for cycle in count:
-		var fire := InputEventScreenTouch.new(); fire.index = cycle * 3; fire.position = controls._from_design(Vector2(292, 111)); fire.pressed = true
-		var move := InputEventScreenTouch.new(); move.index = cycle * 3 + 1; move.position = controls._from_design(Vector2(48, 80)); move.pressed = true
-		var look := InputEventScreenTouch.new(); look.index = cycle * 3 + 2; look.position = controls._from_design(Vector2(245, 105)); look.pressed = true
+		var fire := InputEventScreenTouch.new(); fire.index = cycle * 3; fire.position = controls._from_design(Vector2(292, 108)); fire.pressed = true
+		var move := InputEventScreenTouch.new(); move.index = cycle * 3 + 1; move.position = controls._from_design(Vector2(48, 106)); move.pressed = true
+		var look := InputEventScreenTouch.new(); look.index = cycle * 3 + 2; look.position = controls._from_design(Vector2(245, 131)); look.pressed = true
 		controls._handle_touch(fire); controls._handle_touch(move); controls._handle_touch(look); Input.flush_buffered_events()
 		controls.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT); Input.flush_buffered_events()
 		_expect(not Input.is_action_pressed(&"fire_primary") and player._touch_move == Vector2.ZERO and player._touch_look == Vector2.ZERO, "touch cancellation cycle %d leaves input latched" % cycle)

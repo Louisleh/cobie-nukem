@@ -36,6 +36,9 @@ func _initialize() -> void:
 	_test_truncated_json()
 	_test_non_dictionary_json()
 	_test_future_schema_version()
+	_test_future_schema_write_guard()
+	_test_corrupt_save_replacement()
+	_test_save_after_interrupted_rotation()
 	_test_route_snapshot_sanitization()
 	_test_sanitize_canonical_shape()
 	save_manager.delete_slot(SLOT)
@@ -306,6 +309,47 @@ func _test_future_schema_version() -> void:
 	_expect(_read_raw() == future, "rejected future save is left on disk for the newer build")
 
 
+func _test_future_schema_write_guard() -> void:
+	var path: String = save_manager._slot_path(SLOT)
+	var future := "  \n" + JSON.stringify({"version": save_manager.SAVE_VERSION + 1, "payload": {"newer_progress": "preserve ✓"}}, "\t") + "\n"
+	var notifications: Array[StringName] = []
+	var on_completed := func(slot: StringName) -> void: notifications.append(slot)
+	save_manager.save_completed.connect(on_completed)
+	for scenario: String in ["live", "backup_only", "backup_with_current_live"]:
+		save_manager.delete_slot(SLOT)
+		if scenario == "live":
+			_write_path(path, future)
+			_write_path(path + ".bak", "existing backup bytes\n")
+		else:
+			_write_path(path + ".bak", future)
+			if scenario == "backup_with_current_live":
+				_write_path(path, JSON.stringify({"version": save_manager.SAVE_VERSION, "payload": _checkpoint_payload()}))
+		_write_path(path + ".tmp", "existing incomplete temporary bytes\n")
+		var before: Dictionary = {}
+		for candidate: String in [path, path + ".bak", path + ".tmp"]:
+			if FileAccess.file_exists(candidate):
+				before[candidate] = FileAccess.get_file_as_bytes(candidate)
+		save_manager.load_slot(SLOT)
+		_expect(CheckpointPayload.retire(save_manager, SLOT) == OK, "%s skips automatic retirement" % scenario)
+		_expect(save_manager.save_slot(SLOT, _checkpoint_payload()) == ERR_FILE_UNRECOGNIZED, "%s future envelope blocks an older save" % scenario)
+		_expect(notifications.is_empty(), "%s rejected save emits no completion" % scenario)
+		for candidate: String in [path, path + ".bak", path + ".tmp"]:
+			_expect(FileAccess.file_exists(candidate) == before.has(candidate), "%s preserves file presence: %s" % [scenario, candidate])
+			if before.has(candidate):
+				_expect(FileAccess.get_file_as_bytes(candidate) == before[candidate], "%s preserves exact bytes: %s" % [scenario, candidate])
+	save_manager.save_completed.disconnect(on_completed)
+	save_manager.delete_slot(SLOT)
+	_expect(save_manager.save_slot(SLOT, _checkpoint_payload()) == OK, "explicitly cleared slot accepts a current save")
+	_expect(CheckpointPayload.sanitize(save_manager.load_slot(SLOT)) == CheckpointPayload.sanitize(_checkpoint_payload()), "current save still round trips after a rejected future save")
+
+
+func _test_corrupt_save_replacement() -> void:
+	for corrupt: String in ["{\"version\": 99,", "[1, 2, 3]", "null"]:
+		_write_raw(corrupt)
+		_expect(save_manager.save_slot(SLOT, _checkpoint_payload()) == OK, "existing corrupt-file replacement policy is preserved")
+		_expect(CheckpointPayload.sanitize(save_manager.load_slot(SLOT)) == CheckpointPayload.sanitize(_checkpoint_payload()), "replacement of corrupt save remains readable")
+
+
 func _test_sanitize_canonical_shape() -> void:
 	var noisy := _checkpoint_payload()
 	noisy["telemetry"] = {"clicks": 9000}
@@ -363,17 +407,33 @@ func _campaign_payload() -> Dictionary:
 
 
 func _write_raw(text: String, slot: StringName = SLOT) -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://saves"))
-	var file := FileAccess.open("user://saves/%s.json" % String(slot).validate_filename(), FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(save_manager._save_directory_absolute())
+	_write_path(save_manager._slot_path(slot), text)
+
+
+func _write_path(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
 
 
 func _read_raw(slot: StringName = SLOT) -> String:
-	var file := FileAccess.open("user://saves/%s.json" % String(slot).validate_filename(), FileAccess.READ)
+	var file := FileAccess.open(save_manager._slot_path(slot), FileAccess.READ)
 	if file == null: return ""
 	return file.get_as_text()
 
 
 func _expect(condition: bool, label: String) -> void:
 	if not condition: failures.append(label)
+
+func _test_save_after_interrupted_rotation() -> void:
+	save_manager.delete_slot(SLOT)
+	var path: String = save_manager._slot_path(SLOT)
+	_write_path(path + ".bak", JSON.stringify({"version": 6, "payload": {"old": true}}))
+	# A directory at the destination simulates a failed replace after a crash.
+	DirAccess.make_dir_absolute(path)
+	_expect(save_manager.save_slot(SLOT, {"new": true}) != OK, "blocked destination rejects the new write")
+	_expect(FileAccess.file_exists(path + ".bak"), "failed replace preserves the sole backup generation")
+	DirAccess.remove_absolute(path)
+	_expect(save_manager.load_slot(SLOT).get("old", false), "the last durable generation still loads")
+	save_manager.delete_slot(SLOT)

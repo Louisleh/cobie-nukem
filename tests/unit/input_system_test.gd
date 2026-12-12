@@ -18,12 +18,29 @@ func _initialize() -> void:
 	check_default_profiles()
 	check_diagnostics_scene()
 	check_pointer_capture_policy()
+	check_captured_motion()
 	if failures.is_empty():
-		print("PASS: input profiles, calibration math, and diagnostics scene")
+		print("PASS: input profiles, resolution-independent mouse motion, calibration math, and diagnostics scene")
 		quit(0)
 	else:
 		for failure in failures: push_error(failure)
 		quit(1)
+
+
+func check_captured_motion() -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.screen_relative = Vector2(100, -50)
+	for width in [640, 1024, 1280, 1920, 2940, 3440, 3840]:
+		motion.relative = motion.screen_relative * (640.0 / width)
+		var turn := PlayerInputAdapter.captured_motion(motion)
+		if not turn.is_equal_approx(Vector2(50, -25)):
+			failures.append("Captured mouse turn changed at width %d" % width)
+	motion.screen_relative = Vector2(400, -300)
+	check_close("mouse spike bound", PlayerInputAdapter.captured_motion(motion).length(), 180.0)
+	motion.screen_relative = Vector2.ZERO
+	motion.relative = Vector2(1, -2)
+	if PlayerInputAdapter.captured_motion(motion) != motion.relative:
+		failures.append("Local pointer motion lost")
 
 
 func check_profile_round_trip() -> void:

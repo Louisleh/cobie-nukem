@@ -133,6 +133,11 @@ func _restore_runtime_state() -> void:
 	if restored.is_empty(): return
 	secrets = restored.secrets; current_zone = restored.current_zone
 	_sync_route_gates()
+	for definition in content_manifest.objectives:
+		if definition.kind == ObjectiveDefinition.Kind.ACTIVATE and _mission_runtime.objectives.completed.has(definition.id):
+			_world_builder.apply_activation(definition.target_id)
+	for id in secrets:
+		_world_builder.apply_activation(StringName(id))
 	# Active encounter snapshots carry deterministic progress markers, not live
 	# nodes. Rebuild the current unfinished encounter exactly once after restore.
 	if current_zone != &"" and not _mission_runtime.encounters.completed.has(current_zone):
@@ -206,7 +211,7 @@ func restart_from_checkpoint() -> void:
 func _on_actor_spawned(enemy: Node, definition: EncounterDefinition) -> void:
 	_spawn_registry.register_encounter_actor(enemy, definition, _resetting_encounter); enemy_spawned.emit(enemy, definition.zone_id); enemies_total = _spawn_registry.enemies_total
 	if enemy is AnimalControlWalker:
-		var boss := enemy as AnimalControlWalker; boss.damaged.connect(_on_boss_damaged.bind(boss)); boss.boss_phase_changed.connect(_on_boss_phase_changed)
+		var boss := enemy as AnimalControlWalker; boss.damaged.connect(_on_boss_damaged.bind(boss)); boss.boss_phase_changed.connect(_on_boss_phase_changed.bind(boss))
 	if _mission_presentation != null: _mission_presentation.bind_warning_enemy(enemy)
 
 
@@ -221,8 +226,8 @@ func _on_actor_defeated(enemy: Node, definition: EncounterDefinition) -> void:
 
 func _on_boss_damaged(_amount: float, _source: Node, _hit: Vector3, boss: AnimalControlWalker) -> void:
 	boss_state_changed.emit(_boss_phase_label(boss.boss_phase), boss.health_fraction())
-func _on_boss_phase_changed(_previous: AnimalControlWalker.BossPhase, current: AnimalControlWalker.BossPhase) -> void:
-	var label := _boss_phase_label(current); boss_phase_caption.emit(label, 2.4); boss_state_changed.emit(label, 0.0 if current == AnimalControlWalker.BossPhase.DEFEATED else 1.0)
+func _on_boss_phase_changed(_previous: AnimalControlWalker.BossPhase, current: AnimalControlWalker.BossPhase, boss: AnimalControlWalker) -> void:
+	var label := _boss_phase_label(current); boss_phase_caption.emit(label, 2.4); boss_state_changed.emit(label, 0.0 if current == AnimalControlWalker.BossPhase.DEFEATED else boss.health_fraction())
 func _boss_phase_label(phase: AnimalControlWalker.BossPhase) -> String:
 	var labels: Array = _profile_phase_labels()
 	return String(labels[clampi(int(phase), 0, labels.size() - 1)])
@@ -248,16 +253,23 @@ func _sync_route_gates() -> void:
 		_world_builder.set_route_gate_open(StringName(zone.id), _mission_runtime.encounters.completed.has(StringName(zone.id)))
 
 
-func _on_world_objective_action(kind: ObjectiveDefinition.Kind, id: StringName) -> void:
-	if String(id).begins_with("secret_"): _record_secret(id); return
-	_mission_runtime.record_objective(kind, id)
-	if id == biome_profile.final_activation_target and _mission_runtime.objectives.completed.has(_boss_prerequisite_objective_id()): _activate_zone_encounter(biome_profile.boss_zone_id)
+func _on_world_objective_action(kind: ObjectiveDefinition.Kind, id: StringName) -> bool:
+	if String(id).begins_with("secret_"):
+		_record_secret(id)
+		return true
+	if _mission_runtime.record_objective(kind, id).is_empty():
+		return false
+	if id == biome_profile.final_activation_target and _mission_runtime.objectives.completed.has(_boss_prerequisite_objective_id()):
+		_activate_zone_encounter(biome_profile.boss_zone_id)
+	return true
+
+
 func _on_objective_activated(definition: ObjectiveDefinition) -> void: objective_changed.emit(definition.title)
 func _on_objective_completed(definition: ObjectiveDefinition) -> void:
 	if definition.kind == ObjectiveDefinition.Kind.ACTIVATE:
 		var checkpoint_id := _route_runtime.current_checkpoint_id if _route_runtime != null else biome_profile.first_checkpoint_id()
 		_save_checkpoint(checkpoint_id, biome_profile.checkpoint_positions().get(checkpoint_id, checkpoint_position))
-	if definition.kind == ObjectiveDefinition.Kind.COMPLETE_LEVEL: _begin_completion()
+	if definition.kind == ObjectiveDefinition.Kind.COMPLETE_LEVEL: _begin_completion(definition.id)
 
 
 func _record_secret(id: StringName) -> void:
@@ -268,7 +280,7 @@ func _record_secret(id: StringName) -> void:
 
 
 func _on_golden_ball_claimed(_actor: Node) -> void:
-	if _world_builder == null or _world_builder.golden_ball == null or not _world_builder.golden_ball.enabled:
+	if _world_builder == null or _world_builder.golden_ball == null or not _world_builder.golden_ball.claimed_once:
 		narrative_message.emit("GOLDEN BALL CONTAINMENT ACTIVE // BOSS STILL ONLINE", 2.0)
 		return
 	var boss_objective := &""
@@ -282,14 +294,20 @@ func _on_golden_ball_claimed(_actor: Node) -> void:
 	_mission_runtime.record_objective(ObjectiveDefinition.Kind.COMPLETE_LEVEL, &"golden_tennis_ball")
 
 
-func _begin_completion() -> void:
+func _begin_completion(objective_id: StringName) -> void:
 	if _completion_started: return
 	_completion_started = true; _completion_summary = get_level_summary()
 	var manager := get_node_or_null("/root/SaveManager"); var game_state := get_node_or_null("/root/GameState")
 	var difficulty: StringName = game_state.difficulty_id if game_state != null else &"classic"
 	var error := _mission_runtime.record_campaign_completion(metadata.level_id, _completion_summary, manager, difficulty, biome_profile.campaign_unlock_ids, biome_profile.permanent_upgrade_ids)
-	if error != OK: _completion_started = false; narrative_message.emit("CAMPAIGN SAVE FAILED // FETCH BALL TO RETRY", 4.0); return
-	var checkpoint_error: Error = manager.delete_slot(&"checkpoint")
+	if error != OK:
+		_completion_started = false
+		_mission_runtime.reset_objectives([objective_id])
+		_world_builder.golden_ball.reset_reward()
+		_world_builder.enable_golden_ball()
+		narrative_message.emit("CAMPAIGN SAVE FAILED // FETCH BALL TO RETRY", 4.0)
+		return
+	var checkpoint_error: Error = CheckpointPayload.retire(manager)
 	if checkpoint_error != OK: push_error("Checkpoint cleanup failed: %s" % error_string(checkpoint_error))
 	narrative_message.emit(biome_profile.victory_line, 4.0); _completion_timer.start()
 

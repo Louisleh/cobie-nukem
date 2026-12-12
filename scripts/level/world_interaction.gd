@@ -396,17 +396,7 @@ func _apply_authoring_state() -> void:
 
 
 func _can_interact(_actor: Node) -> bool:
-	if definition == null:
-		return false
-	if not _validation_errors.is_empty():
-		return false
-	if not definition.enabled:
-		return false
-	if definition.kind == WorldInteractionDefinition.Kind.HAZARD_ZONE:
-		return false
-	if _activated:
-		return false
-	return true
+	return _is_authorized() and not _activated and definition.kind != WorldInteractionDefinition.Kind.HAZARD_ZONE
 
 
 func _is_authorized() -> bool:
@@ -428,20 +418,24 @@ func _ensure_collision_shape() -> void:
 
 
 func _ensure_visual_if_empty() -> void:
-	var has_mesh := false
+	const Inventory := preload("res://scripts/level/bluehour_inventory.gd")
 	for child in get_children():
 		if child is MeshInstance3D:
-			has_mesh = true
-			break
-	if has_mesh:
+			if child.name == &"ParksInventory":
+				Inventory.fit(self, definition, child)
+			return
+	if Inventory.fit(self, definition):
 		return
 	var visual := MeshInstance3D.new()
 	visual.mesh = BoxMesh.new()
-	visual.position = Vector3.ZERO
 	add_child(visual)
 	(visual.mesh as BoxMesh).size = definition.visual_size
 	var material := StandardMaterial3D.new()
 	material.albedo_color = definition.visual_color
+	if definition.kind in [WorldInteractionDefinition.Kind.LOOT_CONTAINER, WorldInteractionDefinition.Kind.BREAKABLE_PROP]:
+		var parcel := preload("res://scripts/level/afterlight.gd").fit(self, preload("res://assets/models/environment/afterlight_parcel.glb"))
+		parcel.scale = definition.visual_size
+		visual.hide()
 	material.roughness = 0.72
 	visual.material_override = material
 

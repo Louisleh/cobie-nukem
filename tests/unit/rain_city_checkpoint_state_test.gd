@@ -276,7 +276,8 @@ func _test_completion_persistence_is_transactional_and_retryable() -> void:
 	_expect(cleanup_mission.failure_reports == ["completed checkpoint cleanup"], "Checkpoint cleanup failure reports its exact transaction stage")
 	cleanup_manager.delete_error = OK
 	cleanup_mission._begin_completion()
-	_expect(cleanup_mission._completion_started and cleanup_mission.transition_calls == 1, "Checkpoint cleanup retry completes after the idempotent campaign rewrite")
+	_expect(cleanup_mission._completion_started and cleanup_mission.transition_calls == 1, "Checkpoint cleanup retry completes")
+	_expect(cleanup_mission.campaign_calls == 1 and cleanup_manager.delete_calls == 2, "Retry must not award tags or count the win a second time")
 	cleanup_mission.free()
 	cleanup_manager.free()
 

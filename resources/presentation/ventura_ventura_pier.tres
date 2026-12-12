@@ -21,4 +21,4 @@ fog_color = Color(0.36, 0.5, 0.57, 1.0)
 fog_density = 0.008
 fog_enabled = true
 landmark_ids = [&"ventura_timber_pier_head", &"ventura_pier_lighthouse"]
-ambience_cue_id = &"vancouver_ambience_terminal"
+ambience_cue_id = &"ventura_ambience_pier"

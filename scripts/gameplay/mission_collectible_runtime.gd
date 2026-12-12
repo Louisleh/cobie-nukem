@@ -36,21 +36,21 @@ func _spawn_missing() -> void:
 	for zone in definition.zones:
 		var zone_id := String(zone.get("id", ""))
 		var count := int(zone.get("count", 0))
-		var origin: Vector3 = zone.get("origin", Vector3.ZERO)
-		var width := maxf(1.0, float(zone.get("width", 8.0)))
-		var depth := maxf(1.0, float(zone.get("depth", 7.0)))
+		var positions: PackedVector3Array = zone.get("positions", PackedVector3Array())
 		for index in count:
 			var collectible_id := "%s_%02d" % [zone_id, index + 1]
 			if collectible_id in collected: continue
 			var pickup := MiniBallCollectible.new(); pickup.name = "MiniBall_%s" % collectible_id; pickup.configure(StringName(collectible_id))
-			var columns := mini(5, count); var row := index / columns; var column := index % columns
-			var rows := int(ceil(float(count) / float(columns)))
-			pickup.position = origin + Vector3((float(column) / maxf(1.0, columns - 1.0) - 0.5) * width, 0.0, (float(row) / maxf(1.0, rows - 1.0) - 0.5) * depth)
+			# Stable per-zone ids survive layout changes and checkpoint restore.
+			pickup.position = positions[index] if not positions.is_empty() else _grid_position(zone, count, index)
 			pickup.collected.connect(_on_collected)
 			add_child(pickup)
 
 
 func _on_collected(id: StringName) -> void:
+	# The mission records its result via a separate campaign writer. A ball
+	# picked up during the celebration must extend that committed profile.
+	_campaign.load_progress()
 	var before := _campaign.collection_count(definition.mission_id)
 	if _campaign.collect_mini_ball(definition.mission_id, id) != OK: return
 	var after := _campaign.collection_count(definition.mission_id)
@@ -64,3 +64,14 @@ func _on_collected(id: StringName) -> void:
 		var reward_id := StringName(mission_rewards[after])
 		if _campaign.grant_reward(reward_id) == OK:
 			milestone_unlocked.emit("DOGHOUSE REWARD UNLOCKED // %s" % String(reward_id).replace("_", " ").to_upper())
+
+
+func _grid_position(zone: Dictionary, count: int, index: int) -> Vector3:
+	var origin: Vector3 = zone.get("origin", Vector3.ZERO)
+	var width := maxf(1.0, float(zone.get("width", 8.0)))
+	var depth := maxf(1.0, float(zone.get("depth", 7.0)))
+	var columns := mini(5, count)
+	var rows := ceili(float(count) / columns)
+	var u := float(index % columns) / maxf(1.0, columns - 1.0)
+	var v := floorf(float(index) / columns) / maxf(1.0, rows - 1.0)
+	return origin + Vector3((u - 0.5) * width, 0.0, (v - 0.5) * depth)

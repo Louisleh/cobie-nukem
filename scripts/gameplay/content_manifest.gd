@@ -10,6 +10,9 @@ extends Resource
 @export var interaction_catalog: InteractionCatalog
 @export var route_definition: MissionRouteDefinition
 @export var audio_profile: MissionAudioProfile
+# Legacy procedural missions can bind presentation to their existing encounter zones.
+# This does not create or replace gameplay route/checkpoint ownership.
+@export var presentation_uses_encounter_zones := false
 @export var zone_presentations: Array[ZonePresentationProfile] = []
 @export var moving_set_pieces: Array[MovingSetPieceDefinition] = []
 @export var timed_hazards: Array[TimedHazardDefinition] = []
@@ -60,6 +63,10 @@ func validate() -> PackedStringArray:
 			if not route_zone_ids.has(zone_id):
 				errors.append("encounter zone %s is not in authored route" % zone_id)
 
+	if route_definition == null and presentation_uses_encounter_zones:
+		for zone_id: StringName in encounter_zones:
+			route_zone_ids.append(zone_id)
+	if route_definition != null or presentation_uses_encounter_zones:
 		var zone_presentation_ids := {}
 		var zone_presentation_zone_ids := {}
 		if zone_presentations.is_empty():

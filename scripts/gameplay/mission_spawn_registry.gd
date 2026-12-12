@@ -65,12 +65,23 @@ func prewarm_encounters(definitions: Array[EncounterDefinition]) -> void:
 	# Encounter actors must be ready before combat begins. Resolving these scene
 	# strings during the mission's load phase avoids first-shot/first-wave stalls
 	# when a new enemy family or the Walker is instantiated later in the route.
+	for path in encounter_scene_paths(definitions):
+		resolve_scene(path)
+
+
+static func encounter_scene_paths(definitions: Array[EncounterDefinition]) -> PackedStringArray:
+	var paths := PackedStringArray()
 	for definition in definitions:
 		for wave in definition.effective_waves():
 			for spawn in wave.get("spawns", []):
 				var path := String(spawn.get("scene", ""))
-				if not path.is_empty():
-					resolve_scene(path)
+				if not path.is_empty() and not paths.has(path):
+					paths.append(path)
+	return paths
+
+
+func loaded_scenes() -> Array:
+	return _scene_cache.values()
 
 
 func resolve_scene(path: String) -> PackedScene:

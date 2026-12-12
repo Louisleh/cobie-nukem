@@ -83,9 +83,13 @@ These findings supersede any interpretation that route completion, asset count, 
 
 ### 1.5.2 Quality-first scope decision
 
+**2026-11-11 owner override:** The entire Salmon Creek first mission is now the definitive-slice priority: field → shed → tunnels → laboratory → Walker → Golden Tennis Ball. The 12–20-minute first-play target remains a measured human target. This supersedes Rain City-first ordering and the Salmon first-30-second restriction only. Preserve Rain City work, other missions, progression, input/accessibility, original IP, and all evidence boundaries. No new mission/weapon/enemy/economy breadth, publishing, or installed-build replacement is authorized by this local sprint. Historical Rain City requirements below remain preserved for later work.
+
 Rain City Run is the default definitive vertical slice because it has the strongest existing upper/lower-route and urban-interaction foundation. Freeze new missions, weapons, enemy variants, collectibles, economy, and meta-progression until Rain City passes the gates below. Existing content remains playable and honestly labeled; it is not deleted or falsely promoted.
 
 Changing the definitive slice requires a recorded comparison of route quality, implementation cost, and verification risk in `docs/WORLD_CLASS_BUILDOUT_LOG.md`.
+
+**Private Raincheck verification.** Exercise the complete opening chase through the claim after Walker, check cold Continue from the lab and protect settings and saves with an isolated local profile. The same input contract covers the four beta missions. Record mechanical evidence separately from human acceptance in the buildout log.
 
 ### 1.5.3 Definitive vertical-slice acceptance contract
 
@@ -195,6 +199,8 @@ Build a compact, original first-person action game with Cobie's swagger: immedia
 Rain City proves the complete quality standard; Salmon Creek sells that promise in the opening minutes. Louis tracks eight major outcomes: dependable play; Rain City's signature world; combat with swagger; a memorable Rain City mission; a compelling opening; one definitive slice proven in real play; replication to one existing mission; an honest release candidate. Dependency/brief mapping is in IMPLEMENTATION_PLAN and `docs/work_packets/vision/20260929.md`; actual status is in WORLD_CLASS_BUILDOUT_LOG. These outcomes restate the existing WCB program and do not create a competing roadmap or reopen frozen work.
 
 Louis authorizes root to own ordinary detailed design/engineering decisions aligned with this vision. Progress is judged by player-visible outcomes and evidence, not test/asset counts or invented percentages. Human feel/taste/comprehension/fairness/humor/mix/comfort and physical-device approval remain actual review gates. Scope changes and public release actions remain governed by existing authority and acceptance conditions.
+
+On October 1 Louis authorizes evidence-backed 0–100 readiness indices per milestone and category. `docs/QUALITY_SCORECARD.md` and its frozen rubric/append-only assessments quantify the existing eight outcomes; these are editorial readiness assessments, never percentages complete, probabilities of AAA quality or a substitute for PRD approval. Unsupported outcomes receive no credit, critical gates cap readiness, human/device approval stays explicit, and V6 cannot exceed its weakest V1–V5 foundation. Freeze weights/targets/anchors within a comparison series, preserve invalid/failed evidence, re-score downward on regressions, and record zero score change when useful work does not cross an acceptance anchor. Future gauntlets close named gates rather than chase points.
 
 ---
 

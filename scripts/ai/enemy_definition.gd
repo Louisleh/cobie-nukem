@@ -22,6 +22,7 @@ enum Archetype { MELEE, RANGED, SKIRMISHER, TANK, FLYING, SUPPORT, BOSS }
 @export var weak_point_multiplier := 1.0
 @export var reaction_profile: DamageReactionProfile
 @export var alert_sound := &"enemy_alert"
+@export var telegraph_sound: StringName
 @export var attack_sound_set := &"enemy_attack"
 @export var death_sound_set := &"enemy_death"
 @export var allowed_encounter_tags: Array[StringName] = []

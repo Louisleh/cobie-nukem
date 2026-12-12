@@ -8,20 +8,50 @@ signal collected(pickup: CombatPickup, collector: Node, message: String)
 @export var bob_height := 0.12
 @export var bob_speed := 2.4
 
+const SUPPLIES := preload("res://assets/models/props/blue_hour_supplies.glb")
+const ENAMEL := preload("res://assets/materials/blue_hour_supplies/enamel.tres")
+static var _supply_meshes: Dictionary[String, Mesh] = {}
+var _settings: Node
 var _anchor := Vector3.ZERO
 var _time := 0.0
 var _available := true
+var _collecting := false
+var _respawn_timer: Timer
 var _visual_nodes: Array[Node3D] = []
 var _visual_anchors: Dictionary = {}
 
+static func dress(model: MeshInstance3D, id: String) -> void:
+	if _supply_meshes.is_empty():
+		var source := SUPPLIES.instantiate()
+		for piece: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+			_supply_meshes[String(piece.name)] = piece.mesh
+		source.free()
+	if not _supply_meshes.has(id):
+		return
+	model.mesh = _supply_meshes[id]
+	model.material_override = ENAMEL
+	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	model.visibility_range_end = 48.0
+	model.visibility_range_end_margin = 3.0
+
+
 func _ready() -> void:
+	_settings = get_node_or_null("/root/SettingsManager") if is_inside_tree() else null
+	if definition != null and has_node("Mesh"):
+		dress($Mesh, definition.resource_path.get_file().get_basename())
 	_anchor = position
 	# All current level floors meet at y=0. Keep a readable minimum even if an
 	# authored spawn was accidentally placed inside the floor.
 	_anchor.y = maxf(_anchor.y, 0.72)
 	position = _anchor
 	for child in get_children():
-		if child is Node3D and not child is CollisionShape3D:
+		# Light follows availability through parent visibility. Keep its volume
+		# fixed as the prop floats so it doesn't dirty the light grid every tick.
+		if child is OmniLight3D:
+			child.distance_fade_enabled = true
+			child.distance_fade_begin = 12.0
+			child.distance_fade_length = 8.0
+		elif child is Node3D and not child is CollisionShape3D:
 			var visual := child as Node3D
 			_visual_nodes.append(visual)
 			_visual_anchors[visual] = visual.position
@@ -29,13 +59,18 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 func _process(delta: float) -> void:
+	if not _available:
+		return
+	var still := _settings != null and bool(_settings.get_value(&"accessibility", &"reduced_motion", false))
+	if still:
+		delta = 0.0
 	_time += delta
 	var bob_offset := Vector3.UP * sin(_time * bob_speed) * bob_height
 	for visual in _visual_nodes:
 		if not is_instance_valid(visual):
 			continue
-		visual.rotate_y(spin_speed * delta)
-		visual.position = (_visual_anchors.get(visual, Vector3.ZERO) as Vector3) + bob_offset
+		visual.rotation.y = 0.0 if still else sin(_time * spin_speed) * 0.62
+		visual.position = (_visual_anchors.get(visual, Vector3.ZERO) as Vector3) + (Vector3.ZERO if still else bob_offset)
 
 func _physics_process(_delta: float) -> void:
 	if not _available:
@@ -51,8 +86,11 @@ func _physics_process(_delta: float) -> void:
 		try_collect(player)
 
 func try_collect(collector: Node) -> bool:
-	if not _available or definition == null:
+	if not _available or _collecting or definition == null:
 		return false
+	# Collector callbacks can emit signals synchronously, before their result is
+	# known. Reserve this attempt without consuming a rejected grant.
+	_collecting = true
 	var applied := false
 	match definition.kind:
 		PickupDefinition.Kind.HEALTH:
@@ -78,8 +116,12 @@ func try_collect(collector: Node) -> bool:
 		_:
 			if collector.has_method("receive_pickup_effect"):
 				applied = collector.receive_pickup_effect(definition.kind, definition.amount)
+	_collecting = false
 	if not applied:
 		return false
+	# Polling, another overlapping body, or a collected listener must not grant
+	# the same availability window again, even before deferred physics changes.
+	_available = false
 	collected.emit(self, collector, definition.message)
 	_consume()
 	return true
@@ -117,14 +159,13 @@ func _consume() -> void:
 	# immediate guard until the deferred state change is applied.
 	set_deferred("monitoring", false)
 	if definition.respawns:
-		var timer := Timer.new()
-		timer.name = "RespawnTimer"
-		timer.one_shot = true
-		timer.wait_time = maxf(definition.respawn_seconds, 0.001)
-		timer.timeout.connect(_respawn)
-		timer.timeout.connect(timer.queue_free)
-		add_child(timer)
-		timer.start()
+		if _respawn_timer == null:
+			_respawn_timer = Timer.new()
+			_respawn_timer.name = "RespawnTimer"
+			_respawn_timer.one_shot = true
+			_respawn_timer.timeout.connect(_respawn)
+			add_child(_respawn_timer)
+		_respawn_timer.start(maxf(definition.respawn_seconds, 0.001))
 	else:
 		queue_free()
 
@@ -132,4 +173,4 @@ func _consume() -> void:
 func _respawn() -> void:
 	_available = true
 	visible = true
-	monitoring = true
+	set_deferred("monitoring", true)

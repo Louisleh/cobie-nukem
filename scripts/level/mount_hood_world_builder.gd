@@ -1,12 +1,16 @@
 class_name MountHoodWorldBuilder
 extends Node
 
+const Locations := preload("res://scripts/level/afterlight_locations.gd")
+
+const Landmark := preload("res://scripts/level/rail_landmark.gd")
+
 signal navigation_bake_completed(success: bool)
 
 const CheckpointScene = preload("res://scenes/interactables/level_checkpoint.tscn")
 const SwitchScene = preload("res://scenes/interactables/level_switch.tscn")
 const ZoneScene = preload("res://scenes/interactables/zone_trigger.tscn")
-const GoldenBallScene = preload("res://scenes/interactables/golden_ball_finale.tscn")
+const GoldenBallScene = preload("res://scenes/interactables/salmon_golden_ball.tscn")
 const SURFACE_MATERIALS := {
 	&"packed_snow": preload("res://assets/materials/mount_hood/packed_snow.tres"),
 	&"powder": preload("res://assets/materials/mount_hood/fresh_powder.tres"),
@@ -30,6 +34,7 @@ var actors: Node3D
 var interactables: Node3D
 var navigation_region: NavigationRegion3D
 var lodge_power_switch: LevelSwitch
+var _return_chairs: Array[Landmark] = []
 var chairlift_power_switch: LevelSwitch
 var summit_relay_switch: LevelSwitch
 var chairlift: MountHoodChairlift
@@ -56,15 +61,14 @@ func build(owner: Node3D) -> bool:
 
 func _build_environment() -> void:
 	var world := WorldEnvironment.new(); world.name = "WorldEnvironment"
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("5d7692"); sky_material.sky_horizon_color = Color("c8d7df")
-	sky_material.ground_bottom_color = Color("263847"); sky_material.ground_horizon_color = Color("96aab5")
+	var sky_material := Locations.atmosphere(1)
 	var sky := Sky.new(); sky.sky_material = sky_material
 	var environment := Environment.new(); environment.background_mode = Environment.BG_SKY; environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; environment.ambient_light_energy = 0.72
-	environment.fog_enabled = true; environment.fog_light_color = Color("b7c9d2"); environment.fog_density = 0.008
+	environment.fog_enabled = true; environment.fog_light_color = Color("b7c9d2"); environment.fog_density = 0.0028
+	environment.fog_sky_affect = 0.15
 	world.environment = environment; _owner.add_child(world)
-	var light := DirectionalLight3D.new(); light.rotation_degrees = Vector3(-48, -24, 0); light.light_color = Color("e7f2ff"); light.light_energy = 1.2; light.shadow_enabled = true; _owner.add_child(light)
+	var light := DirectionalLight3D.new(); light.rotation_degrees = Vector3(-48, -24, 0); light.light_color = Color("ffe0cb"); light.light_energy = 0.91; light.shadow_enabled = true; _owner.add_child(light)
 
 
 func _build_route() -> void:
@@ -86,16 +90,12 @@ func _build_route() -> void:
 		_snowbank(Vector3(float(spec[0]), 0.65, float(spec[1])), Vector3(2.0, 1.3, float(spec[2])))
 	for gate in [[&"forest_pullout", -20.0], [&"mountain_road", -58.0], [&"snowbound_lodge", -97.0], [&"service_tunnels", -136.0]]:
 		var body := _box("EncounterGate_%s" % gate[0], Vector3(0, 1.45, gate[1]), Vector3(9.6, 2.9, 0.45), &"steel", true, true)
+		preload("res://scripts/level/afterlight.gd").stop(body)
 		body.set_meta(&"encounter_gate_zone", gate[0]); _route_gates[gate[0]] = body
 
 
 func _build_landmarks() -> void:
-	# Persistent original low-poly mountain, presentation only and fixed north.
-	var mountain := MeshInstance3D.new(); mountain.name = "PersistentMountHood"
-	var ridge := PrismMesh.new(); ridge.size = Vector3(70, 42, 18); mountain.mesh = ridge
-	mountain.position = Vector3(0, 19, -226); mountain.material_override = _material(&"powder"); presentation.add_child(mountain)
-	for z in [-12, -31, -48, -69, -91, -128, -148, -174]:
-		_fir(Vector3(-9.0 if z % 2 == 0 else 9.0, 0, z), 3.5 + abs(z % 3))
+	Locations.lodge(presentation)
 	# Lodge modules and warm windows create the mission's central refuge.
 	_box("LodgeStoneBase", Vector3(-5, 1.4, -79), Vector3(12, 2.8, 14), &"stone", true)
 	_box("LodgeTimberUpper", Vector3(-5, 4.0, -79), Vector3(12, 2.4, 14), &"timber", true)
@@ -103,15 +103,26 @@ func _build_landmarks() -> void:
 	_sign(&"lodge_notice", "TIMBERLINE-ish LODGE\nDOGS CHECK IN FREE", Vector3(1.25, 2.4, -82), Vector3(0, 1.5, -72), Color("ffd277"))
 	# Service tunnel shell and lift vocabulary.
 	for x in [-9.5, 9.5]: _box("TunnelWall", Vector3(x, 2.2, -116), Vector3(1, 4.4, 36), &"stone", true)
+	for side in [-1,1]:
+		var wall := _box("MaintenanceTrim",Vector3(8.958*side,2.2,-116),Vector3(.078,4.4,36),&"steel",false)
+		(wall.get_child(0) as MeshInstance3D).material_override = Locations.deck("dugout",Color("ffc071"),0.19)
 	for z in [-105, -116, -127]: _box("LiftMachine", Vector3(6.5, 1.2, z), Vector3(3, 2.4, 2), &"steel", true)
 	for z in [-137, -151, -166]:
 		_box("LiftTower", Vector3(-10, 5, z), Vector3(0.8, 10, 0.8), &"steel", false)
 		_box("LiftCrossbeam", Vector3(-10, 9.2, z), Vector3(7, 0.5, 0.5), &"steel", false)
+	for x in [-11.8, -8.2]:
+		_box("HaulCable", Vector3(x, 8.84, -151.5), Vector3(0.065, 0.065, 29), &"steel", false)
+	for i in 5:
+		var chair: Landmark = Landmark.fit(presentation, preload("res://assets/models/environment/raincheck_chair.glb"),
+			"PowderChair%d" % i, Vector3(-10.0, 6.06, -162.0 + 13.86 * i), Landmark.Motion.CHAIR)
+		chair.running = false
+		_return_chairs.append(chair)
 	# Cute authored snowmen and route humor.
 	_snowman(Vector3(6, 0, 3)); _snowman(Vector3(-10, 0, -72))
 	_sign(&"pullout_sign", "SANDY-ish 38 MI\nSUMMIT ZOOMIES 12 MI", Vector3(7.5, 2.2, 5), Vector3(0, 1.5, -4), Color("d9f1ff"))
 	_sign(&"road_sign", "CHAINS REQUIRED\nCOLLARS OPTIONAL", Vector3(-10.5, 2.1, -39), Vector3(0, 1.5, -39), Color("ffe07d"))
-	_sign(&"summit_sign", "OFF-LEASH SUMMIT\nWEATHER PERMIT DENIED", Vector3(0, 2.2, -140), Vector3(0, 1.5, -150), Color("ffbc5c"))
+	_sign(&"summit_sign", "OFF-LEASH SUMMIT\nWEATHER PERMIT DENIED", Vector3(0, 2.2, -140), Vector3(0, 1.5, -134), Color("ffbc5c"))
+	preload("res://scripts/level/bluehour_alpine.gd").install(geometry, presentation)
 
 
 func _build_story_objects() -> void:
@@ -155,6 +166,12 @@ func enable_golden_ball() -> void:
 	if golden_ball != null: golden_ball.enable_as_reward()
 
 
+func _process(_delta: float) -> void:
+	if is_instance_valid(chairlift):
+		for chair in _return_chairs:
+			chair.running = chairlift.enabled
+
+
 func reset_chairlift() -> void:
 	if chairlift != null: chairlift.reset_lift()
 
@@ -181,6 +198,11 @@ func _bake_navigation() -> void:
 
 func _floor(name_value: String, at: Vector3, size: Vector3, surface: StringName) -> StaticBody3D:
 	var body := _box(name_value, at, size, surface, true)
+	var slab := body.get_child(0) as MeshInstance3D
+	if surface == &"stone":
+		slab.material_override = Locations.deck("culvert",Color("ffba76"),0.32)
+	else:
+		slab.material_override = preload("res://scripts/level/bluehour_ground.gd").terrain(surface,_materials)
 	body.collision_layer = (1 << 19) | 1; body.set_meta(&"surface_type", surface); body.add_to_group(&"mount_hood_navigation_source")
 	return body
 
@@ -197,13 +219,6 @@ func _snowbank(at: Vector3, size: Vector3) -> void:
 	_box("AuthoredSnowbank", at, size, &"powder", true)
 
 
-func _fir(at: Vector3, height: float) -> void:
-	var root := Node3D.new(); root.name = "Fir"; root.position = at; presentation.add_child(root)
-	var trunk := MeshInstance3D.new(); var cylinder := CylinderMesh.new(); cylinder.top_radius = 0.16; cylinder.bottom_radius = 0.24; cylinder.height = height * 0.55; trunk.mesh = cylinder; trunk.position.y = height * 0.28; trunk.material_override = _color_material(Color("513b2b")); root.add_child(trunk)
-	for tier in 3:
-		var crown := MeshInstance3D.new(); var cone := CylinderMesh.new(); cone.top_radius = 0.0; cone.bottom_radius = 1.2 - tier * 0.2; cone.height = height * 0.45; crown.mesh = cone; crown.position.y = height * (0.42 + tier * 0.19); crown.material_override = _color_material(Color("173e38")); root.add_child(crown)
-
-
 func _snowman(at: Vector3) -> void:
 	var root := Node3D.new(); root.name = "GoodDogSnowman"; root.position = at; presentation.add_child(root)
 	for data in [[0.0, 0.65, 0.7], [0.0, 1.55, 0.48]]:
@@ -215,7 +230,7 @@ func _sign(id: StringName, value: String, at: Vector3, route_anchor: Vector3, co
 
 
 func _switch(id: StringName, prompt_value: String, at: Vector3) -> LevelSwitch:
-	var result := SwitchScene.instantiate() as LevelSwitch; result.switch_id = id; result.prompt = prompt_value; result.position = at; result.activated.connect(_on_switch); interactables.add_child(result); return result
+	var result := SwitchScene.instantiate() as LevelSwitch; result.switch_id = id; result.prompt = prompt_value; result.position = at; result.activated.connect(_on_switch.bind(result)); interactables.add_child(result); return result
 
 
 func _material(family: StringName, emissive := false) -> StandardMaterial3D:
@@ -238,10 +253,25 @@ func _on_zone(id: StringName, title: String, actor: Node) -> void:
 	if on_zone_entered.is_valid(): on_zone_entered.call(id, title, actor)
 func _on_checkpoint(id: StringName, at: Vector3) -> void:
 	if on_checkpoint_activated.is_valid(): on_checkpoint_activated.call(id, at)
-func _on_switch(id: StringName, _actor: Node) -> void:
-	if id == &"chairlift_power" and chairlift != null: chairlift.set_enabled(true)
-	if on_objective_action.is_valid(): on_objective_action.call(ObjectiveDefinition.Kind.ACTIVATE, id)
-	if on_narrative_message.is_valid(): on_narrative_message.call("%s // COMPLETE" % String(id).replace("_", " ").to_upper(), 2.5)
+func _on_switch(id: StringName, _actor: Node, button: LevelSwitch) -> void:
+	if not on_objective_action.is_valid() or not on_objective_action.call(ObjectiveDefinition.Kind.ACTIVATE, id):
+		button.is_active = false
+		if on_narrative_message.is_valid():
+			on_narrative_message.call("OFFLINE // FINISH THE CURRENT OBJECTIVE FIRST", 2.5)
+		return
+	apply_activation(id)
+	if not String(id).begins_with("secret_") and on_narrative_message.is_valid():
+		on_narrative_message.call("%s // COMPLETE" % String(id).replace("_", " ").to_upper(), 2.5)
+
+
+func apply_activation(id: StringName) -> void:
+	for child in interactables.get_children():
+		if child is LevelSwitch and child.switch_id == id:
+			child.is_active = true
+	if id == &"chairlift_power" and chairlift != null:
+		chairlift.set_enabled(true)
+
+
 func _on_lift_started() -> void:
 	if on_narrative_message.is_valid(): on_narrative_message.call("CHAIRLIFT MOVING // HOLD ON, GOOD DOG.", 2.5)
 func _on_lift_completed() -> void:

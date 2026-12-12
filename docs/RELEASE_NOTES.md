@@ -1,4 +1,53 @@
-# Release Notes — 0.11.0-alpha.1-rc1 Doghouse Progression Pilot
+# Blue Hour • 0.12.0-alpha.1
+
+Start at **No Dogs Allowed** on the mission map. Watch the scoreboard when Animal Control impounds the Golden Ball.
+
+* The new opening leads through a wet sports ground, machinery rooms, the Animal Compliance Lab and a hearing with the Walker. The original fifty Mini Balls follow a new trail.
+* Visit all five maps from the illustrated Doghouse. Rain City, Mount Hood, the Moon and Ventura Pier remain in beta.
+* The five-part score follows action and exploration. Options include separate sound levels, reduced motion, larger text and a left-handed touch layout.
+* Choose Gamepad under Input Setup to see named controls. Existing custom bindings stay intact. The results screen has its own focus and controls.
+* A late collectible preserves the completed run. Retrying checkpoint cleanup in Rain City no longer pays twice in the same run. Automatic cleanup protects newer saves and backups.
+
+Use the site archive for the illustrated launcher or the itch archive for the direct Web game. Serve from a local web server. The preview uses its own profile. See [known issues](KNOWN_ISSUES.md) for compatibility and testing limits.
+
+## Release history
+
+# Release Notes — 0.11.0-alpha.1-rc3 Feedback Candidate
+
+Local preparation only; not published. Build `2026-10-03-feedback-rc3`, gameplay revision `cb52fce42ada92336b1fbba8dd10a033ba446dac`, Godot4.7.1. This candidate includes all reviewed repairs through `a8e1a321c97c5924faa157421c9c046d00888e44` and the independently reviewed HUD mouse-routing fix. Exact stamped source, packages and validation are recorded in `RELEASE_0_11_0_ALPHA1_RC3_EVIDENCE.md`.
+
+Compared with the published RC2 (`fe2b1be`, gameplay `b0c8ed2`), RC3 adds:
+
+- Display-only portrait, footer and boss HUD no longer swallow mouse firing when pointer capture starts over them. Interactive menus keep their normal click ownership.
+- Encounter retry callbacks cannot affect a later encounter generation; specified Rain City actors clear solid props and encounter hold widths preserve combat transitions.
+- The reticle aligns with camera aim and enemy health fill faces the camera.
+- Initial Enforcer guard timing preserves the selected difficulty settings; native menu playback retirement on Quit is included without claiming the historical native shutdown case is closed.
+
+Browser first entry and first fire can still stall; this input repair does not establish a performance fix.
+
+Levels2–5 remain BETA. This is Web feedback preparation, not full-mission, native-shutdown, sustained-performance or human/device acceptance. Safari, physical iPad/controller, feel, fairness, mix, motion comfort and ordinary-distance combat readability remain open. The owner accepts disclosed native-only verification limits for Web feedback; no native public download or signing is proposed.
+
+Current public rollback: RC2 PCK70,074,532 bytes, SHA256 `5077f60dc3ffb459616628af31f57f3a34e97633259153009110773bd09e6387`, website merge `74afe9ba5c5b9eeaec24ba1c87afeae24cf7f89d`. The older RC1 rollback and all frozen local candidates remain preserved. No remote mutation is authorized by this preparation; direct destination approval remains pending.
+
+---
+
+# Prior Local Preparation — 0.11.0-alpha.1-rc2 (not the published RC2)
+
+Reviewed gameplay source: `a8e1a321c97c5924faa157421c9c046d00888e44`; reviewed documentation closeout: `a191a26a13ae5786dcd6bc8336c3b3ffdf4823db`. Release metadata identifies `2026-10-02-feedback-rc2`, built with Godot `4.7.1.stable.official.a13da4feb`. The final stamped source and artifact identities belong in `TEST_EVIDENCE.md`; this preparation entry does not claim publication.
+
+Player-visible fixes include focus/touch input ownership, a separate touch ammo lane, camera-forward reticle alignment, camera-facing health fill, Rain City actor clearance and encounter holds, retry callback ownership, initial Enforcer guard timing, and native menu playback retirement on Quit. No new mission, weapon, enemy variant or balance expansion is included in this release packet.
+
+For feedback, start Rain City on Best Friend. Check whether immediate hit feedback, health loss, guard opening and permanent shield break are clear at ordinary combat distances. Also check focus recovery, pause/menu return and touch ammo readability. Yellow target lock alone does not prove contact; four confirmed hits need not kill an Enforcer.
+
+Levels 2–5 remain public `BETA`. Human combat readability, full Rain City/Terminal/finale playthroughs, feel, fairness, mix, motion comfort, Safari and physical-device acceptance remain open. The historical damaged 46 HP long-pause C5 shutdown was not retroactively attributed by the later staged menu-audio diagnosis. Current release checks must report their exact scope without rewriting that history. Readiness indices remain unchanged and unaccepted.
+
+Owner release disposition (October 3): Louis explicitly authorizes publishing this latest playable **Web feedback RC**, accepting disclosed noncritical bugs and the unverified native shutdown check. Two bounded accessibility-driven native attempts did not verify ordinary pause/menu/Quit and are not counted as passing. No new leak diagnostic was observed. This is not native release certification, BETA removal, full-mission approval or human acceptance. Browser crash, data-loss, security and package-identity blockers still stop Web publication.
+
+The current July RC package and exact downloaded public hash are preserved for rollback. Only a verified Web package will be copied into the existing owner website; macOS remains an unsigned local validation artifact.
+
+---
+
+# Prior Release Notes — 0.11.0-alpha.1-rc1 Doghouse Progression Pilot
 
 Built on 2026-07-18 with Godot `4.7.stable.official.5b4e0cb0f`. Runtime feature revision: `3c2de29`; build ID: `2026-07-18-doghouse-progression-rc1`.
 

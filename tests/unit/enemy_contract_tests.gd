@@ -108,7 +108,7 @@ func _test_health_readout_lifecycle() -> void:
 	await physics_frame
 	var label := enemy.get_node("EnemyHealthBar/HealthPoints") as Label3D
 	var bar := enemy.get_node("EnemyHealthBar") as Node3D
-	_expect(bar.visible and not label.visible, "Near full-health enemy shows bar without numeric clutter")
+	_expect(not bar.visible and not label.visible, "Full health keeps both the bar and numbers out of the scene")
 	var node_count := enemy.find_children("*", "Node", true, false).size()
 	enemy.apply_damage(5.0)
 	await physics_frame

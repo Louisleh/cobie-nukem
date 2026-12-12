@@ -7,6 +7,7 @@ signal back_requested
 @export var embedded := false
 @onready var sounds: ProceduralAudio = %ProceduralAudio
 @onready var settings: Node = get_node_or_null("/root/SettingsManager")
+var _presentation: RefCounted
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -54,6 +55,8 @@ func _ready() -> void:
 			control.focus_entered.connect(func() -> void: %Scroll.ensure_control_visible(control))
 	%BackButton.pressed.connect(_back)
 	%ResetButton.pressed.connect(_reset)
+	if not embedded:
+		_presentation = load("res://scripts/ui/blue_hour_options.gd").new(self)
 	%MouseSensitivitySlider.grab_focus()
 	_reset_scroll_after_layout()
 
@@ -68,7 +71,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("menu_back"):
+	if event.is_action_pressed("menu_back") or (not embedded and event.is_action_pressed(&"ui_cancel")):
+		if not embedded:
+			get_viewport().set_input_as_handled()
 		_back()
 
 func _bind_slider(slider: HSlider, section: StringName, key: StringName) -> void:

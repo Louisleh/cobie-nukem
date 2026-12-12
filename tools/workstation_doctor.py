@@ -19,9 +19,9 @@ REQUIRED_TEMPLATES = ('web_nothreads_debug.zip', 'web_nothreads_release.zip', 'm
 
 
 def template_version(version: str) -> str:
-    match = re.fullmatch(r'(4\.7\.\d+)\.stable\.official(?:\.[A-Za-z0-9_-]+)*', version.strip())
+    match = re.fullmatch(r'(4\.7(?:\.\d+)?)\.stable\.official(?:\.[A-Za-z0-9_-]+)*', version.strip())
     if not match:
-        raise ValueError('Requires an official stable Godot 4.7 patch version')
+        raise ValueError('Requires an official stable Godot 4.7 version')
     return match.group(1) + '.stable'
 
 

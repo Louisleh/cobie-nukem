@@ -1,0 +1,410 @@
+{
+  "game_source": "9c19f5e5f0c5f3c077e2d6a8f765c4283c7e33f6",
+  "assessed_package": "7d20dc6",
+  "scope": "Local review candidate, Godot 4.7 Compatibility on shared M4 MacBook Air",
+  "art_tool": "Blender 5.2, 16 manifested art/audio source and runtime entries checked",
+  "art_capture_revisions": {
+    "staged_16_9_and_4_3": "1d4128d",
+    "ordinary_classic_movie_and_realtime_route": "ce09d53"
+  },
+  "earlier_desktop_combat": {
+    "source": "ce09d53",
+    "alive_seconds_across_windows": 71.465,
+    "encounters": 5,
+    "compositor_draw_ms": {
+      "samples": 1573,
+      "p50": 33.327,
+      "p95": 34.056,
+      "p99": 35.221,
+      "max": 137.448,
+      "over100": 1
+    },
+    "main_loop_ms": {
+      "samples": 2055,
+      "p50": 32.414,
+      "p95": 33.117,
+      "p99": 33.201,
+      "max": 107.526,
+      "over100": 1
+    }
+  },
+  "remaining": [
+    "Post-ready freeze over 250 ms",
+    "Shared-host native slow frames and Web frame pacing",
+    "Fresh player pursuit, 12–20 minute pacing and unaided Walker counter",
+    "Physical iPad Safari, target Mac mini, physical joystick/gamepad, listening and photosensitivity"
+  ],
+  "qualification_26217c1": {
+    "identities": {
+      "web": {
+        "bytes": 73516752,
+        "sha256": "fbfe49b65b232d04c7aa60b3ba3d21a7adcdff83a674e84c5ef016cfa67642cd"
+      },
+      "macos": {
+        "macos/Cobie Nukem- Retro Mayhem 3D.app/Contents/MacOS/Cobie Nukem- Retro Mayhem 3D": {
+          "bytes": 169982576,
+          "sha256": "9a5f1aa073176c0d609887af859c17889cca631c3c59373587c0297a0eacd940"
+        },
+        "macos/Cobie Nukem- Retro Mayhem 3D.app/Contents/Resources/Cobie Nukem- Retro Mayhem 3D.pck": {
+          "bytes": 63018872,
+          "sha256": "71e40c24ca52891d831e30d9f2fae9c0b90b57adefc250cf2c5eb45135ca3dfe"
+        },
+        "macos/CobieNukem.zip": {
+          "bytes": 119387085,
+          "sha256": "a944def3114a24230afcd22ac93551000dc63c1bd4f6a118cac2a2e5693ddf7a"
+        }
+      },
+      "separately_exported_web_pck_from_full_release_gate": "73e270ec0a3ed1c5dfe0feb4b12f29eac5ac70597d0dd85685f8ee899ff30d75",
+      "web_pack_comparison": {
+        "entries_per_pack": 1650,
+        "different_bytes": 93,
+        "different_runtime_resource_records_in_93": 0
+      },
+      "http_files_matching_export": 9
+    },
+    "release_validation": {
+      "godot_test_scripts": 83,
+      "content_validator": "PASS",
+      "asset_ip_and_architecture": "PASS",
+      "headless_5_mission_perf_smoke_and_soak": "PASS",
+      "exported_resource_contracts": [
+        "Web PASS",
+        "macOS PASS"
+      ],
+      "focused_actual_web_pck": {
+        "unit/hud_mouse_routing_test": true,
+        "unit/pointer_capture_phase_test": true,
+        "unit/touch_hud_layout_test": true,
+        "integration/salmon_route_safety_test": true,
+        "integration/salmon_checkpoint_save_failure_test": true,
+        "integration/salmon_tunnel_fork_test": true,
+        "integration/salmon_walker_retry_test": true,
+        "integration/salmon_lab_hatch_test": true,
+        "integration/salmon_checkpoint_clock_test": true,
+        "integration/salmon_walker_charge_test": true,
+        "integration/weapon_reload_motion_test": true,
+        "integration/weapon_trigger_accuracy_test": true,
+        "unit/audio_warning_budget_test": true,
+        "integration/salmon_creek_opening_presentation_test": true,
+        "unit/runtime_pipeline_prewarmer_test": true
+      }
+    },
+    "chromium_actual": {
+      "route": {
+        "difficulty": "Best Friend",
+        "tested": "Cold page reload and Continue in lab, collar/ammo/objective restored, checkpoint restart, Walker defeat, ball, results, replay, first shot and first movement",
+        "results_time": "01:30",
+        "accuracy_percent": 81,
+        "grade": "B",
+        "medals": 3,
+        "damage_taken": 74,
+        "first_shot_and_replay_ammo": [
+          15,
+          14
+        ]
+      },
+      "launch_conditions": [
+        {
+          "condition": "desktop cold",
+          "n": 1,
+          "title_ready_ms": 3106.32,
+          "start_to_field_ms": 632.4,
+          "start_to_motion_ms": 699.07,
+          "longest_post_ready_task_ms": 560
+        },
+        {
+          "condition": "desktop warm",
+          "n": 1,
+          "title_ready_ms": 2715.6,
+          "start_to_field_ms": 492.42,
+          "start_to_motion_ms": 525.75,
+          "longest_post_ready_task_ms": 418
+        },
+        {
+          "condition": "tablet cold",
+          "n": 1,
+          "title_ready_ms": 3353.05,
+          "start_to_field_ms": 608.03,
+          "start_to_motion_ms": 708.03,
+          "longest_post_ready_task_ms": 468
+        },
+        {
+          "condition": "tablet warm",
+          "n": 1,
+          "title_ready_ms": 2997.32,
+          "start_to_field_ms": 511.44,
+          "start_to_motion_ms": 594.77,
+          "longest_post_ready_task_ms": 369
+        }
+      ],
+      "touch_combat": {
+        "scope": "Live opening-field bouts with ordinary CDP multi-touch movement and fire, separated by ordinary checkpoint restarts.",
+        "seconds": 67.271,
+        "rounds_consumed": 88,
+        "restarts": 3,
+        "raf_ms": {
+          "count": 2007,
+          "min": 16.5,
+          "max": 66.7,
+          "p50": 33.3,
+          "p95": 50.0,
+          "p99": 50.1,
+          "over100": 0
+        },
+        "compositor_draw_ms": {
+          "samples": 2007,
+          "p50": 33.327,
+          "p95": 33.47,
+          "p99": 33.527,
+          "max": 71.592,
+          "over100": 0
+        },
+        "main_loop_ms": {
+          "samples": 2018,
+          "p50": 32.969,
+          "p95": 33.15,
+          "p99": 33.22,
+          "max": 69.378,
+          "over100": 0
+        }
+      }
+    },
+    "mac_release": {
+      "stock_menu_first_shot_quit": true,
+      "companion_route": {
+        "evidence": "QA-only driver with release executable identical to stock",
+        "result": "completed",
+        "sim_seconds": 76.1,
+        "shots": 60,
+        "kills": 16,
+        "hp": 3.6,
+        "exit_code": 0,
+        "shutdown_diagnostics": [],
+        "cpu_player_weather": true,
+        "cpu_fetch_trails": 8
+      }
+    },
+    "source": "26217c11f4563ecfd4a93b6593705a9cde3d7fa3",
+    "safari": {
+      "version": "27.2",
+      "ordinary_native_private_window": "title, mission map, field, first shot, forward movement",
+      "immediate_shot_latency": "unverified",
+      "webdriver": "not enabled"
+    },
+    "walker_counter": {
+      "source": "staged encounter, actual ordinary input, audio muted, subtitles, reduced flashes and motion",
+      "dodge_m": 3.135,
+      "player_hp_before_after": [
+        100,
+        100
+      ],
+      "counter_damage": 36,
+      "remaining_recovery_seconds": 0.35
+    }
+  },
+  "shipping_packages": {
+    "web_pck": {
+      "bytes": 73517312,
+      "sha256": "4384993e933bc33d5134adcb682bc2085d136b72ca88e6a0c5da049766b93fa6"
+    },
+    "http_files_matching_export": 9,
+    "macos": {
+      "template": "Universal macOS release, local review",
+      "architectures": [
+        "x86_64",
+        "arm64"
+      ],
+      "files": {
+        "macos/Cobie Nukem- Retro Mayhem 3D.app/Contents/MacOS/Cobie Nukem- Retro Mayhem 3D": {
+          "bytes": 169982576,
+          "sha256": "9a5f1aa073176c0d609887af859c17889cca631c3c59373587c0297a0eacd940"
+        },
+        "macos/Cobie Nukem- Retro Mayhem 3D.app/Contents/Resources/Cobie Nukem- Retro Mayhem 3D.pck": {
+          "bytes": 63019448,
+          "sha256": "4ebb2ce0571133327d7699772bf8f9528c29edb987104c80402302abfe617c47"
+        },
+        "macos/CobieNukem.zip": {
+          "bytes": 119381265,
+          "sha256": "e11f04325170725963cfcb701d94c3e055c7b426eacb4443c095874b8f53f0c5"
+        }
+      },
+      "evidence": "../../outputs/salmon-production-20261117/native-package/9c19f5e/"
+    },
+    "web_port": 8199
+  },
+  "shipping_pack_probes": {
+    "9c19f5e": {
+      "unit/hud_mouse_routing_test": true,
+      "unit/pointer_capture_phase_test": true,
+      "unit/touch_hud_layout_test": true,
+      "integration/salmon_route_safety_test": true,
+      "integration/salmon_checkpoint_save_failure_test": true,
+      "integration/salmon_tunnel_fork_test": true,
+      "integration/salmon_walker_retry_test": true,
+      "integration/salmon_lab_hatch_test": true,
+      "integration/salmon_ball_return_test": true,
+      "integration/salmon_checkpoint_clock_test": true,
+      "integration/salmon_walker_charge_test": true,
+      "integration/weapon_reload_motion_test": true,
+      "integration/weapon_trigger_accuracy_test": true,
+      "unit/audio_warning_budget_test": true,
+      "integration/salmon_creek_opening_presentation_test": true,
+      "unit/runtime_pipeline_prewarmer_test": true
+    },
+    "9c19f5e-native": {
+      "unit/hud_mouse_routing_test": true,
+      "unit/pointer_capture_phase_test": true,
+      "unit/touch_hud_layout_test": true,
+      "integration/salmon_route_safety_test": true,
+      "integration/salmon_checkpoint_save_failure_test": true,
+      "integration/salmon_tunnel_fork_test": true,
+      "integration/salmon_walker_retry_test": true,
+      "integration/salmon_lab_hatch_test": true,
+      "integration/salmon_ball_return_test": true,
+      "integration/salmon_checkpoint_clock_test": true,
+      "integration/salmon_walker_charge_test": true,
+      "integration/weapon_reload_motion_test": true,
+      "integration/weapon_trigger_accuracy_test": true,
+      "unit/audio_warning_budget_test": true,
+      "integration/salmon_creek_opening_presentation_test": true,
+      "unit/runtime_pipeline_prewarmer_test": true
+    }
+  },
+  "dog_park": {
+    "changes_since_26217c1": "chute detection mask, regression and registration in release gate",
+    "same_trajectory_min_distance_from_trigger_m": 0.156443,
+    "previous_entered_events": [],
+    "final_entered_events": [
+      "FetchProjectile"
+    ],
+    "final_secret_awarded": true,
+    "other_body_on_same_layer": "ignored",
+    "two_real_fetch_rounds": "one Squeaker and one secret credit"
+  },
+  "chromium_shipping": {
+    "launch_conditions": [
+      {
+        "device": "desktop",
+        "phase": "cold",
+        "samples": 1,
+        "first_field_ms": 552.27,
+        "first_movement_ms": 618.93,
+        "longest_task_ms": 483
+      },
+      {
+        "device": "desktop",
+        "phase": "warm",
+        "samples": 1,
+        "first_field_ms": 459.89,
+        "first_movement_ms": 493.22,
+        "longest_task_ms": 386
+      },
+      {
+        "device": "tablet",
+        "phase": "cold",
+        "samples": 1,
+        "first_field_ms": 553.5,
+        "first_movement_ms": 653.49,
+        "longest_task_ms": 409
+      },
+      {
+        "device": "tablet",
+        "phase": "warm",
+        "samples": 1,
+        "first_field_ms": 716.8,
+        "first_movement_ms": 800.13,
+        "longest_task_ms": 572
+      }
+    ],
+    "touch_combat": {
+      "scope": "Live opening-field bouts with ordinary CDP multi-touch movement and fire, separated by ordinary checkpoint restarts.",
+      "seconds": 66.929,
+      "confirmed_rounds": 88,
+      "restarts": 3,
+      "raf_ms": {
+        "count": 1996,
+        "min": 16.6,
+        "max": 100.0,
+        "p50": 33.3,
+        "p95": 33.4,
+        "p99": 33.4,
+        "over100": 0
+      },
+      "compositor_ms": {
+        "samples": 1996,
+        "p50": 33.33,
+        "p95": 33.492,
+        "p99": 33.561,
+        "max": 97.831,
+        "over100": 0
+      },
+      "mainloop_work_ms": {
+        "samples": 2007,
+        "p50": 32.864,
+        "p95": 33.102,
+        "p99": 33.175,
+        "max": 94.723,
+        "over100": 0
+      }
+    },
+    "ordinary_route": {
+      "difficulty": "Best Friend",
+      "continue_restored": {
+        "zone": "Animal Compliance Lab",
+        "hp": 32,
+        "ammo": 14,
+        "access_collar": true
+      },
+      "checkpoint_restart": true,
+      "walker_defeated": true,
+      "claim": true,
+      "results": {
+        "time": "01:30",
+        "accuracy": 81,
+        "rank": "B",
+        "medals": 3,
+        "damage": 74
+      },
+      "play_again": {
+        "single_click": true,
+        "health": 100,
+        "ammo": 15,
+        "first_shot_remaining": 14,
+        "movement": true
+      },
+      "driver_errors": [],
+      "browser_warnings": [
+        "two pre-gesture audio context warnings across page reload"
+      ]
+    }
+  },
+  "native_shipping": {
+    "stock": "Actual OS menu events from title to field, first mouse shot 15 to 14, quit via menu, exit 0 clean",
+    "companion": {
+      "template_binary_identical_to_stock": true,
+      "sim_seconds": 76.4,
+      "wall_seconds_fixed_fps": 23.142,
+      "ordinary_input": "Actual Classic player, mission and checkpoint",
+      "kills": 17,
+      "shots": 52,
+      "hp": 41.95,
+      "campaign_completions": 1,
+      "checkpoint_cleared": true,
+      "weather_and_all_pooled_fetch_trails_cpu": true,
+      "exit_code": 0,
+      "shutdown_diagnostics": []
+    },
+    "public_distribution_signature_and_notarization": "open"
+  },
+  "shipping_release_validation": {
+    "command": "QA_EXPORTS=1 bash tools/release_validate.sh",
+    "test_scripts": 84,
+    "content_validator": "pass",
+    "five_mission_smoke_soak_and_architecture": "pass",
+    "both_exports_and_converted_pack_contracts": "pass",
+    "fresh_export_web_pck_sha256": "d2abc1a2cb2f05582ef81afaefd7ffe8e609fa19949d964daae6a65e67a927bf",
+    "pack_entries_each": 1650,
+    "differing_serialized_entries": 74,
+    "differing_loaded_resource_or_scene_records": 0
+  }
+}

@@ -3,7 +3,6 @@ extends Node
 
 signal boss_state_changed(state: StringName, fraction: float)
 signal narrative_message(text: String, duration: float)
-signal objective_changed(text: String)
 signal phase_caption(text: String, duration: float)
 
 var walker: Node
@@ -18,6 +17,7 @@ var _cannon_attacks := 0
 var _reward_timer: Timer
 var _last_health_fraction := -1.0
 var _off_leash := false
+var _defeat_recorded := false
 
 
 func configure(pacing: SalmonCreekPacingProfile, golden_ball: GoldenBallFinale, objectives: ObjectiveTracker, spawn_pickup: Callable) -> bool:
@@ -64,6 +64,12 @@ func has_active_walker() -> bool:
 
 func reset(clear_summons := true) -> void:
 	_cancel_reward_timer()
+	if is_instance_valid(walker):
+		for binding in [[&"boss_phase_changed", _on_phase_changed], [&"damaged", _on_walker_damaged], [&"attack_fired", _on_attack_fired], [&"walker_defeated", _on_walker_defeated]]:
+			if walker.has_signal(binding[0]) and walker.is_connected(binding[0], binding[1]):
+				walker.disconnect(binding[0], binding[1])
+		walker.queue_free()
+	_defeat_recorded = false
 	if _golden_ball != null:
 		_golden_ball.reset_reward()
 	walker = null
@@ -125,9 +131,11 @@ func _on_attack_fired(_kind: StringName) -> void:
 
 
 func _on_walker_defeated() -> void:
+	if _defeat_recorded:
+		return
+	_defeat_recorded = true
 	_last_health_fraction = 0.0
 	boss_state_changed.emit(&"defeated", 0.0)
-	_objectives.record(ObjectiveDefinition.Kind.DEFEAT, &"animal_control_walker")
 	_clear_boss_summons()
 	_schedule_finale_reward()
 
@@ -151,7 +159,7 @@ func _reveal_finale_reward() -> void:
 	_reward_timer = null
 	_clear_boss_summons()
 	_golden_ball.enable_as_reward()
-	objective_changed.emit("RECOVER THE GOLDEN TENNIS BALL")
+	_objectives.record(ObjectiveDefinition.Kind.DEFEAT, &"animal_control_walker")
 	narrative_message.emit("WALKER DESTROYED — GOLDEN BALL RELEASED.", 3.0)
 
 
@@ -169,5 +177,6 @@ func _clear_boss_summons() -> void:
 
 func _cancel_reward_timer() -> void:
 	if _reward_timer != null and is_instance_valid(_reward_timer):
+		_reward_timer.stop()
 		_reward_timer.queue_free()
 	_reward_timer = null

@@ -74,14 +74,20 @@ var _prewarmed := false
 
 func _init() -> void:
 	_marker_mesh = SphereMesh.new()
+	_marker_mesh.radial_segments = 14
+	_marker_mesh.rings = 6
 	_marker_mesh.radius = 0.075
 	_marker_mesh.height = 0.15
 
 	_flash_mesh = SphereMesh.new()
+	_flash_mesh.radial_segments = 14
+	_flash_mesh.rings = 6
 	_flash_mesh.radius = 0.11
 	_flash_mesh.height = 0.22
 
 	_spark_mesh = SphereMesh.new()
+	_spark_mesh.radial_segments = 10
+	_spark_mesh.rings = 4
 	_spark_mesh.radius = 0.025
 	_spark_mesh.height = 0.05
 
@@ -221,19 +227,19 @@ func spawn_enemy_hit_pop(parent: Node, position: Vector3, normal: Vector3, reduc
 	return pop.node
 
 
-func clear() -> void:
+func clear(defer_attached_nodes := false) -> void:
 	for entry in _active_markers:
 		if is_instance_valid(entry.node):
-			_remove_entry(entry.node)
+			_remove_entry(entry.node, defer_attached_nodes)
 	for entry in _marker_pool:
 		if is_instance_valid(entry.node):
-			_remove_entry(entry.node)
+			_remove_entry(entry.node, defer_attached_nodes)
 	for entry in _active_pops:
 		if is_instance_valid(entry.node):
-			_remove_entry(entry.node)
+			_remove_entry(entry.node, defer_attached_nodes)
 	for entry in _pop_pool:
 		if is_instance_valid(entry.node):
-			_remove_entry(entry.node)
+			_remove_entry(entry.node, defer_attached_nodes)
 	_active_markers.clear()
 	_marker_pool.clear()
 	_active_pops.clear()
@@ -390,14 +396,19 @@ func _reparent_if_needed(node: Node, parent: Node) -> void:
 		parent.add_child(node)
 
 
-func _remove_entry(node: Node) -> void:
+func _remove_entry(node: Node, defer_attached_nodes: bool) -> void:
 	if node == null or node.is_queued_for_deletion():
 		return
-	# clear() can run while an owning player is leaving the tree. Immediate
-	# free() removes the node synchronously while SceneTree is already mutating,
-	# which aborts headless evidence runs. Queueing preserves cleanup without
-	# re-entering the parent add/remove phase.
-	node.queue_free()
+	# Effects may belong to the mission, outside the pool owner's subtree. An
+	# owner's exit notification can run while that mission is removing children;
+	# synchronous free would re-enter its locked child list. Queued deletion is
+	# safe even if the mission deletes the effect before the queue drains.
+	if defer_attached_nodes and node.get_parent() != null:
+		node.queue_free()
+	else:
+		# Detached prewarm nodes have no scene owner to reclaim them. Release
+		# those immediately, and preserve synchronous explicit clear/reset calls.
+		node.free()
 
 
 func _create_unshaded_material(color: Color, energy: float) -> StandardMaterial3D:

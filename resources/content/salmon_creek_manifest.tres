@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ContentManifest" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="ContentManifest" load_steps=25 format=3]
 [ext_resource type="Script" path="res://scripts/gameplay/content_manifest.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/difficulty/story.tres" id="2"]
 [ext_resource type="Resource" path="res://resources/difficulty/classic.tres" id="3"]
@@ -17,6 +17,12 @@
 [ext_resource type="Script" path="res://scripts/gameplay/encounter_definition.gd" id="16"]
 [ext_resource type="Resource" path="res://resources/interactions/salmon_creek_interactions.tres" id="17"]
 [ext_resource type="Resource" path="res://resources/audio/salmon_mission_audio.tres" id="18"]
+[ext_resource type="Script" path="res://scripts/gameplay/zone_presentation_profile.gd" id="19"]
+[ext_resource type="Resource" path="res://resources/presentation/salmon_forbidden_field.tres" id="20"]
+[ext_resource type="Resource" path="res://resources/presentation/salmon_equipment_shed.tres" id="21"]
+[ext_resource type="Resource" path="res://resources/presentation/salmon_maintenance_tunnels.tres" id="22"]
+[ext_resource type="Resource" path="res://resources/presentation/salmon_compliance_lab.tres" id="23"]
+[ext_resource type="Resource" path="res://resources/presentation/salmon_walker_arena.tres" id="24"]
 [resource]
 script = ExtResource("1")
 content_version = 1
@@ -27,3 +33,5 @@ objectives = Array[ExtResource("15")]([ExtResource("5"), ExtResource("6"), ExtRe
 encounters = Array[ExtResource("16")]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
 interaction_catalog = ExtResource("17")
 audio_profile = ExtResource("18")
+presentation_uses_encounter_zones = true
+zone_presentations = Array[ExtResource("19")]([ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24")])

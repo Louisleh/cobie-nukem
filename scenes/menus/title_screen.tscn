@@ -1,30 +1,14 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1"]
 [ext_resource type="Theme" path="res://resources/ui/retro_theme.tres" id="2"]
-[ext_resource type="Texture2D" path="res://assets/brand/cobie_nukem_cover.png" id="3"]
-[ext_resource type="Script" path="res://scripts/ui/procedural_audio.gd" id="4"]
-[ext_resource type="Script" path="res://scripts/ui/retro_overlay.gd" id="5"]
-
-[sub_resource type="StyleBoxFlat" id="BrandBox"]
-bg_color = Color(0.015, 0.025, 0.03, 0.88)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.95, 0.59, 0.08, 0.72)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[ext_resource type="Script" path="res://scripts/ui/procedural_audio.gd" id="3"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 theme = ExtResource("2")
 script = ExtResource("1")
 
@@ -33,19 +17,12 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.004, 0.009, 0.010, 1)
+color = Color(0.035, 0.082, 0.18, 1)
 mouse_filter = 2
 
 [node name="ArtColumn" type="Control" parent="."]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.56
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
 mouse_filter = 2
 
 [node name="Cover" type="TextureRect" parent="ArtColumn"]
@@ -53,104 +30,77 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
-[node name="ArtVignette" type="ColorRect" parent="ArtColumn"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.1)
-mouse_filter = 2
-
-[node name="BrandPanel" type="PanelContainer" parent="."]
+[node name="BrandPanel" type="Control" parent="."]
 unique_name_in_owner = true
+layout_mode = 0
+
+[node name="Margin" type="Control" parent="BrandPanel"]
 layout_mode = 1
 anchors_preset = 15
-anchor_left = 0.56
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_bottom = -0.0
-theme_override_styles/panel = SubResource("BrandBox")
 
-[node name="Margin" type="MarginContainer" parent="BrandPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 14
-
-[node name="VBox" type="VBoxContainer" parent="BrandPanel/Margin"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-alignment = 0
+[node name="VBox" type="Control" parent="BrandPanel/Margin"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 
 [node name="Eyebrow" type="Label" parent="BrandPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.74, 0.68, 1)
-theme_override_font_sizes/font_size = 10
-text = "FIELD DEPLOYMENT // EPISODE 01"
-horizontal_alignment = 0
+unique_name_in_owner = true
+layout_mode = 0
+text = "EPISODE 01    •    SALMON CREEK"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Title" type="Label" parent="BrandPanel/Margin/VBox"]
-layout_mode = 2
-text = "COBIE NUKEM"
-theme_override_colors/font_color = Color(1, 0.76, 0.19, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.035, 0.01, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 0
+unique_name_in_owner = true
+layout_mode = 0
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="MissionBrief" type="Label" parent="BrandPanel/Margin/VBox"]
-layout_mode = 2
-text = "SALMON CREEK // STORM ACTIVE\nBREAK THE RULES. FETCH THE BALL."
-theme_override_colors/font_color = Color(0.96, 0.95, 0.82, 1)
-theme_override_font_sizes/font_size = 10
-horizontal_alignment = 0
-
-[node name="Spacer" type="Control" parent="BrandPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
+unique_name_in_owner = true
+layout_mode = 0
+text = "BLUE HOUR"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Prompt" type="Label" parent="BrandPanel/Margin/VBox"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.83, 0.28, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 12
-text = "PREPARING COBIE… 0%"
-autowrap_mode = 2
-horizontal_alignment = 0
+layout_mode = 0
+text = "PREPARING COBIE…"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="LoadingBar" type="ProgressBar" parent="BrandPanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
+layout_mode = 0
 show_percentage = false
 
 [node name="BuildLabel" type="Label" parent="BrandPanel/Margin/VBox"]
 unique_name_in_owner = true
-layout_mode = 2
-text = "BUILD"
-theme_override_colors/font_color = Color(0.47, 0.57, 0.52, 0.95)
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 0
+layout_mode = 0
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
 
-[node name="ProceduralAudio" type="Node" parent="."]
+[node name="Wordmark" type="TextureRect" parent="BrandPanel/Margin/VBox/Title"]
 unique_name_in_owner = true
-script = ExtResource("4")
-
-[node name="RetroOverlay" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+expand_mode = 1
+stretch_mode = 5
 mouse_filter = 2
-script = ExtResource("5")
+
+[node name="ProceduralAudio" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")

@@ -1,6 +1,10 @@
 class_name VancouverWaterfrontWorldBuilder
 extends Node
 
+const Locations := preload("res://scripts/level/afterlight_locations.gd")
+
+const Landmark := preload("res://scripts/level/rail_landmark.gd")
+
 signal navigation_bake_completed(succeeded: bool, polygon_count: int)
 
 const CheckpointScene = preload("res://scenes/interactables/level_checkpoint.tscn")
@@ -8,13 +12,6 @@ const SwitchScene = preload("res://scenes/interactables/level_switch.tscn")
 const ZoneScene = preload("res://scenes/interactables/zone_trigger.tscn")
 const SpatialRouteBuilder = preload("res://scripts/level/rain_city_spatial_route_builder.gd")
 const NAVIGATION_SOURCE_LAYER := 1 << 19
-const SURFACE_MATERIALS := {
-	&"asphalt": preload("res://assets/materials/rain_city/wet_asphalt.tres"),
-	&"concrete": preload("res://assets/materials/rain_city/seawall_concrete.tres"),
-	&"metal": preload("res://assets/materials/rain_city/terminal_floor.tres"),
-	&"steel": preload("res://assets/materials/rain_city/harbour_steel.tres"),
-}
-
 var on_zone_entered: Callable
 var on_checkpoint_activated: Callable
 var on_objective_action: Callable
@@ -88,12 +85,7 @@ func _build_environment() -> void:
 	# brightest region. These are ratio changes only — no additional lights,
 	# nodes, particles, or draw calls — so rendering cost is unchanged by
 	# construction while form, depth, and route legibility are restored.
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("18283a")
-	# Lower horizon value so the sky stops out-competing the combat plane.
-	sky_material.sky_horizon_color = Color("5d7583")
-	sky_material.ground_bottom_color = Color("17252c")
-	sky_material.ground_horizon_color = Color("536c72")
+	var sky_material := Locations.atmosphere(0)
 	var sky := Sky.new()
 	sky.sky_material = sky_material
 	var environment := Environment.new()
@@ -105,8 +97,9 @@ func _build_environment() -> void:
 	environment.ambient_light_energy = 0.32
 	environment.fog_enabled = true
 	# Darker, cooler distance so background recedes rather than glowing forward.
-	environment.fog_light_color = Color("5c7482")
-	environment.fog_density = 0.009
+	environment.fog_light_color = Color("43537f")
+	environment.fog_density = 0.0055
+	environment.fog_sky_affect = 0.08
 	environment.fog_aerial_perspective = 0.55
 	world_environment.environment = environment
 	_owner.add_child(world_environment)
@@ -114,10 +107,10 @@ func _build_environment() -> void:
 	var key_light := DirectionalLight3D.new()
 	key_light.name = "RainCityKeyLight"
 	key_light.rotation_degrees = Vector3(-52.0, -28.0, 0.0)
-	# Slightly warmer than the cool fill so lit faces separate from shadowed ones
+	# Paler than the indigo fill so lit faces separate from shadowed ones
 	# without turning an overcast rain city into a sunny one.
-	key_light.light_color = Color("dfe4d8")
-	key_light.light_energy = 1.85
+	key_light.light_color = Color("a3d8ff")
+	key_light.light_energy = 1.55
 	key_light.shadow_enabled = true
 	_owner.add_child(key_light)
 
@@ -163,11 +156,11 @@ func _build_landmarks() -> void:
 	_sign(&"slice_storefront", "RAIN CITY SLICE\nHOT PIZZA • COLD COMPLIANCE", Vector3(-4.3, 3.35, -37.0), Vector3(0.0, 1.5, -37.0), Color("ffc65a"))
 	_sign(&"slice_patio_notice", "SORRY — PATIO CLOSED\nDUE TO EXCESSIVE JOY", Vector3(5.8, 1.4, -43.0), Vector3(0.0, 1.4, -43.0), Color("e5f0df"))
 	# Harbour, bridge, mountain, ferry, and crane silhouettes are deliberately fictionalized.
-	_prop_box("HarbourWater", Vector3(27.0, -0.72, -103.0), Vector3(16.0, 0.25, 120.0), Color("174755"), false, true)
+	Locations.harbour(presentation,false)
 	for pylon in [-12.0, 0.0, 12.0]:
 		_prop_box("BridgePylon", Vector3(pylon, 7.0, -212.0), Vector3(1.4, 14.0, 1.4), Color("435e66"), false)
 	_prop_box("BridgeDeck", Vector3(0.0, 8.0, -212.0), Vector3(38.0, 0.8, 2.2), Color("435e66"), false)
-	_prop_box("FerrySilhouette", Vector3(25.0, 1.2, -126.0), Vector3(10.0, 2.4, 4.0), Color("d8ddd2"), false)
+	Landmark.fit(presentation, preload("res://assets/models/environment/raincheck_ferry.glb"), "FerrySilhouette", Vector3(25.0, -0.42, -127.9), Landmark.Motion.FERRY)
 	for crane_x in [-13.0, 12.0]:
 		_prop_box("HarbourCraneMast", Vector3(crane_x, 5.0, -167.0), Vector3(0.8, 10.0, 0.8), Color("d39635"), false)
 		_prop_box("HarbourCraneArm", Vector3(crane_x + 3.0, 9.2, -167.0), Vector3(7.0, 0.5, 0.5), Color("d39635"), false)
@@ -178,17 +171,19 @@ func _build_landmarks() -> void:
 
 func _build_encounter_gates() -> void:
 	var gate_specs := {
-		&"downtown_alley": Vector3(0.0, 1.45, -19.0),
-		&"ruse_block": Vector3(0.0, 1.45, -53.0),
-		&"waterfront_seawall": Vector3(0.0, 1.45, -95.0),
-		&"terminal_service": Vector3(0.0, 1.45, -128.0),
+		&"downtown_alley": Vector3(0.0, 1.2, -19.0),
+		&"ruse_block": Vector3(0.0, 1.2, -52.0),
+		&"waterfront_seawall": Vector3(0.0, 1.2, -94.0),
+		&"terminal_service": Vector3(0.0, 1.2, -128.0),
 	}
+	# Hold the full floor passage before the next zone can advance its checkpoint.
+	var gate_widths := {&"downtown_alley": 24.0, &"ruse_block": 32.0, &"waterfront_seawall": 32.0, &"terminal_service": 36.0}
 	for raw_zone_id in gate_specs:
 		var zone_id := StringName(raw_zone_id)
 		var gate := _prop_box(
 			"EncounterGate_%s" % zone_id,
 			gate_specs[zone_id],
-			Vector3(9.6, 2.9, 0.45),
+			Vector3(float(gate_widths[zone_id]), 2.4, 0.45),
 			Color("e6a53a"),
 			true,
 			true
@@ -376,32 +371,12 @@ func _finish_navigation_bake(succeeded: bool) -> void:
 func _floor(node_name: String, position: Vector3, size: Vector3, color: Color, surface_id: StringName) -> StaticBody3D:
 	var body := _prop_box(node_name, position, size, color, true)
 	var mesh_instance := body.get_child(0) as MeshInstance3D
-	var production_material := _route_floor_material(surface_id)
-	if mesh_instance != null and production_material != null:
-		mesh_instance.material_override = production_material
+	preload("res://scripts/level/bluehour_ground.gd").bind(mesh_instance,position.z,surface_id,_floor_materials,self)
 	body.add_to_group(&"vancouver_navigation_source")
 	body.set_meta(&"surface_id", surface_id)
 	body.collision_layer = NAVIGATION_SOURCE_LAYER | 1
 	_navigation_sources.append(body)
 	return body
-
-
-func _route_floor_material(surface_id: StringName) -> StandardMaterial3D:
-	if _floor_materials.has(surface_id):
-		return _floor_materials[surface_id] as StandardMaterial3D
-	var source := SURFACE_MATERIALS.get(surface_id) as StandardMaterial3D
-	if source == null:
-		return null
-	var lightweight := source.duplicate() as StandardMaterial3D
-	# Large route floors keep the distinctive albedo but avoid three extra texture
-	# samples over most of the screen. Full normal/ORM families remain on the
-	# authored presentation batches where they materially affect the silhouette.
-	lightweight.normal_enabled = false
-	lightweight.ao_enabled = false
-	lightweight.orm_texture = null
-	lightweight.metallic = 0.0
-	_floor_materials[surface_id] = lightweight
-	return lightweight
 
 
 func _prop_box(node_name: String, position: Vector3, size: Vector3, color: Color, collision := false, emissive := false) -> StaticBody3D:
@@ -424,6 +399,7 @@ func _prop_box(node_name: String, position: Vector3, size: Vector3, color: Color
 		body.add_child(shape)
 	var parent := geometry if collision else presentation
 	parent.add_child(body)
+	Locations.furniture(body, node_name, size)
 	return body
 
 

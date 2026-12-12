@@ -62,7 +62,7 @@ func _run() -> void:
 	await _test_profile_atlas_contract()
 	await _test_profile_overrides_and_fps()
 	for scene_path in REGULAR_SCENES:
-		await _test_production_scene(scene_path, true)
+		await _test_production_scene(scene_path, true, true)
 	for scene_path in ELITE_BOSS_SCENES:
 		await _test_production_scene(scene_path, true, true)
 	if failures.is_empty():
@@ -225,10 +225,17 @@ func _test_production_scene(scene_path: String, expects_atlas: bool, expects_pro
 	_expect(presentation != null and sprite != null, "Production enemy presentation is complete: %s" % scene_path)
 	if presentation != null and sprite != null:
 		if expects_profile:
-			_expect(presentation.presentation_profile != null, "Elite/boss owns production presentation profile: %s" % scene_path)
-			_expect(sprite.hframes == 8 and sprite.vframes == 4, "Elite/boss production atlas is 8x4: %s" % scene_path)
+			_expect(presentation.presentation_profile != null, "Actor owns production presentation profile: %s" % scene_path)
+			var measured := scene_path in REGULAR_SCENES or enemy is ComplianceHound
+			var expected_rows := 8 if enemy is AnimalControlWalker or measured else 4
+			_expect(sprite.hframes == 8 and sprite.vframes == expected_rows,
+				"Production atlas uses the authored grid of 8x%d: %s" % [expected_rows, scene_path])
+			if measured:
+				_expect(presentation.presentation_profile.scale_metadata_required, "Measured actors preserve a fixed footing")
+				_expect(sprite.texture.get_size() == Vector2(1536, 1536), "Eight views at 192 px")
+				_expect(sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "Trilinear actor filtering")
 			if presentation.presentation_profile != null:
-				_expect(presentation.presentation_profile.validate().is_empty(), "Elite/boss profile validates: %s" % scene_path)
+				_expect(presentation.presentation_profile.validate().is_empty(), "Actor profile validates: %s" % scene_path)
 		elif expects_atlas:
 			_expect(presentation.atlas_texture != null and sprite.hframes == 4 and sprite.vframes == 2, "Legacy production atlas remains 4x2: %s" % scene_path)
 		enemy._set_state(EnemyAgent.State.ATTACK)

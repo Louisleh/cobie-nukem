@@ -32,6 +32,8 @@ func fire_primary() -> bool:
 		parent.add_child(projectile)
 	if not projectile.shot_resolved.is_connected(_on_projectile_resolved):
 		projectile.shot_resolved.connect(_on_projectile_resolved)
+	if not projectile.damage_contact.is_connected(_on_projectile_damage_contact):
+		projectile.damage_contact.connect(_on_projectile_damage_contact)
 	_projectile_shot_id += 1
 	projectile.speed = definition.projectile_speed
 	projectile.fuse_seconds = definition.projectile_fuse
@@ -83,6 +85,11 @@ func _find_player() -> Node3D:
 			return node
 		node = node.get_parent()
 	return null
+
+
+func _on_projectile_damage_contact(event: CombatFeedbackEvent) -> void:
+	event.weapon_id = definition.id
+	feedback_resolved.emit(event)
 
 
 func _on_projectile_resolved(kind: StringName, position_value: Vector3) -> void:

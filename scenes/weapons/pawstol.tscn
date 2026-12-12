@@ -1,8 +1,10 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/pawstol.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/weapons/pawstol.tres" id="2"]
 [ext_resource type="PackedScene" path="res://assets/models/weapons/pawstol_viewmodel.glb" id="3_foundry"]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_reload_motion.gd" id="4_reload"]
 
 [sub_resource type="StandardMaterial3D" id="Mat"]
 albedo_color = Color(0.055, 0.06, 0.07, 1)
@@ -47,14 +49,34 @@ material = SubResource("FlashMat")
 radius = 0.13
 height = 0.3
 
-[node name="Pawstol" type="Node3D" node_paths=PackedStringArray("muzzle_flash")]
+[sub_resource type="BoxMesh" id="MagazineBody"]
+material = SubResource("Mat")
+size = Vector3(0.15, 0.32, 0.16)
+
+[sub_resource type="BoxMesh" id="MagazineShoe"]
+material = SubResource("GunMat")
+size = Vector3(0.18, 0.045, 0.19)
+
+[node name="Pawstol" type="Node3D" node_paths=PackedStringArray("muzzle_flash", "reload_motion")]
 script = ExtResource("1")
 definition = ExtResource("2")
 muzzle_flash = NodePath("MuzzleFlash")
+reload_motion = NodePath("ReloadMotion")
 
 [node name="FoundryViewmodel" parent="." instance=ExtResource("3_foundry")]
 position = Vector3(0.22, -0.22, -0.18)
+rotation = Vector3(0, -2.928, 0)
 scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="PawstolMagazine" type="MeshInstance3D" parent="FoundryViewmodel"]
+position = Vector3(0, -0.41, -0.19)
+mesh = SubResource("MagazineBody")
+cast_shadow = 0
+
+[node name="MagazineShoe" type="MeshInstance3D" parent="FoundryViewmodel/PawstolMagazine"]
+position = Vector3(0, -0.17, 0)
+mesh = SubResource("MagazineShoe")
+cast_shadow = 0
 
 [node name="MuzzleFlash" type="OmniLight3D" parent="."]
 position = Vector3(0.2, -0.15, -0.94)
@@ -68,3 +90,10 @@ position = Vector3(0.2, -0.15, -0.96)
 scale = Vector3(0.75, 0.75, 1.35)
 mesh = SubResource("FlashMesh")
 cast_shadow = 0
+
+[node name="ReloadMotion" type="Node" parent="." node_paths=PackedStringArray("viewmodel", "moving_part", "insert")]
+script = ExtResource("4_reload")
+mechanism = 0
+viewmodel = NodePath("../FoundryViewmodel")
+moving_part = NodePath("../FoundryViewmodel/PawstolSlide")
+insert = NodePath("../FoundryViewmodel/PawstolMagazine")

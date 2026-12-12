@@ -13,9 +13,9 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	pool.clear()
+	pool.clear(true)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		pool.clear()
+		pool.clear(true)

@@ -11,6 +11,8 @@ extends Resource
 @export_range(0.5, 2.0, 0.01) var pitch_min := 0.96
 @export_range(0.5, 2.0, 0.01) var pitch_max := 1.04
 @export_range(1, 16, 1) var maximum_polyphony := 4
+## Can replace an ordinary active voice when the tier is already at capacity.
+@export var priority_warning := false
 @export var prevent_immediate_repeat := true
 @export var spatial := false
 @export_range(1.0, 100.0, 0.5) var max_distance := 28.0

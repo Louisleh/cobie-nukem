@@ -7,6 +7,7 @@ signal access_denied(message: String)
 @export var interaction_label := "OPEN"
 @export var locked_interaction_label := ""
 @export var locked_message := "ACCESS DENIED. COLLAR REQUIRED."
+@export var switch_locked_message := "LOCKED — FIND A SWITCH"
 @export var requires_access_collar := false
 @export var starts_locked := false
 @export var open_height := 4.5
@@ -28,7 +29,7 @@ func _ready() -> void:
 
 func get_interaction_label() -> String:
 	if is_open: return ""
-	if is_locked: return locked_interaction_label if not locked_interaction_label.is_empty() else "LOCKED — FIND A SWITCH"
+	if is_locked: return locked_interaction_label if not locked_interaction_label.is_empty() else switch_locked_message
 	if requires_access_collar: return "SCAN ACCESS COLLAR"
 	return interaction_label
 
@@ -36,7 +37,7 @@ func get_interaction_label() -> String:
 func interact(actor: Node) -> void:
 	if is_open: return
 	if is_locked:
-		access_denied.emit(locked_message)
+		access_denied.emit(switch_locked_message)
 		return
 	if requires_access_collar and not actor.is_in_group(&"has_access_collar"):
 		access_denied.emit(locked_message)

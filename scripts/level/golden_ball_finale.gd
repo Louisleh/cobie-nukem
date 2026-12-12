@@ -5,17 +5,22 @@ signal claimed(actor: Node)
 signal unavailable(message: String)
 
 @export var prompt := "FETCH THE GOLDEN TENNIS BALL"
+var _elapsed := 0.0
+@onready var _display := get_node_or_null("GoldenBall") as Node3D
 var enabled := false
 var claimed_once := false
 
 
 func _ready() -> void:
 	if get_child_count() == 0: _build_visual()
+	preload("res://scripts/level/afterlight.gd").trophy(_display)
 	visible = enabled
 	collision_layer = 1 if enabled else 0
 
 
 func enable_as_reward() -> void:
+	if claimed_once or enabled:
+		return
 	enabled = true
 	claimed_once = false
 	visible = true
@@ -29,6 +34,18 @@ func enable_as_reward() -> void:
 		registry.register_interactable(self)
 
 
+func _process(delta: float) -> void:
+	if not enabled or _display == null:
+		return
+	var settings := get_node_or_null("/root/SettingsManager")
+	if settings != null and settings.get_value(&"accessibility", &"reduced_motion", false):
+		_display.transform = Transform3D.IDENTITY
+		return
+	_elapsed += delta
+	_display.position.y = 0.085 * sin(_elapsed * 3.6)
+	_display.rotation.y = 1.4 * _elapsed
+
+
 func enable_for_boss(_target: Node = null) -> void:
 	# Compatibility alias for development routes created before the finale reward
 	# was decoupled from boss damage.
@@ -36,6 +53,9 @@ func enable_for_boss(_target: Node = null) -> void:
 
 
 func reset_reward() -> void:
+	_elapsed = 0.0
+	if _display != null:
+		_display.transform = Transform3D.IDENTITY
 	enabled = false
 	claimed_once = false
 	visible = false

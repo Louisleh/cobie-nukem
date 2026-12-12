@@ -97,7 +97,9 @@ func _run() -> void:
 		failures.append("grace timeout must start combat music when enemies wake")
 	for audio in waiting_level.find_children("*", "ProceduralAudio", true, false): audio.stop_all()
 	waiting_level.queue_free()
-	for index in 12: await process_frame
+	# AudioServer drains in wall time even during accelerated physics.
+	var deadline := Time.get_ticks_msec() + 320
+	while Time.get_ticks_msec() < deadline: await process_frame
 	if failures.is_empty():
 		print("SALMON FIELD EXIT: PASS")
 		quit(0)

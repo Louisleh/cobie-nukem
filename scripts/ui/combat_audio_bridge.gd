@@ -1,10 +1,22 @@
 class_name CombatAudioBridge
 extends Node
 
+# Collision metadata remains authoritative for movement and art. Reuse the
+# closest acoustic material when a world names a specific floor finish.
+const STEP_MATERIAL := {
+	&"asphalt": &"concrete", &"stone": &"concrete", &"promenade_concrete": &"concrete",
+	&"steel": &"metal", &"marina_steel": &"metal", &"offshore_metal": &"metal",
+	&"insulated_floor": &"lab", &"ice": &"lab", &"timber_pier": &"wood",
+	&"packed_snow": &"snow", &"powder": &"snow", &"wet_sand": &"sand",
+	&"crater_basalt": &"regolith",
+}
+
 @onready var sounds: ProceduralAudio = $ProceduralAudio
 @onready var samples: SampleAudioEmitter = get_node_or_null("SampleAudioEmitter") as SampleAudioEmitter
 var _player: Node
 var _last_weapon_index := -1
+var _last_hit_frame := -1
+var _last_pickup_frame := -1
 
 
 func _ready() -> void:
@@ -13,6 +25,8 @@ func _ready() -> void:
 
 
 func reset_gameplay_audio() -> void:
+	_last_hit_frame = -1
+	_last_pickup_frame = -1
 	if samples != null:
 		samples.stop_all()
 	if sounds != null:
@@ -22,6 +36,39 @@ func reset_gameplay_audio() -> void:
 func play_cobie_bark() -> bool:
 	return samples != null and samples.play(&"cobie_bark")
 
+
+func bind_level(level: Node) -> void:
+	# The registry exists at assembly. Collectibles can arrive after presentation.
+	level.child_entered_tree.connect(_bind_pickups)
+	for node in level.get_children():
+		_bind_pickups(node)
+
+
+func _bind_pickups(node: Node) -> void:
+	if node is MissionSpawnRegistry and not node.pickup_collected.is_connected(_on_pickup):
+		node.pickup_collected.connect(_on_pickup)
+	if node is MissionCollectibleRuntime and not node.collectible_found.is_connected(_on_mini_ball):
+		node.collectible_found.connect(_on_mini_ball)
+
+
+func _on_mini_ball(_id: StringName, _found: int, _total: int) -> void:
+	# The collection runtime emits only after a successful save.
+	if samples != null:
+		samples.play(&"mini_ball")
+
+
+func _on_pickup_message(_message: String) -> void:
+	# The HUD already plays the special item cue on this signal.
+	_last_pickup_frame = Engine.get_physics_frames()
+
+
+func _on_pickup(_message: String) -> void:
+	var frame := Engine.get_physics_frames()
+	if _last_pickup_frame != frame:
+		_last_pickup_frame = frame
+		sounds.play(ProceduralAudio.Cue.PICKUP, -4.0)
+
+
 func bind_player(player: Node) -> void:
 	_player = player
 	_last_weapon_index = int(player.get("current_weapon_index")) if player.get("current_weapon_index") != null else -1
@@ -30,8 +77,10 @@ func bind_player(player: Node) -> void:
 		for weapon in mount.get_children():
 			if weapon.has_signal("fired"):
 				weapon.fired.connect(_on_weapon_fired)
+			if weapon.has_signal("followup_fired"):
+				weapon.followup_fired.connect(_on_weapon_fired)
 			if weapon.has_signal("hit_confirmed"):
-				weapon.hit_confirmed.connect(func(_target: Node, _damage: float) -> void: sounds.play(ProceduralAudio.Cue.HIT, -4.0))
+				weapon.hit_confirmed.connect(_on_hit_confirmed)
 			if weapon.has_signal("dry_fired"):
 				weapon.dry_fired.connect(_on_weapon_dry_fired)
 			if weapon.has_signal("reload_started"):
@@ -43,6 +92,8 @@ func bind_player(player: Node) -> void:
 	var health := player.get_node_or_null("HealthArmor")
 	if health != null and health.has_signal("damaged"):
 		health.damaged.connect(func(_a: float, _h: float, _r: float, _s: Node) -> void: sounds.play(ProceduralAudio.Cue.HURT))
+	if player.has_signal("pickup_message"):
+		player.pickup_message.connect(_on_pickup_message)
 	if player.has_signal("surface_footstep"):
 		player.surface_footstep.connect(_on_surface_footstep)
 	elif player.has_signal("footstep"):
@@ -50,8 +101,17 @@ func bind_player(player: Node) -> void:
 	if player.has_signal("weapon_changed"):
 		player.weapon_changed.connect(_on_player_weapon_changed)
 
+func _on_hit_confirmed(_target: Node, _damage: float) -> void:
+	# Multiple targets can confirm in one tick. A single UI click is enough.
+	var frame := Engine.get_physics_frames()
+	if _last_hit_frame != frame:
+		_last_hit_frame = frame
+		sounds.play(ProceduralAudio.Cue.HIT, -4.0)
+
+
 func _on_surface_footstep(surface: StringName, running: bool) -> void:
-	if samples != null and samples.play(StringName("footstep_" + String(surface))): return
+	var material: StringName = STEP_MATERIAL.get(surface, surface)
+	if samples != null and samples.play(StringName("footstep_" + String(material))): return
 	sounds.play(ProceduralAudio.Cue.FOOTSTEP_RUN if running else ProceduralAudio.Cue.FOOTSTEP_WALK, -5.0)
 
 func _on_weapon_fired(weapon: Node, _secondary: bool) -> void:
@@ -119,6 +179,8 @@ func _bind_enemy(enemy: Node) -> void:
 	enemy.set_meta(&"sample_audio_bound", true)
 	if enemy.has_signal("state_changed"):
 		enemy.state_changed.connect(_on_enemy_state_changed.bind(enemy))
+	if enemy.has_signal("telegraph_started"):
+		enemy.telegraph_started.connect(_on_enemy_telegraph_started.bind(enemy))
 	if enemy.has_signal("attack_fired"):
 		enemy.attack_fired.connect(_on_enemy_attack_fired.bind(enemy))
 	if enemy.has_signal("damaged"):
@@ -135,6 +197,11 @@ func _bind_enemy(enemy: Node) -> void:
 func _on_enemy_state_changed(_previous: EnemyAgent.State, current: EnemyAgent.State, enemy: EnemyAgent) -> void:
 	if current != EnemyAgent.State.ALERT or samples == null or enemy.definition == null: return
 	samples.play_at(enemy.definition.alert_sound, enemy.global_position)
+
+
+func _on_enemy_telegraph_started(_kind: StringName, _duration: float, enemy: EnemyAgent) -> void:
+	if samples != null and enemy.definition != null and not enemy.definition.telegraph_sound.is_empty():
+		samples.play_at(enemy.definition.telegraph_sound, enemy.global_position)
 
 
 func _on_enemy_attack_fired(_kind: StringName, enemy: EnemyAgent) -> void:

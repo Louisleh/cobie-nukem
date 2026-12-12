@@ -1,12 +1,19 @@
 [gd_resource type="Resource" script_class="EnemyPresentationProfile" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/enemy_presentation_profile.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/atlases/compliance_hound_atlas.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/atlases/afterlight_hound.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = &"compliance_hound_production"
 atlas_texture = ExtResource("2")
+scale_metadata_required = true
+directional_reaction_rows = PackedInt32Array(3, 4, 5, 6, 6, 3, 7)
+cell_size = Vector2i(192, 192)
+opaque_frame_height = 112
+feet_baseline = 156
+intended_world_height = 1.456
+direction_order = PackedStringArray("front", "front_left", "left", "back_left", "back", "back_right", "right", "front_right")
 animation_fps = 9.0
 far_animation_fps = 3.0
 far_distance = 25.0

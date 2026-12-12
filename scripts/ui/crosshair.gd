@@ -54,34 +54,32 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var center := size * 0.5
-	var color := (Color("00ffff") if target_locked else Color("ffff00")) if high_contrast else (Color("ffd34d") if target_locked else Color(1, 1, 1, 0.9))
-	var gap := 3.0
-	var length := 4.0
-	draw_line(center + Vector2(-gap - length, 0), center + Vector2(-gap, 0), color, 1)
-	draw_line(center + Vector2(gap, 0), center + Vector2(gap + length, 0), color, 1)
-	draw_line(center + Vector2(0, -gap - length), center + Vector2(0, -gap), color, 1)
-	draw_line(center + Vector2(0, gap), center + Vector2(0, gap + length), color, 1)
-	if target_locked:
-		draw_arc(center, 10, 0, TAU, 16, color, 1)
-	match _shot_result:
-		&"enemy":
-			var hit_color := Color(1.0, 0.2, 0.08, 1.0)
-			draw_line(center + Vector2(-5, -5), center + Vector2(-2, -2), hit_color, 1.5)
-			draw_line(center + Vector2(5, -5), center + Vector2(2, -2), hit_color, 1.5)
-			draw_line(center + Vector2(-5, 5), center + Vector2(-2, 2), hit_color, 1.5)
-			draw_line(center + Vector2(5, 5), center + Vector2(2, 2), hit_color, 1.5)
-		&"destructible":
-			var hit_color := Color(1.0, 0.64, 0.14, 1.0)
-			draw_arc(center, 7.0, 0, TAU, 16, hit_color, 1.0)
-			for index in 2:
-				draw_line(center + Vector2(-4, -4 + index * 8), center + Vector2(4, 4 - index * 8), hit_color, 1.1)
-				draw_line(center + Vector2(-4, 4 - index * 8), center + Vector2(4, -4 + index * 8), hit_color, 1.1)
-		&"kill":
-			var hit_color := Color(1.0, 0.0, 0.15, 1.0)
-			draw_circle(center, 2.8, hit_color)
-			draw_line(center + Vector2(-7, -1), center + Vector2(7, 1), hit_color, 2.0)
-			draw_line(center + Vector2(-7, 1), center + Vector2(7, -1), hit_color, 2.0)
-		&"world":
-			draw_circle(center, 2.0, Color(1.0, 0.8, 0.25, 0.95))
-		&"miss":
-			draw_arc(center, 7.0, 0, TAU, 12, Color(0.72, 0.78, 0.8, 0.65), 1.0)
+	var color := (Color("00ffff") if target_locked else Color("ffff00")) if high_contrast else (Color("ffd34d") if target_locked else Color("fffcf1"))
+	var ink := Color("081529dc")
+	var contact := _shot_result in [&"enemy", &"kill", &"destructible"]
+	var flare := clampf(_shot_result_time * 5.0, 0.0, 1.0)
+	draw_circle(center, 1.4, ink, true, -1.0, true)
+	draw_circle(center, 0.82, color, true, -1.0, true)
+	var feedback_color := Color("ff603b") if _shot_result == &"enemy" else Color("ffd137")
+	if _shot_result == &"world":
+		draw_circle(center, 2.4, Color("ffbf57"), false, 0.85, true)
+	elif _shot_result == &"miss":
+		draw_arc(center, 7.0, 0.0, TAU, 32, Color("ccdfff90"), 0.7, true)
+	for quadrant in 4:
+		var angle := PI * 0.5 * quadrant
+		var axis := Vector2.from_angle(angle)
+		var gap := 3.2 + 1.4 * flare
+		draw_line(center + axis * (gap-0.4), center + axis * (gap+4.6), ink, 2.0, true)
+		draw_line(center + axis * gap, center + axis * (gap+4.1), color, 1.0, true)
+		if target_locked:
+			draw_arc(center, 9.4, angle-0.27, angle+0.27, 8, ink, 2.4, true)
+			draw_arc(center, 9.4, angle-0.24, angle+0.24, 8, color, 1.35, true)
+		if contact:
+			var slash := Vector2.from_angle(angle + PI * 0.25)
+			var tip := 5.8 + 2.5 * flare
+			var foot := center + slash * (tip-3.0)
+			var end := center + slash * (tip + (4.0 if _shot_result == &"kill" else 1.5))
+			draw_line(foot, end, ink, 3.6, true)
+			draw_line(foot, end, feedback_color if not high_contrast else Color.YELLOW, 2.15, true)
+			if _shot_result == &"kill":
+				draw_circle(end + slash * 2.8, 1.3, Color.WHITE,true,-1,true)

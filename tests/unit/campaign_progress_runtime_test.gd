@@ -201,7 +201,8 @@ func _test_reset_is_campaign_only() -> void:
 
 
 func _slot_path(slot: StringName) -> String:
-	return "user://saves/%s.json" % String(slot).validate_filename()
+	# Raw corruption/recovery fixtures must follow the injected save root too.
+	return save_manager._slot_path(slot)
 
 
 func _read_path(path: String) -> String:

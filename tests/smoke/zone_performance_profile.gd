@@ -16,6 +16,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var quality := root.get_node_or_null("QualityManager")
+	print("PROFILE CONDITIONS: window=%s logical=%s texture=%s quality=%s render_scale=%s target_fps=%s" % [root.size, root.content_scale_size, root.get_texture().get_size(), quality.current.id, quality.current.render_scale, quality.current.target_fps])
 	AudioServer.set_bus_mute(0, true)
 	await _warm_runtime_pipelines()
 	await _profile_menu()

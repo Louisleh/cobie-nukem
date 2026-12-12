@@ -32,5 +32,9 @@ func interact(actor: Node) -> void:
 func _build_visual() -> void:
 	var board := MeshInstance3D.new(); var box := BoxMesh.new(); box.size = Vector3(size.x, size.y, 0.15); board.mesh = box
 	var material := StandardMaterial3D.new(); material.albedo_color = Color("e9d8a6"); board.material_override = material; add_child(board)
-	var label := Label3D.new(); label.text = sign_text; label.font_size = 48; label.modulate = Color("151515"); label.outline_size = 6; label.position.z = 0.09; label.pixel_size = 0.006; label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; label.width = int(size.x / label.pixel_size * 0.8); add_child(label)
+	preload("res://scripts/level/afterlight.gd").notice(self, size)
+	var label := Label3D.new()
+	label.visibility_range_end = 44.0
+	label.visibility_range_end_margin = 3.0
+	label.text = sign_text; label.font_size = 44 if sign_id != &"no_animals" else 52; label.modulate = Color("151515"); label.outline_size = 2; label.position.z = 0.09; label.pixel_size = 0.006; label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; label.width = int(size.x / label.pixel_size * 0.8); add_child(label)
 	var shape := CollisionShape3D.new(); var box_shape := BoxShape3D.new(); box_shape.size = box.size; shape.shape = box_shape; add_child(shape)
