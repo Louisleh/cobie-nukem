@@ -27,13 +27,15 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      # Match the local visual-quality environment. The pinned Pillow and
+      # NumPy releases predate the runner's default Python 3.14.
+      - name: Select Python for the visual-quality tests
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
       - name: Install Python dependencies for visual-quality tests
-        # tools/release_validate.sh runs tools/visual_quality/test_capture_tool.py
-        # under bare python3, and five of its tests import PIL. The runner ships
-        # no Pillow, so those five have always errored here with
-        # ModuleNotFoundError -- a pre-existing break, not a regression.
-        # Versions match tools/visual_quality/pyproject.toml.
-        run: python3 -m pip install --quiet "pillow==10.4.0" "numpy==2.1.2"
+        run: python3 -m pip install --quiet --only-binary=:all: "pillow==10.4.0" "numpy==2.1.2"
 
       - name: Record toolchain
         run: |

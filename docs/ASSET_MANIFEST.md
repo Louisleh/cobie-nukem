@@ -560,6 +560,9 @@ These are original Cobie Nukem project assets. The art brief records the source 
 | `assets/materials/blue_hour_supplies/mini_ball.gdshader` | Editable Godot 4.7 material | `4d505e254001293d3b268559a056e91e8d2441f9fedcf195b6cff4e4f5773d04` |
 | `assets/materials/blue_hour_supplies/mini_ball.gdshader.uid` | Project-original | `dc5f3d9ac70b56b42c1502135e638b6d8b5ebe4dbb875a98c84b3b5971924587` |
 | `assets/materials/blue_hour_supplies/mini_ball.tres` | Editable Godot 4.7 material | `d826e660184eb5b4293f0901bb924f508e151921f65555397f310537b0031a19` |
+| `assets/materials/bluehour_alpine/ridge.gdshader` | Editable Godot 4.7 material | `fa75e910799ffcc6b077e0943302146ada7782c1ff930b9b4df183fdb5650f6b` |
+| `assets/materials/bluehour_alpine/ridge.gdshader.uid` | Project-original | `42668c68b43d3c1af64a49f027ae56c78eb539701f06fa85ee9ac77ea887243e` |
+| `assets/materials/bluehour_alpine/ridge.tres` | Editable Godot 4.7 material | `afffeb0e89fa4a8dcd1c0f340704f8466f9b76cfd6c2dcf733a10edb51182caf` |
 | `assets/materials/moon/home_planet.gdshader` | Editable Godot 4.7 material | `f798288294615ee2b0cd09fa16338bfacb092b972633457c21039498850dcb5c` |
 | `assets/materials/moon/orbit.gdshader` | Editable Godot 4.7 material | `2c58e8ffe4ce48f1175d050ed4c204c3f9330059272c412fd8ce09a5a5f2cd3f` |
 | `assets/materials/salmon_creek/afterlight.gdshader` | Editable Godot 4.7 material | `a62183cbfb003faabceb2e8c4e1bbc73c2b32e0f9ad4139d965751cacd832002` |
@@ -595,6 +598,7 @@ These are original Cobie Nukem project assets. The art brief records the source 
 | `assets/models/environment/blue_hour_grip.glb` | Original Blender 5.2 geometry | `6ee0b21b6779c3157b5fd1d98e299666e2ec0fa472166642c05bbf6ed850c755` |
 | `assets/models/environment/blue_hour_palm.glb` | Original Blender 5.2 geometry | `c3594d21b55c86d8203be69774b412755f5a30dfea6c97c67d61690948df8008` |
 | `assets/models/environment/blue_hour_quay.glb` | Original Blender 5.2 geometry | `8ccacd480a993419c6046a04c3b4915ae757e313b6538138f343c254db41a881` |
+| `assets/models/environment/bluehour_alpine.glb` | Original Blender 5.2 geometry | `4adcac9066f0832878194c5b88e4385d726ae38c85e45ec035bf321c331921b4` |
 | `assets/models/environment/bluehour_landmarks_lodge.glb` | Original Blender 5.2 geometry | `81833b1c15cd02062aa90d05c22b68cb685db6f5b78f3984ddfefd959c2f85f5` |
 | `assets/models/environment/bluehour_landmarks_orbit.glb` | Original Blender 5.2 geometry | `4a6008d94c1f2b9f4e6cc49ea346ddc5ae8c3c8c8806b1b8a1bb3c9c9ed82789` |
 | `assets/models/environment/bluehour_landmarks_pier.glb` | Original Blender 5.2 geometry | `8a1dbe238a62bfb34c7bbee1fdb49312092c0996e310e8f099596207b07465bd` |
@@ -615,6 +619,9 @@ These are original Cobie Nukem project assets. The art brief records the source 
 | `assets/source/blender/blue_hour_supplies.blend` | Original Blender 5.2 geometry | `75ed21018a586d0fc7a856925fd390ed5eb44ec9a7b92473748e27b4b694f3d6` |
 | `assets/source/blender/blue_hour_supplies.md` | Project-original | `fa2edf61bdb911c5c54bda9dcad46fde4a367319aa8bd98f0082e678241babfc` |
 | `assets/source/blender/blue_hour_supplies.py` | Editable procedural source | `3d9bea690ab9c1ab175ee51803784aaf80a4b6b14ba237a878a6a214e4878b0a` |
+| `assets/source/blender/bluehour_alpine.blend` | Original Blender 5.2 geometry | `fbdde98561e44054dcc2cc7aa2a0733857c72d1d619fd2164c050859eca52575` |
+| `assets/source/blender/bluehour_alpine.md` | Project-original | `93d0725c445b095f5b3cac009c50eb348b29ba4230011ef9f60021bdbdcd3e3f` |
+| `assets/source/blender/bluehour_alpine.py` | Editable procedural source | `e1a13415ad45536de1bd5550d9e0d92ec6fccb9b77bb29cc442b7aeeb9ea7470` |
 | `assets/source/blender/bluehour_landmarks_lodge.blend` | Original Blender 5.2 geometry | `0d3efac14b2a2c14fb8d5ae2d797f143d3480412adfb4f55d770e4fe930a1899` |
 | `assets/source/blender/bluehour_landmarks_orbit.blend` | Original Blender 5.2 geometry | `416c9fd0ac561ca5fc80f2d77441f479b618532a1fef93555a73a25b61aeefbb` |
 | `assets/source/blender/bluehour_landmarks_pier.blend` | Original Blender 5.2 geometry | `ff6a51d5a07fdb9f98e0a09442c061ad15663bd7975b7270e32c585f4ef8f708` |

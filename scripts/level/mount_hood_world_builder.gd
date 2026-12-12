@@ -122,6 +122,7 @@ func _build_landmarks() -> void:
 	_sign(&"pullout_sign", "SANDY-ish 38 MI\nSUMMIT ZOOMIES 12 MI", Vector3(7.5, 2.2, 5), Vector3(0, 1.5, -4), Color("d9f1ff"))
 	_sign(&"road_sign", "CHAINS REQUIRED\nCOLLARS OPTIONAL", Vector3(-10.5, 2.1, -39), Vector3(0, 1.5, -39), Color("ffe07d"))
 	_sign(&"summit_sign", "OFF-LEASH SUMMIT\nWEATHER PERMIT DENIED", Vector3(0, 2.2, -140), Vector3(0, 1.5, -134), Color("ffbc5c"))
+	preload("res://scripts/level/bluehour_alpine.gd").install(geometry, presentation)
 
 
 func _build_story_objects() -> void:
